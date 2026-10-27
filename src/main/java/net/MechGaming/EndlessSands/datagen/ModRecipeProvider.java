@@ -4,6 +4,7 @@ import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.block.ModBlocks;
 import net.MechGaming.EndlessSands.item.ModItems;
 import net.MechGaming.EndlessSands.recipe.ModRecipeSerializers;
+import net.minecraft.advancements.critereon.ImpossibleTrigger;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.world.item.Items;
@@ -24,6 +25,14 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
 
     @Override
     protected void buildRecipes(Consumer<FinishedRecipe> pWriter) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, ModItems.MORSE_CODE_DEVICE.get())
+                .requires(Items.NOTE_BLOCK)
+                .requires(Items.REDSTONE)
+                .requires(Items.IRON_INGOT)
+                // Voice I grants the recipe; ingredients alone must not reveal the clue's tool.
+                .unlockedBy("received_first_message", new ImpossibleTrigger.TriggerInstance())
+                .save(pWriter);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.CURSED_SAND.get())
                 .pattern("SS")
                 .pattern("SS")

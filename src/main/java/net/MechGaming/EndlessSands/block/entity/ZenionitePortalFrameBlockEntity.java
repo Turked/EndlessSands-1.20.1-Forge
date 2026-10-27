@@ -167,6 +167,30 @@ public class ZenionitePortalFrameBlockEntity extends BlockEntity {
         return false;
     }
 
+    public static boolean canActivateBeacon(Level level, BlockPos batteryPosition) {
+        if (!level.getBlockState(batteryPosition).is(ModBlocks.ZENIONITE_BATTERY.get())) {
+            return true;
+        }
+
+        boolean hasAdjacentFrame = false;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos framePosition = batteryPosition.relative(direction);
+            hasAdjacentFrame |= level.getBlockState(framePosition)
+                    .is(ModBlocks.ZENIONITE_PORTAL_FRAME.get());
+            PortalLayout layout = findPortalLayout(level, framePosition);
+            if (layout != null && layout.containsBattery(batteryPosition)) {
+                // The beacon may charge before the frame circuit. Its chains must
+                // wait for every required frame and the portal itself to be ready.
+                return layout.isReadyToOpen(level) && layout.hasOpenPortal(level);
+            }
+        }
+
+        // Standalone beacons still work normally. A partly built or broken gate
+        // must not fall back to an unrestricted vertical chain.
+        return !hasAdjacentFrame && !(level.getBlockEntity(batteryPosition)
+                instanceof ZenioniteBatteryBlockEntity battery && battery.isPharaohGate());
+    }
+
     @Nullable
     public static PortalConnection getActivePortalForBattery(
             Level level,

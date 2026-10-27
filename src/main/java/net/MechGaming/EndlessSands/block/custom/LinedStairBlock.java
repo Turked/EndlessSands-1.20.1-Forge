@@ -235,6 +235,15 @@ public class LinedStairBlock extends StairBlock implements EntityBlock {
     }
 
     @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
+        // StairBlock delegates removal to its base block, which has no block entity.
+        if (!state.is(newState.getBlock())) {
+            level.removeBlockEntity(pos);
+        }
+        super.onRemove(state, level, pos, newState, moving);
+    }
+
+    @Override
     public void setPlacedBy(
             Level level,
             BlockPos pos,

@@ -143,11 +143,29 @@ public static class StarTouchedLavaArt
         return strip;
     }
 
-    public static Bitmap MakeBucket(Bitmap vanilla)
+    public static Bitmap MakeBucket(Bitmap vanilla, Bitmap still)
     {
         var result = new Bitmap(vanilla);
-        Color[] palette = { Color.FromArgb(16, 23, 59), Color.FromArgb(29, 48, 91),
-            Color.FromArgb(53, 101, 133), Color.FromArgb(112, 179, 190), Color.FromArgb(237, 241, 184) };
+        // Sample the authored liquid's own palette so rebuilding the bucket keeps
+        // its contents in sync with the still texture, including its purple highlights.
+        double darkest = 255, brightest = 0;
+        for (int y = 0; y < still.Height; y++) for (int x = 0; x < still.Width; x++)
+        {
+            double luma = Luma(still.GetPixel(x, y));
+            darkest = Math.Min(darkest, luma); brightest = Math.Max(brightest, luma);
+        }
+        var palette = new Color[5];
+        for (int i = 0; i < palette.Length; i++)
+        {
+            double target = darkest + (brightest - darkest) * i / (palette.Length - 1);
+            double closest = double.MaxValue;
+            for (int y = 0; y < still.Height; y++) for (int x = 0; x < still.Width; x++)
+            {
+                Color c = still.GetPixel(x, y);
+                double distance = Math.Abs(Luma(c) - target);
+                if (distance < closest) { closest = distance; palette[i] = c; }
+            }
+        }
         double min = 255, max = 0;
         for (int y = 0; y < vanilla.Height; y++) for (int x = 0; x < vanilla.Width; x++)
         {
@@ -261,7 +279,7 @@ try {
     $vanillaBucket = Read-ZipBitmap $archive 'assets/minecraft/textures/item/lava_bucket.png'
     $still = [Drawing.Bitmap]::new($stillSource)
     $flow = [StarTouchedLavaArt]::MakeFlowFromStill($stillSource)
-    $bucket = [StarTouchedLavaArt]::MakeBucket($vanillaBucket)
+    $bucket = [StarTouchedLavaArt]::MakeBucket($vanillaBucket, $stillSource)
     foreach ($variant in @(
         @{Name='still'; Image=$still; Frames=20},
         @{Name='flow'; Image=$flow; Frames=20}

@@ -30,6 +30,8 @@ public class ZenioniteBatteryScreen extends AbstractContainerScreen<ZenioniteBat
             EndlessSands.MOD_ID,
             "textures/block/zenionite_battery_smooth_side_power_iso.png"
     );
+    private static final ResourceLocation RITUAL_POWER_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            EndlessSands.MOD_ID, "textures/block/zenionite_charger_side_power_mk2_iso.png");
 
     private static final Component FRONT_LABEL =
             Component.translatable("gui.endlesssands.zenionite_battery.front");
@@ -81,7 +83,9 @@ public class ZenioniteBatteryScreen extends AbstractContainerScreen<ZenioniteBat
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawCenteredString(font, title, imageWidth / 2, 7, TEXT_COLOR);
+        Component displayTitle = menu.isPharaohGate()
+                ? Component.translatable("gui.endlesssands.zenionite_battery.ritual_title") : title;
+        graphics.drawCenteredString(font, displayTitle, imageWidth / 2, 7, TEXT_COLOR);
         graphics.drawString(font, FRONT_LABEL, 12, FIRST_BAR_Y + 1, TEXT_COLOR, false);
         graphics.drawString(font, LEFT_LABEL, 12, FIRST_BAR_Y + BAR_SPACING + 1, TEXT_COLOR, false);
         graphics.drawString(font, RIGHT_LABEL, 12, FIRST_BAR_Y + BAR_SPACING * 2 + 1,
@@ -113,8 +117,13 @@ public class ZenioniteBatteryScreen extends AbstractContainerScreen<ZenioniteBat
         int clipLeft = x + (BAR_WIDTH - revealWidth) / 2;
         int clipRight = clipLeft + revealWidth;
         graphics.enableScissor(clipLeft, y, clipRight, y + BAR_HEIGHT);
-        graphics.blit(POWER_TEXTURE, x, y, BAR_WIDTH, BAR_HEIGHT,
-                0.0F, 7.0F, 16, 2, 16, 16);
+        if (menu.isPharaohGate()) {
+            graphics.blit(RITUAL_POWER_TEXTURE, x, y, BAR_WIDTH, BAR_HEIGHT,
+                    5.0F, 0.0F, 6, 16, 16, 16);
+        } else {
+            graphics.blit(POWER_TEXTURE, x, y, BAR_WIDTH, BAR_HEIGHT,
+                    0.0F, 7.0F, 16, 2, 16, 16);
+        }
         graphics.disableScissor();
     }
 
@@ -134,7 +143,10 @@ public class ZenioniteBatteryScreen extends AbstractContainerScreen<ZenioniteBat
             int rowY = FIRST_BAR_Y + row * BAR_SPACING;
             if (relativeY >= rowY - 2 && relativeY < rowY + BAR_HEIGHT + 2) {
                 Component tooltip = Component.empty().append(labels[row])
-                        .append(": " + amounts[row] + " / " + menu.getSideCapacity() + " RF");
+                        .append(": " + amounts[row] + " / " + menu.getSideCapacity() + " ")
+                        .append(menu.isPharaohGate()
+                                ? Component.translatable("gui.endlesssands.mystical_rf")
+                                : Component.literal("RF"));
                 graphics.renderTooltip(font, tooltip, mouseX, mouseY);
                 return;
             }

@@ -37,6 +37,8 @@ public class ZenioniteBeaconScreen extends AbstractContainerScreen<ZenioniteBeac
             EndlessSands.MOD_ID, "textures/block/zenionite_charger_side_empty.png");
     private static final ResourceLocation POWER_TEXTURE = ResourceLocation.fromNamespaceAndPath(
             EndlessSands.MOD_ID, "textures/block/zenionite_charger_side_power_iso.png");
+    private static final ResourceLocation RITUAL_POWER_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            EndlessSands.MOD_ID, "textures/block/zenionite_charger_side_power_mk2_iso.png");
     private static final ResourceLocation GLASS_TEXTURE = ResourceLocation.fromNamespaceAndPath(
             "minecraft", "textures/block/glass.png");
     private static final Component POWER_LABEL =
@@ -116,8 +118,10 @@ public class ZenioniteBeaconScreen extends AbstractContainerScreen<ZenioniteBeac
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawCenteredString(font, title, imageWidth / 2, 7, TEXT_COLOR);
-        graphics.drawCenteredString(font, POWER_LABEL, imageWidth / 2, 26, TEXT_COLOR);
+        Component displayTitle = menu.usesMysticalRf()
+                ? Component.translatable("gui.endlesssands.zenionite_beacon.ritual_title") : title;
+        graphics.drawCenteredString(font, displayTitle, imageWidth / 2, 7, TEXT_COLOR);
+        graphics.drawCenteredString(font, powerLabel(), imageWidth / 2, 26, TEXT_COLOR);
         graphics.drawCenteredString(font,
                 Component.translatable("gui.endlesssands.zenionite_beacon.on_off"),
                 9 + CONTROL_WIDTH / 2, CONTROL_Y - 11, TEXT_COLOR);
@@ -166,7 +170,8 @@ public class ZenioniteBeaconScreen extends AbstractContainerScreen<ZenioniteBeac
 
         int clipTop = y + BAR_HEIGHT - fillHeight;
         graphics.enableScissor(x, clipTop, x + BAR_WIDTH, y + BAR_HEIGHT);
-        graphics.blit(POWER_TEXTURE, x, y, BAR_WIDTH, BAR_HEIGHT,
+        graphics.blit(menu.usesMysticalRf() ? RITUAL_POWER_TEXTURE : POWER_TEXTURE,
+                x, y, BAR_WIDTH, BAR_HEIGHT,
                 5.0F, 0.0F, 6, 16, 16, 16);
         graphics.disableScissor();
     }
@@ -176,11 +181,16 @@ public class ZenioniteBeaconScreen extends AbstractContainerScreen<ZenioniteBeac
         int relativeY = mouseY - topPos;
         if (relativeX >= barX() - 2 && relativeX < barX() + BAR_WIDTH + 2
                 && relativeY >= BAR_Y - 2 && relativeY < BAR_Y + BAR_HEIGHT + 2) {
-            Component tooltip = Component.empty().append(POWER_LABEL)
+            Component tooltip = Component.empty().append(powerLabel())
                     .append(": " + menu.getEnergyStored() + " / "
-                            + menu.getEnergyCapacity() + " RF");
+                            + menu.getEnergyCapacity() + (menu.usesMysticalRf() ? "" : " RF"));
             graphics.renderTooltip(font, tooltip, mouseX, mouseY);
         }
+    }
+
+    private Component powerLabel() {
+        return menu.usesMysticalRf()
+                ? Component.translatable("gui.endlesssands.mystical_rf") : POWER_LABEL;
     }
 
     private int barX() {

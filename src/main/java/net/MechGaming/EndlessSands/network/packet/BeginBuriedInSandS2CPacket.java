@@ -8,19 +8,23 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record BeginBuriedInSandS2CPacket(int entityId) {
+public record BeginBuriedInSandS2CPacket(int entityId, boolean preparingDimension) {
+    public BeginBuriedInSandS2CPacket(int entityId) {
+        this(entityId, false);
+    }
     public static void encode(
             BeginBuriedInSandS2CPacket message,
             FriendlyByteBuf buffer
     ) {
         buffer.writeVarInt(message.entityId);
+        buffer.writeBoolean(message.preparingDimension);
     }
 
     public static BeginBuriedInSandS2CPacket decode(
             FriendlyByteBuf buffer
     ) {
         return new BeginBuriedInSandS2CPacket(
-                buffer.readVarInt()
+                buffer.readVarInt(), buffer.readBoolean()
         );
     }
 
@@ -35,7 +39,7 @@ public record BeginBuriedInSandS2CPacket(int entityId) {
                         Dist.CLIENT,
                         () -> () ->
                                 BuriedInSandClientState.begin(
-                                        message.entityId
+                                        message.entityId, message.preparingDimension
                                 )
                 )
         );

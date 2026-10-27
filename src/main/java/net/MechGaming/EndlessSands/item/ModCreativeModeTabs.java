@@ -33,6 +33,7 @@ public class ModCreativeModeTabs {
                         }
 
                         // Advanced Items
+                        pOutput.accept(ModItems.MORSE_CODE_DEVICE.get());
                         pOutput.accept(ModItems.ANCIENT_OCEAN_WATER_BUCKET.get());
                         pOutput.accept(ModItems.STAR_TOUCHED_LAVA_BUCKET.get());
                         pOutput.accept(ModItems.TINY_OLDWORLD_JAR.get());

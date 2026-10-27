@@ -154,6 +154,10 @@ public class ZenioniteBeaconMenu extends AbstractContainerMenu {
         return expanded;
     }
 
+    public boolean usesMysticalRf() {
+        return data.get(ZenioniteBeaconBlockEntity.DATA_MYSTICAL_RF) != 0;
+    }
+
     public BlockPos getBeaconPos() {
         return beaconPos;
     }

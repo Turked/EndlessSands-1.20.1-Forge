@@ -121,6 +121,8 @@ public class ModItems {
             advancementIcon("floating_island_advancement_icon");
     public static final RegistryObject<Item> VULTURE_ADVANCEMENT_ICON = ITEMS.register("vulture_advancement_icon",
             () -> new VultureAdvancementIconItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PHARAOH_ADVANCEMENT_ICON = ITEMS.register("pharaoh_advancement_icon",
+            () -> new PharaohAdvancementIconItem(new Item.Properties().stacksTo(1)));
 
     public static final RegistryObject<Item> DRAGONITE = ITEMS.register("dragonite",
             () -> new Item(new Item.Properties()));
@@ -152,6 +154,9 @@ public class ModItems {
     // Keep new registrations after established items so existing numeric IDs remain stable.
     public static final RegistryObject<Item> ADMIN_ZENIONITE = ITEMS.register("admin_zenionite",
             () -> new AdminZenioniteItem(new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<Item> MORSE_CODE_DEVICE = ITEMS.register("morse_code_device",
+            () -> new MorseCodeDeviceItem(new Item.Properties().stacksTo(1)));
 
 
 

@@ -1,0 +1,17 @@
+package net.MechGaming.EndlessSands.mixin;
+
+import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
+import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.ChunkMap;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
+
+@Mixin(ChunkMap.class)
+public interface BattlegroundChunkMapAccessor {
+    @Invoker("getUpdatingChunkIfPresent")
+    ChunkHolder endlessSands$updatingChunk(long position);
+
+    @Accessor("pendingUnloads")
+    Long2ObjectLinkedOpenHashMap<ChunkHolder> endlessSands$pendingUnloads();
+}

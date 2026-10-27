@@ -1,4 +1,4 @@
-// 1.20.1	2026-09-03T22:01:28.4510223	Item Models: endlesssands
+// 1.20.1	2026-10-02T17:23:41.6282513	Item Models: endlesssands
 9eb066d0c9514f005109bd51f429ed5f3985e1ea assets/endlesssands/models/item/admin_zenionite.json
 ae44b2830c8acfbc329bbfdb5d6cc6fd20219e32 assets/endlesssands/models/item/ancient_ocean_water_bucket.json
 6dd1062ef8b55ea829254b8182e54110949a25ff assets/endlesssands/models/item/bitty_bone.json
@@ -64,8 +64,10 @@ de2992b1d1f0759804126c1a347e56e4f190de81 assets/endlesssands/models/item/handful
 61809680cc3b9ebf5227627cd64293fd913aabd4 assets/endlesssands/models/item/leather_scrap.json
 2c81041f653f021a4fc580f47cd5ca943e69e5a2 assets/endlesssands/models/item/lined_stairs.json
 8473070c77b4cfb319119454508e4df4cec73739 assets/endlesssands/models/item/liquid_lining.json
+a6623a7c61d3875dee66d4d8cd7ef3cc6c8ee2da assets/endlesssands/models/item/morse_code_device.json
 5146cfdc6f49d56c6ad95af6219b301db903be97 assets/endlesssands/models/item/oldworld_poppy.json
 c28b41798bdef7935c4555556ca19aa34bf31af0 assets/endlesssands/models/item/oldworld_scroll.json
+e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/endlesssands/models/item/pharaoh_advancement_icon.json
 04ac6d44d9e01a2852e16124c6eafa809c8eb559 assets/endlesssands/models/item/raw_vulture_meat.json
 d8d98e88406628b6af3b25a24ba2875b6cf97b72 assets/endlesssands/models/item/rotted_button.json
 c62b3a65f125d89c57d7bec178b3c618aba007e2 assets/endlesssands/models/item/rotted_door.json

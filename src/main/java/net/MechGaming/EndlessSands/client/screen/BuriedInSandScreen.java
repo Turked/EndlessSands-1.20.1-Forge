@@ -2,8 +2,7 @@ package net.MechGaming.EndlessSands.client.screen;
 
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.client.BuriedInSandClientState;
-import net.MechGaming.EndlessSands.network.ModMessages;
-import net.MechGaming.EndlessSands.network.packet.EscapeBuriedInSandC2SPacket;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
@@ -21,6 +20,8 @@ public final class BuriedInSandScreen extends Screen {
             );
 
     private Checkbox dontAskAgain;
+    private Button escapeButton;
+    private Button leaveButton;
 
     public BuriedInSandScreen() {
         super(Component.translatable(
@@ -33,7 +34,7 @@ public final class BuriedInSandScreen extends Screen {
         int centerX = width / 2;
         int buttonY = height / 2 + 25;
 
-        addRenderableWidget(
+        escapeButton = addRenderableWidget(
                 Button.builder(
                         Component.translatable(
                                 "screen.endlesssands.buried.escape"
@@ -41,8 +42,9 @@ public final class BuriedInSandScreen extends Screen {
                         button -> escape()
                 ).bounds(centerX - 102, buttonY, 100, 20).build()
         );
+        escapeButton.active = BuriedInSandClientState.canEscape();
 
-        addRenderableWidget(
+        leaveButton = addRenderableWidget(
                 Button.builder(
                         Component.translatable(
                                 "screen.endlesssands.buried.leave"
@@ -50,6 +52,8 @@ public final class BuriedInSandScreen extends Screen {
                         button -> leaveGame()
                 ).bounds(centerX + 2, buttonY, 100, 20).build()
         );
+        // Disconnecting must remain available even if the destination never finishes loading.
+        leaveButton.active = true;
 
         dontAskAgain = addRenderableWidget(
                 new Checkbox(
@@ -70,11 +74,15 @@ public final class BuriedInSandScreen extends Screen {
                 dontAskAgain.selected()
         );
 
-        ModMessages.sendToServer(
-                new EscapeBuriedInSandC2SPacket()
-        );
+        BuriedInSandClientState.requestEscape();
 
         // The server's End packet closes the screen.
+    }
+
+    @Override
+    public void tick() {
+        escapeButton.active = BuriedInSandClientState.canEscape();
+        leaveButton.active = true;
     }
 
     private void leaveGame() {
@@ -165,6 +173,13 @@ public final class BuriedInSandScreen extends Screen {
         );
 
         super.render(graphics, mouseX, mouseY, partialTick);
+
+        if (!BuriedInSandClientState.canEscape()) {
+            Component loading = Component.translatable("screen.endlesssands.buried.loading",
+                    ".".repeat(1 + (int) (Util.getMillis() / 400L % 3L)));
+            graphics.drawString(font, loading,
+                    width - font.width(loading) - 8, height - font.lineHeight - 8, 0xFFFFFF);
+        }
     }
 
     @Override

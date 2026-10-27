@@ -1,8 +1,10 @@
 package net.MechGaming.EndlessSands.block.custom;
 
+import net.MechGaming.EndlessSands.event.DragonEggSacrificeEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -17,8 +19,11 @@ public class CursedSandBlock extends FallingBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving){
         super.onRemove(state, level, pos, newState, isMoving);
 
-        if (state.getBlock() != newState.getBlock() && CursedSandPhysics.shouldReactToSupportRemoval()){
-            CursedSandPhysics.collapseNearbyAfterSupportChanged(level, pos);
+        if (state.getBlock() != newState.getBlock()) {
+            DragonEggSacrificeEvents.forgetStormSand(level, pos);
+            if (CursedSandPhysics.shouldReactToSupportRemoval()) {
+                CursedSandPhysics.collapseNearbyAfterSupportChanged(level, pos);
+            }
         }
     }
 
@@ -29,7 +34,15 @@ public class CursedSandBlock extends FallingBlock {
             return;
         }
 
-        super.tick(state, level, pos, random);
+        if (!CursedSandPhysics.fallStormSandIfUnsupported(level, pos, state)) {
+            super.tick(state, level, pos, random);
+        }
+    }
+
+    @Override
+    public void onLand(Level level, BlockPos pos, BlockState fallingState, BlockState replacedState,
+                       FallingBlockEntity fallingEntity) {
+        if (!fallingEntity.dropItem) DragonEggSacrificeEvents.rememberStormSand(level, pos);
     }
 
     @Override

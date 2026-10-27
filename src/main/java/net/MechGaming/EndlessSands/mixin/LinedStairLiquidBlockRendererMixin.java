@@ -1,7 +1,7 @@
 package net.MechGaming.EndlessSands.mixin;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.MechGaming.EndlessSands.block.custom.LinedStairBlock;
+import net.MechGaming.EndlessSands.util.LinedStairFluidSurface;
 import net.minecraft.client.renderer.block.LiquidBlockRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -17,17 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LiquidBlockRenderer.class)
 public abstract class LinedStairLiquidBlockRendererMixin {
-    /*
-     * Both vanilla and Embeddium lower the finished top face by 0.001 blocks.
-     * Keeping the calculated corner at 0.502 leaves the visible face one
-     * thousandth above the half-block seat and avoids z-fighting with it.
-    */
-    @Unique
-    private static final float ENDLESS_SANDS$MINIMUM_LINED_STAIR_FLUID_HEIGHT = 0.502F;
-
     /* LiquidBlockRenderer is shared by client chunk-build threads. */
     @Unique
-    private static final ThreadLocal<Boolean> ENDLESS_SANDS$RENDERING_LINED_STAIR = new ThreadLocal<>();
+    private static final ThreadLocal<BlockPos> ENDLESS_SANDS$FLUID_RENDER_POS = new ThreadLocal<>();
 
     @Inject(method = "tesselate", at = @At("HEAD"))
     private void endlessSands$beginLinedStairFluidRender(
@@ -38,7 +30,7 @@ public abstract class LinedStairLiquidBlockRendererMixin {
             FluidState fluidState,
             CallbackInfo callback
     ) {
-        ENDLESS_SANDS$RENDERING_LINED_STAIR.set(blockState.getBlock() instanceof LinedStairBlock);
+        ENDLESS_SANDS$FLUID_RENDER_POS.set(pos.immutable());
     }
 
     @Inject(method = "calculateAverageHeight", at = @At("RETURN"), cancellable = true)
@@ -51,10 +43,10 @@ public abstract class LinedStairLiquidBlockRendererMixin {
             BlockPos cornerPos,
             CallbackInfoReturnable<Float> callback
     ) {
-        if (Boolean.TRUE.equals(ENDLESS_SANDS$RENDERING_LINED_STAIR.get())) {
-            callback.setReturnValue(Math.max(
-                    callback.getReturnValue(),
-                    ENDLESS_SANDS$MINIMUM_LINED_STAIR_FLUID_HEIGHT
+        BlockPos renderPos = ENDLESS_SANDS$FLUID_RENDER_POS.get();
+        if (renderPos != null) {
+            callback.setReturnValue(LinedStairFluidSurface.heightAtCorner(
+                    level, fluid, renderPos, cornerPos, callback.getReturnValue()
             ));
         }
     }
@@ -68,6 +60,6 @@ public abstract class LinedStairLiquidBlockRendererMixin {
             FluidState fluidState,
             CallbackInfo callback
     ) {
-        ENDLESS_SANDS$RENDERING_LINED_STAIR.remove();
+        ENDLESS_SANDS$FLUID_RENDER_POS.remove();
     }
 }

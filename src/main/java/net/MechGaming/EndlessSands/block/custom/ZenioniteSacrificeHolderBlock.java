@@ -12,16 +12,17 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ZenioniteSacrificeHolderBlock extends Block {
     public static final BooleanProperty OCCUPIED = BooleanProperty.create("occupied");
-    private static final VoxelShape EMPTY_SHAPE = Block.box(4, 0, 4, 12, 16, 12);
 
     public ZenioniteSacrificeHolderBlock(Properties properties) {
         super(properties);
@@ -45,7 +46,12 @@ public class ZenioniteSacrificeHolderBlock extends Block {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
                                CollisionContext context) {
-        return state.getValue(OCCUPIED) ? Block.box(0, 0, 0, 16, 16, 16) : EMPTY_SHAPE;
+        return Shapes.block();
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return state.getValue(OCCUPIED) ? RenderShape.MODEL : RenderShape.INVISIBLE;
     }
 
     @Override

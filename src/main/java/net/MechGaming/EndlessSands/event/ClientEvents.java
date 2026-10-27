@@ -147,17 +147,4 @@ public class ClientEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void onClientPlayerLogin(
-            ClientPlayerNetworkEvent.LoggingIn event
-    ) {
-        if (event.getPlayer()
-                .level()
-                .dimension()
-                .equals(ModDimensions.ENDLESS_SANDS_LEVEL)) {
-            BuriedInSandClientState.preview(
-                    event.getPlayer().getId()
-            );
-        }
-    }
 }

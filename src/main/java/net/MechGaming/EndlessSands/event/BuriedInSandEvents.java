@@ -2,6 +2,10 @@ package net.MechGaming.EndlessSands.event;
 
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.effect.BuriedInSandState;
+import net.MechGaming.EndlessSands.network.ModMessages;
+import net.MechGaming.EndlessSands.network.packet.BeginBuriedInSandS2CPacket;
+import net.MechGaming.EndlessSands.network.packet.EndBuriedInSandS2CPacket;
+import net.MechGaming.EndlessSands.worldgen.dimension.ModDimensions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -10,7 +14,9 @@ import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -20,6 +26,21 @@ import net.minecraftforge.fml.common.Mod;
 )
 public final class BuriedInSandEvents {
     private BuriedInSandEvents() {}
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        // Login alone does not bury a player. Restore only the server's saved ritual
+        // state, after any first-login spawn transfer has finished.
+        if (BuriedInSandState.isActive(player)
+                && player.level().dimension().equals(ModDimensions.ENDLESS_SANDS_LEVEL)) {
+            ModMessages.sendToPlayer(new BeginBuriedInSandS2CPacket(player.getId(), false), player);
+        } else {
+            BuriedInSandState.deactivate(player);
+            ModMessages.sendToPlayer(new EndBuriedInSandS2CPacket(player.getId()), player);
+        }
+    }
 
     @SubscribeEvent
     public static void onPlayerTick(

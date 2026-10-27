@@ -56,11 +56,7 @@ public final class ZenioniteBeaconRenderer
             return;
         }
 
-        Vec3 start = new Vec3(
-                beacon.getBlockPos().getX() + 0.5D,
-                beacon.getBlockPos().getY(),
-                beacon.getBlockPos().getZ() + 0.5D
-        );
+        Vec3 start = beacon.getBeamStart();
         Vec3 target = beacon.getBeamTarget();
         Vec3 difference = target.subtract(start);
         double beamLength = difference.length();
@@ -78,18 +74,22 @@ public final class ZenioniteBeaconRenderer
         VertexConsumer vertices = buffer.getBuffer(Sheets.cutoutBlockSheet());
 
         poseStack.pushPose();
-        poseStack.translate(0.5D, 0.0D, 0.5D);
+        poseStack.translate(start.x - beacon.getBlockPos().getX(),
+                start.y - beacon.getBlockPos().getY(),
+                start.z - beacon.getBlockPos().getZ());
         poseStack.mulPose(rotation);
-        poseStack.translate(-0.5D, movementOffset - 1.0D, -0.5D);
+        poseStack.translate(-0.5D, 0.0D, -0.5D);
         double linkStart = movementOffset - 1.0D;
         while (linkStart < beamLength) {
-            double remainingLength = beamLength - linkStart;
+            // Contain both moving ends within the beam so the first link cannot
+            // emerge behind the beacon when the chains point sideways or slope.
+            double visibleStart = Math.max(0.0D, linkStart);
+            double visibleEnd = Math.min(beamLength, linkStart + MODEL_HEIGHT);
             boolean finalLink = linkStart + MODEL_HEIGHT >= beamLength;
-            float verticalScale = finalLink
-                    ? (float) Math.max(0.0D, remainingLength / MODEL_HEIGHT)
-                    : 1.0F;
+            float verticalScale = (float) ((visibleEnd - visibleStart) / MODEL_HEIGHT);
 
             poseStack.pushPose();
+            poseStack.translate(0.0D, visibleStart, 0.0D);
             poseStack.scale(1.0F, verticalScale, 1.0F);
             modelRenderer.renderModel(
                     poseStack.last(),
@@ -106,7 +106,6 @@ public final class ZenioniteBeaconRenderer
             if (finalLink) {
                 break;
             }
-            poseStack.translate(0.0D, 1.0D, 0.0D);
             linkStart += 1.0D;
         }
         poseStack.popPose();

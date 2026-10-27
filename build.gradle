@@ -238,6 +238,29 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
 
+tasks.register('testAdvancementDescriptionScroll', JavaExec) {
+    group = 'verification'
+    description = 'Checks advancement description scrolling, timing, and hover resets.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.MechGaming.EndlessSands.client.AdvancementDescriptionScrollTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+tasks.register('testMorseCodeDecoder', JavaExec) {
+    group = 'verification'
+    description = 'Checks Morse device timing, translation, and input resets.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.MechGaming.EndlessSands.util.MorseCodeDecoderTest'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('testAdvancementDescriptionScroll')
+    dependsOn tasks.named('testMorseCodeDecoder')
+}
+
 def bareBonesModsDir = file('C:/Users/Owner/curseforge/minecraft/Instances/BareBones/mods')
 
 tasks.register('PushToModpack', Copy) {

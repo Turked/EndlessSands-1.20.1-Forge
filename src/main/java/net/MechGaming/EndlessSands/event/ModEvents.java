@@ -7,6 +7,7 @@ import net.MechGaming.EndlessSands.entity.custom.VultureEntity;
 import net.MechGaming.EndlessSands.network.ModMessages;
 import net.MechGaming.EndlessSands.network.packet.BeginBuriedInSandS2CPacket;
 import net.MechGaming.EndlessSands.util.ExpandedInventoryHelper;
+import net.MechGaming.EndlessSands.util.FarOffVoiceQuest;
 import net.MechGaming.EndlessSands.worldgen.dimension.ModDimensions;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
@@ -65,6 +66,37 @@ public class ModEvents {
     @SubscribeEvent
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         var advancementManager = event.getPlayerList().getServer().getAdvancements();
+        Advancement voiceRoot = advancementManager.getAdvancement(advancementId("a_far_off_voice"));
+        if (voiceRoot != null && voiceRoot.getDisplay() != null) {
+            float questX = voiceRoot.getDisplay().getX() + 1.0F;
+            float voiceY = voiceRoot.getDisplay().getY();
+            float questY = voiceY - 1.0F;
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("craft_a_translator")),
+                    questX, voiceY);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("a_far_off_voice_ii")),
+                    questX + 1.0F, voiceY);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("a_far_off_voice_iii")),
+                    questX + 2.0F, voiceY);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("a_far_off_voice_iv")),
+                    questX + 3.0F, voiceY);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("slay_the_champion")),
+                    questX, questY);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("collect_that_fragment")),
+                    questX + 1.0F, questY - 2.0F);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("collect_fragments")),
+                    questX + 2.0F, questY - 2.0F);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("defeat_the_big_three")),
+                    questX + 1.0F, questY - 1.0F);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("defeat_the_first_heir")),
+                    questX + 1.0F, questY);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("discover_ruins")),
+                    questX + 2.0F, questY);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("free_me")),
+                    questX + 4.0F, questY);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("restore_the_battlegrounds")),
+                    questX + 3.0F, questY);
+        }
+
         Advancement root = advancementManager.getAdvancement(
                 ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "what_have_i_done")
         );
@@ -104,10 +136,11 @@ public class ModEvents {
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END
-                || !(event.player instanceof ServerPlayer player)
-                || player.tickCount % 5 != 0) {
+                || !(event.player instanceof ServerPlayer player)) {
             return;
         }
+        FarOffVoiceQuest.tick(player);
+        if (player.tickCount % 5 != 0) return;
 
         Advancement advancement = player.getServer().getAdvancements().getAdvancement(FIND_A_VULTURE);
         if (advancement == null || player.getAdvancements().getOrStartProgress(advancement).isDone()) {
@@ -156,6 +189,8 @@ public class ModEvents {
             return;
         }
 
+        FarOffVoiceQuest.queueGreeting(serverPlayer);
+
         if (serverPlayer.level().dimension().equals(ModDimensions.ENDLESS_SANDS_LEVEL)) {
             ExpandedInventoryHelper.unlock(serverPlayer);
             awardEndlessSandsRoot(serverPlayer);
@@ -177,6 +212,11 @@ public class ModEvents {
                     true
             );
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) FarOffVoiceQuest.disconnected(player);
     }
 
     @SubscribeEvent
@@ -270,6 +310,13 @@ public class ModEvents {
         return teleportToRandomEndlessSpawn(player);
     }
 
+    public static boolean enterEndlessSands(ServerPlayer player, BlockPos preparedSpawn) {
+        if (player.level().dimension().equals(ModDimensions.ENDLESS_SANDS_LEVEL)) {
+            return false;
+        }
+        return teleportToEndlessSpawn(player, preparedSpawn);
+    }
+
     public static boolean enterPrisonRealm(LivingEntity entity, BlockPos arrivalPosition) {
         if (!(entity.level() instanceof ServerLevel)
                 || entity.level().dimension().equals(ModDimensions.PRISON_REALM_LEVEL)
@@ -361,6 +408,11 @@ public class ModEvents {
                 player.getXRot()
         );
 
+        if (player.level() != endlessLevel
+                || player.distanceToSqr(Vec3.atBottomCenterOf(spawnPos)) > 1.0E-6D) {
+            return false;
+        }
+
         player.setRespawnPosition(
                 ModDimensions.ENDLESS_SANDS_LEVEL,
                 spawnPos,
@@ -373,7 +425,7 @@ public class ModEvents {
         awardEndlessSandsRoot(player);
         BuriedInSandState.activate(player);
         ModMessages.sendToPlayer(
-                new BeginBuriedInSandS2CPacket(player.getId()),
+                new BeginBuriedInSandS2CPacket(player.getId(), false),
                 player
         );
 

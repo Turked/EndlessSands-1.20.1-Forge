@@ -10,6 +10,7 @@ import net.MechGaming.EndlessSands.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.Containers;
@@ -173,6 +174,8 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
 
     public ZenioniteChargerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ZENIONITE_CHARGER.get(), pos, state);
+        this.pharaohGate = state.hasProperty(ZenioniteChargerBlock.PHARAOH_GATE)
+                && state.getValue(ZenioniteChargerBlock.PHARAOH_GATE);
         this.powerDraining = state.hasProperty(ZenioniteChargerBlock.POWER_DRAINING)
                 && state.getValue(ZenioniteChargerBlock.POWER_DRAINING);
     }
@@ -357,6 +360,10 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
 
         BlockEntity above = level.getBlockEntity(pos.above());
         if (above == null) {
+            return;
+        }
+        if (above instanceof ZenioniteChargerBlockEntity charger
+                && charger.isPharaohGate() != pharaohGate) {
             return;
         }
 
@@ -701,6 +708,16 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
         updateBlockState();
     }
 
+    @Override
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
     private void updateBlockState() {
         if (level == null || level.isClientSide || isRemoved() || isCreativeSource()) {
             return;
@@ -937,7 +954,7 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
     private final class EnergyInputHandler implements IEnergyStorage {
         @Override
         public int receiveEnergy(int maxReceive, boolean simulate) {
-            if (isCreativeSource() || pharaohGate) {
+            if (!canReceive()) {
                 return 0;
             }
             int availableSpace = Math.max(0, getEnergyCapacity() - energyStored);
@@ -976,7 +993,14 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
 
         @Override
         public boolean canReceive() {
-            return !pharaohGate;
+            if (isCreativeSource()) {
+                return false;
+            }
+            // Mystical RF can pass through a stack of ritual chargers, but an
+            // ordinary generator beneath one must not bypass its special fuel.
+            return !pharaohGate || level != null
+                    && level.getBlockEntity(worldPosition.below())
+                    instanceof ZenioniteChargerBlockEntity charger && charger.isPharaohGate();
         }
     }
 

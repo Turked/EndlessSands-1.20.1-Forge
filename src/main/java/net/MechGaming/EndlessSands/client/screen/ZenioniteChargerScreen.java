@@ -2,12 +2,20 @@ package net.MechGaming.EndlessSands.client.screen;
 
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.inventory.ZenioniteChargerMenu;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
+
+import java.util.List;
 
 public class ZenioniteChargerScreen extends AbstractContainerScreen<ZenioniteChargerMenu> {
     private static final int SCREEN_HEIGHT = 206;
@@ -24,22 +32,11 @@ public class ZenioniteChargerScreen extends AbstractContainerScreen<ZenioniteCha
     private static final int TEXT_COLOR = 0xFFFFF0A3;
 
     private static final ResourceLocation EMPTY_TEXTURE = blockTexture("zenionite_charger_side_empty");
-    private static final ResourceLocation WATER_TEXTURE = guiTexture("water_bar");
     private static final ResourceLocation POWER_TEXTURE = blockTexture("zenionite_charger_side_power_iso");
-    private static final ResourceLocation ANCIENT_OCEAN_TEXTURE =
-            blockTexture("zenionite_charger_side_ancient_ocean_water_iso");
-    private static final ResourceLocation STAR_TOUCHED_TEXTURE =
-            blockTexture("zenionite_charger_side_star_touched_lava_iso");
     private static final ResourceLocation RITUAL_POWER_TEXTURE =
             blockTexture("zenionite_charger_side_power_mk2_iso");
-    private static final ResourceLocation LAVA_TEXTURE = guiTexture("lava_bar");
-
-    private static final Component WATER_LABEL =
-            Component.translatable("gui.endlesssands.zenionite_charger.water");
     private static final Component POWER_LABEL =
             Component.translatable("gui.endlesssands.zenionite_charger.power");
-    private static final Component LAVA_LABEL =
-            Component.translatable("gui.endlesssands.zenionite_charger.lava");
 
     public ZenioniteChargerScreen(ZenioniteChargerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -74,25 +71,25 @@ public class ZenioniteChargerScreen extends AbstractContainerScreen<ZenioniteCha
             drawSlotBackground(graphics, left + slot.x, top + slot.y);
         }
 
-        int barY = top + 38;
+        int barY = top + barY();
         boolean ritual = this.menu.isPharaohGate();
-        drawBar(graphics, left + waterBarX(), barY, 0, 5,
-                ritual ? ANCIENT_OCEAN_TEXTURE : WATER_TEXTURE,
-                this.menu.getWaterLevel(), true, false);
+        drawFluidBar(graphics, left + waterBarX(), barY,
+                this.menu.getWaterFluid(), this.menu.getWaterLevel());
         drawBar(graphics, left + powerBarX(), barY, 5, 6,
                 ritual ? RITUAL_POWER_TEXTURE : POWER_TEXTURE,
                 this.menu.getPowerLevel(), false, this.menu.isPowerDraining());
-        drawBar(graphics, left + lavaBarX(), barY, 11, 5,
-                ritual ? STAR_TOUCHED_TEXTURE : LAVA_TEXTURE,
-                this.menu.getLavaLevel(), true, false);
+        drawFluidBar(graphics, left + lavaBarX(), barY,
+                this.menu.getLavaFluid(), this.menu.getLavaLevel());
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawCenteredString(this.font, this.title, this.imageWidth / 2, 7, TEXT_COLOR);
-        graphics.drawCenteredString(this.font, WATER_LABEL, waterBarX() + 7, 26, TEXT_COLOR);
-        graphics.drawCenteredString(this.font, POWER_LABEL, powerBarX() + 9, 26, TEXT_COLOR);
-        graphics.drawCenteredString(this.font, LAVA_LABEL, lavaBarX() + 7, 26, TEXT_COLOR);
+        Component displayTitle = menu.isPharaohGate()
+                ? Component.translatable("gui.endlesssands.zenionite_charger.ritual_title") : title;
+        graphics.drawCenteredString(this.font, displayTitle, this.imageWidth / 2, 7, TEXT_COLOR);
+        drawBarLabel(graphics, waterLabel(), waterBarX() + 7);
+        drawBarLabel(graphics, powerLabel(), powerBarX() + 9);
+        drawBarLabel(graphics, lavaLabel(), lavaBarX() + 7);
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX,
                 this.inventoryLabelY, TEXT_COLOR, false);
     }
@@ -100,16 +97,42 @@ public class ZenioniteChargerScreen extends AbstractContainerScreen<ZenioniteCha
     private void renderBarTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
         int relativeX = mouseX - this.leftPos;
         int relativeY = mouseY - this.topPos;
-        if (relativeY < 36 || relativeY >= 88) {
+        if (relativeY < 19 || relativeY >= barY() + BAR_HEIGHT + 2) {
             return;
         }
 
         if (relativeX >= waterBarX() - 2 && relativeX < waterBarX() + 17) {
-            renderLevelTooltip(graphics, WATER_LABEL, this.menu.getWaterLevel(), mouseX, mouseY);
+            renderLevelTooltip(graphics, waterLabel(), this.menu.getWaterLevel(), mouseX, mouseY);
         } else if (relativeX >= powerBarX() - 2 && relativeX < powerBarX() + 20) {
-            renderLevelTooltip(graphics, POWER_LABEL, this.menu.getPowerLevel(), mouseX, mouseY);
+            renderLevelTooltip(graphics, powerLabel(), this.menu.getPowerLevel(), mouseX, mouseY);
         } else if (relativeX >= lavaBarX() - 2 && relativeX < lavaBarX() + 17) {
-            renderLevelTooltip(graphics, LAVA_LABEL, this.menu.getLavaLevel(), mouseX, mouseY);
+            renderLevelTooltip(graphics, lavaLabel(), this.menu.getLavaLevel(), mouseX, mouseY);
+        }
+    }
+
+    private Component waterLabel() {
+        return Component.translatable(menu.getWaterFluid().getFluidType().getDescriptionId());
+    }
+
+    private Component lavaLabel() {
+        return Component.translatable(menu.getLavaFluid().getFluidType().getDescriptionId());
+    }
+
+    private Component powerLabel() {
+        return menu.isPharaohGate()
+                ? Component.translatable("gui.endlesssands.mystical_rf") : POWER_LABEL;
+    }
+
+    private void drawBarLabel(GuiGraphics graphics, Component label, int centerX) {
+        if (!menu.isPharaohGate()) {
+            graphics.drawCenteredString(font, label, centerX, 26, TEXT_COLOR);
+            return;
+        }
+        List<FormattedCharSequence> lines = font.split(label, 44);
+        int y = 38 - (lines.size() - 1) * 9;
+        for (FormattedCharSequence line : lines) {
+            graphics.drawCenteredString(font, line, centerX, y, TEXT_COLOR);
+            y += 9;
         }
     }
 
@@ -158,8 +181,32 @@ public class ZenioniteChargerScreen extends AbstractContainerScreen<ZenioniteCha
         graphics.disableScissor();
     }
 
+    private static void drawFluidBar(GuiGraphics graphics, int x, int y, Fluid fluid, int level) {
+        int width = 5 * BAR_SCALE;
+        graphics.fill(x - 2, y - 2, x + width + 2, y + BAR_HEIGHT + 2, SLOT_DARK_COLOR);
+        graphics.fill(x - 1, y - 1, x + width + 1, y + BAR_HEIGHT + 1, HIGHLIGHT_COLOR);
+        graphics.fill(x, y, x + width, y + BAR_HEIGHT, PANEL_COLOR);
+        int fillHeight = Math.max(0, Math.min(8, level)) * 2 * BAR_SCALE;
+        if (fillHeight == 0) {
+            return;
+        }
+        IClientFluidTypeExtensions properties = IClientFluidTypeExtensions.of(fluid);
+        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(properties.getStillTexture());
+        int color = properties.getTintColor();
+        graphics.enableScissor(x, y + BAR_HEIGHT - fillHeight, x + width, y + BAR_HEIGHT);
+        graphics.setColor(((color >> 16) & 255) / 255.0F, ((color >> 8) & 255) / 255.0F,
+                (color & 255) / 255.0F, ((color >>> 24) & 255) / 255.0F);
+        // Use the same animated atlas sprite as the fluid in the world.
+        for (int row = 0; row < BAR_HEIGHT; row += width) {
+            graphics.blit(x, y + row, 0, width, width, sprite);
+        }
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        graphics.disableScissor();
+    }
+
     private int waterBarX() {
-        return 44;
+        return menu.isPharaohGate() ? 36 : 44;
     }
 
     private int powerBarX() {
@@ -167,7 +214,11 @@ public class ZenioniteChargerScreen extends AbstractContainerScreen<ZenioniteCha
     }
 
     private int lavaBarX() {
-        return this.imageWidth - 59;
+        return this.imageWidth - (menu.isPharaohGate() ? 51 : 59);
+    }
+
+    private int barY() {
+        return menu.isPharaohGate() ? 51 : 38;
     }
 
     private static ResourceLocation blockTexture(String name) {
@@ -175,8 +226,4 @@ public class ZenioniteChargerScreen extends AbstractContainerScreen<ZenioniteCha
                 EndlessSands.MOD_ID, "textures/block/" + name + ".png");
     }
 
-    private static ResourceLocation guiTexture(String name) {
-        return ResourceLocation.fromNamespaceAndPath(
-                EndlessSands.MOD_ID, "textures/gui/" + name + ".png");
-    }
 }

@@ -83,6 +83,12 @@ public final class ZenioniteBatteryGameTests {
         int expectedPlayerSlots = menu.isExpanded() ? 40 : 36;
         helper.assertTrue(menu.slots.size() == expectedPlayerSlots,
                 "The battery GUI added a machine item slot");
+        helper.assertTrue(!menu.isPharaohGate(),
+                "An ordinary battery menu incorrectly selected mystical RF");
+        battery.beginPharaohGateDrain();
+        helper.assertTrue(menu.isPharaohGate()
+                        && battery.getContainerData().get(ZenioniteBatteryBlockEntity.DATA_PHARAOH_GATE) == 1,
+                "The battery menu did not synchronize its mystical RF display mode");
         menu.removed(player);
         helper.succeed();
     }

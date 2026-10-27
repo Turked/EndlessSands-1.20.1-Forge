@@ -2,13 +2,23 @@ package net.MechGaming.EndlessSands.gametest;
 
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.block.ModBlocks;
+import net.MechGaming.EndlessSands.block.custom.LinedStairBlock;
+import net.MechGaming.EndlessSands.block.custom.ZenioniteStairBlock;
+import net.MechGaming.EndlessSands.block.entity.LinedStairBlockEntity;
+import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity;
+import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity.Lane;
 import net.MechGaming.EndlessSands.fluid.FluidConversion;
 import net.MechGaming.EndlessSands.fluid.ModFluids;
 import net.MechGaming.EndlessSands.item.ModItems;
+import net.MechGaming.EndlessSands.util.AncientWaterlogging;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -30,6 +40,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.WaterFluid;
 import net.minecraft.world.level.material.LavaFluid;
@@ -67,13 +78,281 @@ public final class FluidGameTests {
     }
 
     @GameTest(template = "empty", batch = "reskinned_fluids")
-    public static void netherStarConvertsOnlyItsSourceAndConnectedFlow(GameTestHelper helper) {
+    public static void netherStarConvertsConnectedSourcesAndFlow(GameTestHelper helper) {
         conversion(helper, true);
     }
 
     @GameTest(template = "empty", batch = "reskinned_fluids")
     public static void elderEyeConvertsOnlyItsSourceAndConnectedFlow(GameTestHelper helper) {
         conversion(helper, false);
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void eightConnectedLavaSourceBlocksConvertIncludingLoggedSources(GameTestHelper helper) {
+        BlockPos start = new BlockPos(1, 2, 1);
+        for (int i = 0; i < 8; i++) {
+            place(helper, start.offset(i % 3, 0, i / 3), Blocks.LAVA.defaultBlockState());
+        }
+        BlockPos lined = start.east();
+        BlockState linedState = LinedStairBlock.withFluidState(ModBlocks.LINED_STAIRS.get().defaultBlockState(),
+                Fluids.LAVA.getSource(false));
+        place(helper, lined, linedState);
+        BlockPos dual = start.south().east();
+        place(helper, dual, ModBlocks.ZENIONITE_STAIRS.get().defaultBlockState()
+                .setValue(ZenioniteStairBlock.FACING, Direction.NORTH));
+        ZenioniteStairBlockEntity stair = (ZenioniteStairBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(dual));
+        stair.setFluid(Lane.LEFT, Fluids.LAVA.getSource(false));
+        stair.setFluid(Lane.RIGHT, Fluids.LAVA.getSource(false));
+        BlockPos flow = start.offset(3, 0, 1);
+        place(helper, flow, Blocks.LAVA.defaultBlockState().setValue(LiquidBlock.LEVEL, 4));
+        ItemEntity star = drop(helper, start, new ItemStack(Items.NETHER_STAR, 2));
+        FluidConversion.tryConvert(star);
+        FluidConversion.advanceConversions(helper.getLevel());
+        for (int i = 0; i < 8; i++) {
+            BlockPos pos = start.offset(i % 3, 0, i / 3);
+            if (pos.equals(dual)) continue;
+            helper.assertTrue(helper.getBlockState(pos).getFluidState().getType() == ModFluids.STAR_TOUCHED_LAVA.get(),
+                    "An eight-source pool left a vanilla lava source at " + pos);
+        }
+        helper.assertTrue(helper.getBlockState(lined).is(ModBlocks.LINED_STAIRS.get())
+                        && helper.getBlockState(dual).is(ModBlocks.ZENIONITE_STAIRS.get())
+                        && stair.getFluid(Lane.LEFT).getType() == ModFluids.STAR_TOUCHED_LAVA.get()
+                        && stair.getFluid(Lane.RIGHT).getType() == ModFluids.STAR_TOUCHED_LAVA.get(),
+                "Connected logged sources lost their host or both lanes counted as two source blocks");
+        helper.assertTrue(helper.getBlockState(flow).is(ModBlocks.STAR_TOUCHED_LAVA.get())
+                        && helper.getBlockState(flow).getValue(LiquidBlock.LEVEL) == 4,
+                "An eight-source pool did not preserve its connected flow");
+        helper.assertTrue(star.getItem().getCount() == 1, "A whole source pool must consume only one star");
+        star.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void ninthConnectedLavaSourceCancelsTheWholeConversion(GameTestHelper helper) {
+        BlockPos start = new BlockPos(1, 2, 1);
+        for (int i = 0; i < 9; i++) {
+            place(helper, start.offset(i % 3, 0, i / 3), Blocks.LAVA.defaultBlockState());
+        }
+        BlockPos flow = start.offset(3, 0, 1);
+        place(helper, flow, Blocks.LAVA.defaultBlockState().setValue(LiquidBlock.LEVEL, 4));
+        ItemEntity star = drop(helper, start, new ItemStack(Items.NETHER_STAR, 2));
+        FluidConversion.tryConvert(star);
+        FluidConversion.advanceConversions(helper.getLevel());
+        for (int i = 0; i < 9; i++) {
+            helper.assertTrue(helper.getBlockState(start.offset(i % 3, 0, i / 3)).is(Blocks.LAVA),
+                    "The ninth source left part of the rejected pool converted");
+        }
+        helper.assertTrue(star.getItem().getCount() == 2 && helper.getBlockState(flow).is(Blocks.LAVA),
+                "A rejected source pool consumed a star or infected its flowing lava");
+        place(helper, start.offset(2, 0, 2), Blocks.STONE.defaultBlockState());
+        FluidConversion.tryConvert(star);
+        helper.assertTrue(star.getItem().getCount() == 1
+                        && helper.getBlockState(start).is(ModBlocks.STAR_TOUCHED_LAVA.get()),
+                "The preserved star could not convert the pool after reducing it to eight sources");
+        star.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void netherStarsSurviveLavaAndFireUntilTheyReachASource(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        place(helper, pos, Blocks.LAVA.defaultBlockState().setValue(LiquidBlock.LEVEL, 4));
+        ItemEntity star = drop(helper, pos, new ItemStack(Items.NETHER_STAR, 2));
+        star.setNoGravity(true);
+        helper.assertTrue(star.fireImmune(), "Nether Stars must be fire immune");
+        helper.assertTrue(!star.hurt(helper.getLevel().damageSources().lava(), 100.0F)
+                        && !star.hurt(helper.getLevel().damageSources().inFire(), 100.0F)
+                        && !star.hurt(helper.getLevel().damageSources().onFire(), 100.0F),
+                "Lava or fire damaged a Nether Star");
+        star.lavaHurt();
+        helper.assertTrue(!star.isOnFire(), "Lava ignited a Nether Star");
+        star.setSecondsOnFire(10);
+        for (int tick = 0; tick < 60; tick++) star.tick();
+        helper.assertTrue(!star.isRemoved() && star.getItem().getCount() == 2 && !star.isOnFire(),
+                "A Nether Star burned or was consumed by flowing lava");
+        ItemEntity stick = drop(helper, pos, new ItemStack(Items.STICK));
+        stick.hurt(helper.getLevel().damageSources().lava(), 100.0F);
+        helper.assertTrue(stick.isRemoved(), "Ordinary items became lava proof");
+        place(helper, pos, Blocks.LAVA.defaultBlockState());
+        BlockPos absolute = helper.absolutePos(pos);
+        star.setPos(absolute.getX() + 0.5, absolute.getY() + 0.2, absolute.getZ() + 0.5);
+        FluidConversion.tryConvert(star);
+        helper.assertTrue(helper.getBlockState(pos).is(ModBlocks.STAR_TOUCHED_LAVA.get())
+                        && star.getItem().getCount() == 1,
+                "A surviving Nether Star could not convert a source");
+        star.hurt(helper.getLevel().damageSources().cactus(), 100.0F);
+        helper.assertTrue(star.isRemoved(), "Fire immunity also prevented unrelated item damage");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void elderEyesConvertWaterloggedBlocksWithoutReplacingThem(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        for (Block block : new Block[]{Blocks.OAK_SLAB, Blocks.SANDSTONE_STAIRS,
+                Blocks.OAK_TRAPDOOR, Blocks.CHAIN, Blocks.COBBLESTONE_WALL}) {
+            BlockState host = block.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
+            place(helper, pos, host);
+            place(helper, pos.below(), Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 8));
+            ItemEntity eye = drop(helper, pos, new ItemStack(ModItems.ELDER_EYE.get(), 2));
+            BlockPos absolute = helper.absolutePos(pos);
+            eye.setPos(absolute.getX() + 0.5, absolute.getY() + 0.6, absolute.getZ() + 0.75);
+            FluidConversion.tryConvert(eye);
+            FluidConversion.advanceConversions(helper.getLevel());
+            BlockState converted = helper.getBlockState(pos);
+            helper.assertTrue(converted.is(block) && converted.getValue(BlockStateProperties.WATERLOGGED)
+                            && converted.getFluidState().getType() == ModFluids.ANCIENT_OCEAN_WATER.get(),
+                    "Waterlogged " + block + " did not retain its block and converted fluid");
+            BlockState restored = NbtUtils.readBlockState(helper.getLevel().holderLookup(Registries.BLOCK),
+                    NbtUtils.writeBlockState(converted));
+            helper.assertTrue(restored.equals(converted)
+                            && restored.getFluidState().getType() == ModFluids.ANCIENT_OCEAN_WATER.get(),
+                    "Converted waterlogged " + block + " lost its fluid identity after saving and loading");
+            for (var property : host.getProperties()) {
+                if (property == AncientWaterlogging.ANCIENT_OCEAN_LOGGED) continue;
+                helper.assertTrue(converted.getValue(property).equals(host.getValue(property)),
+                        "Conversion changed a host block property: " + property.getName());
+            }
+            helper.assertTrue(helper.getBlockState(pos.below()).is(ModBlocks.ANCIENT_OCEAN_WATER.get())
+                            && helper.getBlockState(pos.below()).getValue(LiquidBlock.LEVEL) == 8,
+                    "Waterlogged source did not convert its connected waterfall");
+            helper.assertTrue(eye.getItem().getCount() == 1, "Logged conversion consumed the wrong item count");
+            ItemStack bucket = ((BucketPickup) block).pickupBlock(helper.getLevel(), helper.absolutePos(pos), converted);
+            helper.assertTrue(bucket.is(ModItems.ANCIENT_OCEAN_WATER_BUCKET.get())
+                            && helper.getBlockState(pos).is(block) && helper.getBlockState(pos).getFluidState().isEmpty(),
+                    "Picking up converted logged water lost the fluid identity or host block");
+            FluidConversion.tryConvert(eye);
+            helper.assertTrue(!eye.isRemoved() && eye.getItem().getCount() == 1,
+                    "A dry host block consumed an Elder Eye");
+            eye.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void elderEyesConvertLinedStairSourcesAndFlow(GameTestHelper helper) {
+        linedStairConversion(helper, false);
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void netherStarsConvertLinedStairSourcesAndFlow(GameTestHelper helper) {
+        linedStairConversion(helper, true);
+    }
+
+    private static void linedStairConversion(GameTestHelper helper, boolean lava) {
+        BlockPos source = new BlockPos(1, 2, 1);
+        BlockPos flowing = source.east();
+        BlockPos falling = flowing.below();
+        BlockPos otherSource = source.south();
+        FlowingFluid original = lava ? Fluids.LAVA : Fluids.WATER;
+        FlowingFluid converted = lava ? ModFluids.STAR_TOUCHED_LAVA.get() : ModFluids.ANCIENT_OCEAN_WATER.get();
+        Item trigger = lava ? Items.NETHER_STAR : ModItems.ELDER_EYE.get();
+        BlockState stairState = ModBlocks.LINED_STAIRS.get().defaultBlockState()
+                .setValue(LinedStairBlock.FACING, Direction.NORTH);
+        place(helper, source, LinedStairBlock.withFluidState(stairState, original.getSource(false)));
+        place(helper, flowing, LinedStairBlock.withFluidState(stairState, original.getFlowing(3, false)));
+        place(helper, falling, original.getFlowing(8, true).createLegacyBlock());
+        place(helper, otherSource, LinedStairBlock.withFluidState(stairState, original.getSource(false)));
+        LinedStairBlockEntity host = (LinedStairBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(source));
+        ResourceLocation stairId = new ResourceLocation("minecraft", "stone_brick_stairs");
+        host.setOriginalStairId(stairId);
+        ItemEntity failed = drop(helper, flowing, new ItemStack(trigger));
+        FluidConversion.tryConvert(failed);
+        helper.assertTrue(!failed.isRemoved() && failed.getItem().getCount() == 1,
+                "A flowing logged fluid consumed a conversion item");
+        ItemEntity item = drop(helper, source, new ItemStack(trigger, 2));
+        BlockPos absolute = helper.absolutePos(source);
+        item.setPos(absolute.getX() + 0.5, absolute.getY() + 0.6, absolute.getZ() + 0.75);
+        FluidConversion.tryConvert(item);
+        FluidConversion.advanceConversions(helper.getLevel());
+        BlockState sourceState = helper.getBlockState(source);
+        FluidState flow = helper.getBlockState(flowing).getFluidState();
+        helper.assertTrue(sourceState.is(ModBlocks.LINED_STAIRS.get())
+                        && sourceState.getFluidState().getType() == converted && sourceState.getFluidState().isSource()
+                        && sourceState.getValue(LinedStairBlock.FACING) == Direction.NORTH
+                        && helper.getLevel().getBlockEntity(helper.absolutePos(source)) == host
+                        && host.getOriginalStairId().equals(stairId),
+                "Conversion replaced a lined stair or lost its source stair data");
+        helper.assertTrue(helper.getBlockState(flowing).is(ModBlocks.LINED_STAIRS.get())
+                        && flow.getType() == converted.getFlowing() && flow.getAmount() == 3 && !flow.isSource(),
+                "Conversion did not preserve a lined stair's flow depth");
+        helper.assertTrue(helper.getBlockState(falling).getFluidState().getType() == converted.getFlowing()
+                        && helper.getBlockState(falling).getValue(LiquidBlock.LEVEL) == 8,
+                "Conversion did not continue from a lined stair into its waterfall");
+        helper.assertTrue(helper.getBlockState(otherSource).getFluidState().getType() == (lava ? converted : original),
+                "Connected logged sources did not follow their fluid's conversion rule");
+        helper.assertTrue(item.getItem().getCount() == 1, "Logged conversion did not consume exactly one item");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void dualStairConversionsFollowOnlyTheTouchedLaneAndPersist(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 1, 1);
+        BlockPos flowing = source.north();
+        BlockState host = ModBlocks.ZENIONITE_STAIRS.get().defaultBlockState()
+                .setValue(ZenioniteStairBlock.FACING, Direction.NORTH);
+        place(helper, source, host);
+        place(helper, flowing, host);
+        ZenioniteStairBlockEntity stair = (ZenioniteStairBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(source));
+        ZenioniteStairBlockEntity flow = (ZenioniteStairBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(flowing));
+        stair.setFluid(Lane.LEFT, Fluids.WATER.getSource(false));
+        stair.setFluid(Lane.RIGHT, Fluids.LAVA.getSource(false));
+        flow.setFluid(Lane.LEFT, Fluids.FLOWING_WATER.getFlowing(4, false));
+        flow.setFluid(Lane.RIGHT, Fluids.FLOWING_WATER.getFlowing(2, false));
+        BlockPos absolute = helper.absolutePos(source);
+        ItemEntity star = drop(helper, source, new ItemStack(Items.NETHER_STAR, 2));
+        star.setPos(absolute.getX() + 0.25, absolute.getY() + 0.6, absolute.getZ() + 0.5);
+        FluidConversion.tryConvert(star);
+        helper.assertTrue(star.getItem().getCount() == 2 && stair.getFluid(Lane.RIGHT).getType() == Fluids.LAVA,
+                "A Nether Star converted the untouched opposite lane");
+        ItemEntity eye = drop(helper, source, new ItemStack(ModItems.ELDER_EYE.get(), 2));
+        eye.setPos(absolute.getX() + 0.25, absolute.getY() + 0.6, absolute.getZ() + 0.5);
+        FluidConversion.tryConvert(eye);
+        FluidConversion.advanceConversions(helper.getLevel());
+        helper.assertTrue(stair.getFluid(Lane.LEFT).getType() == ModFluids.ANCIENT_OCEAN_WATER.get()
+                        && stair.getFluid(Lane.RIGHT).getType() == Fluids.LAVA && eye.getItem().getCount() == 1,
+                "The source's two lanes did not convert independently");
+        helper.assertTrue(flow.getFluid(Lane.LEFT).getType() == ModFluids.FLOWING_ANCIENT_OCEAN_WATER.get()
+                        && flow.getFluid(Lane.LEFT).getAmount() == 4
+                        && flow.getFluid(Lane.RIGHT).getType() == Fluids.FLOWING_WATER,
+                "Conversion crossed into an unconnected lane or lost flow depth");
+        flow.setFluid(Lane.RIGHT, Fluids.FLOWING_LAVA.getFlowing(5, false));
+        star.setPos(absolute.getX() + 0.75, absolute.getY() + 0.6, absolute.getZ() + 0.5);
+        FluidConversion.tryConvert(star);
+        FluidConversion.advanceConversions(helper.getLevel());
+        helper.assertTrue(stair.getFluid(Lane.RIGHT).getType() == ModFluids.STAR_TOUCHED_LAVA.get()
+                        && flow.getFluid(Lane.RIGHT).getType() == ModFluids.FLOWING_STAR_TOUCHED_LAVA.get()
+                        && flow.getFluid(Lane.RIGHT).getAmount() == 5 && star.getItem().getCount() == 1,
+                "The logged lava source and its connected flow did not convert");
+        ZenioniteStairBlockEntity restored = new ZenioniteStairBlockEntity(absolute, helper.getBlockState(source));
+        restored.load(stair.saveWithFullMetadata());
+        helper.assertTrue(restored.getFluid(Lane.LEFT).getType() == ModFluids.ANCIENT_OCEAN_WATER.get()
+                        && restored.getFluid(Lane.RIGHT).getType() == ModFluids.STAR_TOUCHED_LAVA.get(),
+                "Converted lane fluids did not survive saving and loading");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void ancientWaterFlowWaterlogsAndExtinguishesCampfiresAndCandles(GameTestHelper helper) {
+        BlockPos source = new BlockPos(1, 2, 1);
+        BlockPos target = source.below();
+        FlowingFluid water = ModFluids.ANCIENT_OCEAN_WATER.get();
+        place(helper, target.below(), Blocks.STONE.defaultBlockState());
+        for (Block block : new Block[]{Blocks.CAMPFIRE, Blocks.CANDLE}) {
+            place(helper, source, Blocks.AIR.defaultBlockState());
+            place(helper, target, block.defaultBlockState().setValue(BlockStateProperties.LIT, true));
+            place(helper, source, water.getSource(false).createLegacyBlock());
+            water.tick(helper.getLevel(), helper.absolutePos(source), water.getSource(false));
+            BlockState filled = helper.getBlockState(target);
+            helper.assertTrue(filled.is(block) && filled.getValue(BlockStateProperties.WATERLOGGED)
+                            && !filled.getValue(BlockStateProperties.LIT),
+                    "Ancient water flow did not waterlog and extinguish " + block);
+            helper.assertTrue(filled.getFluidState().getType() == ModFluids.ANCIENT_OCEAN_WATER.get(),
+                    "Extinguishing " + block + " turned Ancient Ocean Water into ordinary water");
+            helper.assertTrue(((BucketPickup) block).pickupBlock(helper.getLevel(), helper.absolutePos(target), filled)
+                            .is(ModItems.ANCIENT_OCEAN_WATER_BUCKET.get()),
+                    "Waterlogged " + block + " returned the wrong water bucket");
+        }
+        helper.succeed();
     }
 
     private static void conversion(GameTestHelper helper, boolean lava) {
@@ -98,7 +377,8 @@ public final class FluidGameTests {
                 && helper.getBlockState(flowing).getValue(LiquidBlock.LEVEL) == 4, "Flow depth was not preserved");
         helper.assertTrue(helper.getBlockState(falling).is(converted)
                 && helper.getBlockState(falling).getValue(LiquidBlock.LEVEL) == 8, "Falling flow did not convert");
-        helper.assertTrue(helper.getBlockState(otherSource).is(vanilla), "Another source was incorrectly consumed");
+        helper.assertTrue(helper.getBlockState(otherSource).is(lava ? converted : vanilla),
+                "Connected sources did not follow their fluid's conversion rule");
         helper.assertTrue(helper.getBlockState(disconnected).is(vanilla), "Disconnected flow was converted");
         helper.assertTrue(drop.getItem().getCount() == 1, "Conversion must consume exactly one item");
         helper.succeed();
@@ -145,6 +425,11 @@ public final class FluidGameTests {
                 helper.getLevel(), helper.absolutePos(pos), null,
                 new ItemStack(ModItems.ANCIENT_OCEAN_WATER_BUCKET.get())), "Slab waterlogging failed");
         helper.assertTrue(helper.getBlockState(pos).getValue(BlockStateProperties.WATERLOGGED), "Slab remained dry");
+        BlockState logged = helper.getBlockState(pos);
+        helper.assertTrue(logged.getFluidState().getType() == ModFluids.ANCIENT_OCEAN_WATER.get()
+                        && ((BucketPickup) logged.getBlock()).pickupBlock(helper.getLevel(), helper.absolutePos(pos), logged)
+                        .is(ModItems.ANCIENT_OCEAN_WATER_BUCKET.get()),
+                "Ancient water changed identity when bucketed through a waterlogged slab");
         helper.succeed();
     }
 

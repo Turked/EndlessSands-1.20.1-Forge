@@ -16,6 +16,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public class PharaohModel<T extends PharaohEntity> extends EntityModel<T> {
+	private final ModelPart root;
 	private final ModelPart head;
 	private final ModelPart nemes_headdress;
 	private final ModelPart shield;
@@ -33,26 +34,30 @@ public class PharaohModel<T extends PharaohEntity> extends EntityModel<T> {
 	private final ModelPart thigh_guard2;
 
 	public PharaohModel(ModelPart root) {
-		this.head = root.getChild("head");
+		this.root = root.getChild("pharaoh");
+		this.head = this.root.getChild("head");
 		this.nemes_headdress = this.head.getChild("nemes_headdress");
 		this.shield = this.nemes_headdress.getChild("shield");
 		this.spoke1 = this.nemes_headdress.getChild("spoke1");
 		this.spoke2 = this.nemes_headdress.getChild("spoke2");
 		this.shield2 = this.nemes_headdress.getChild("shield2");
-		this.body = root.getChild("body");
+		this.body = this.root.getChild("body");
 		this.vest = this.body.getChild("vest");
 		this.belt = this.body.getChild("belt");
-		this.left_leg = root.getChild("left_leg");
+		this.left_leg = this.root.getChild("left_leg");
 		this.thigh_guard = this.left_leg.getChild("thigh_guard");
-		this.right_arm = root.getChild("right_arm");
-		this.left_arm = root.getChild("left_arm");
-		this.right_leg = root.getChild("right_leg");
+		this.right_arm = this.root.getChild("right_arm");
+		this.left_arm = this.root.getChild("left_arm");
+		this.right_leg = this.root.getChild("right_leg");
 		this.thigh_guard2 = this.right_leg.getChild("thigh_guard2");
 	}
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();
-		PartDefinition partdefinition = meshdefinition.getRoot();
+		// The export is Y-up with feet at zero; living models are Y-down with feet at 24.
+		PartDefinition partdefinition = meshdefinition.getRoot().addOrReplaceChild("pharaoh",
+				CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 24.0F, 0.0F,
+						0.0F, 0.0F, (float) Math.PI));
 
 		PartDefinition head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 15).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 24.0F, 0.0F));
 
@@ -136,11 +141,6 @@ public class PharaohModel<T extends PharaohEntity> extends EntityModel<T> {
 
 	@Override
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		head.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		left_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		right_arm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		left_arm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		right_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+		root.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
 	}
 }

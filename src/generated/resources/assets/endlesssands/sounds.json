@@ -1,4 +1,9 @@
 {
+  "morse_code_tone": {
+    "sounds": [
+      "endlesssands:item/morse_code_tone"
+    ]
+  },
   "vulture_ambient": {
     "sounds": [
       "endlesssands:entity/vulture_ambient"

@@ -7,6 +7,7 @@ import net.MechGaming.EndlessSands.block.entity.LinedStairBlockEntity;
 import net.MechGaming.EndlessSands.item.ModItems;
 import net.MechGaming.EndlessSands.fluid.ModFluids;
 import net.MechGaming.EndlessSands.util.LinedStairData;
+import net.MechGaming.EndlessSands.util.LinedStairFluidSurface;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -34,6 +36,75 @@ import net.minecraftforge.registries.ForgeRegistries;
 @PrefixGameTestTemplate(false)
 public final class LinedStairGameTests {
     private LinedStairGameTests() {
+    }
+
+    @GameTest(template = "empty")
+    public static void fluidSurfacesKeepTheirSlopeAboveTheSeat(GameTestHelper helper) {
+        BlockPos relativePos = new BlockPos(2, 1, 1);
+        BlockPos pos = helper.absolutePos(relativePos);
+        BlockPos diagonal = pos.south().east();
+        FlowingFluid[] fluids = {Fluids.FLOWING_WATER, Fluids.FLOWING_LAVA,
+                ModFluids.FLOWING_ANCIENT_OCEAN_WATER.get(), ModFluids.FLOWING_STAR_TOUCHED_LAVA.get()};
+        for (FlowingFluid fluid : fluids) {
+            float previousHeight = 0.5F;
+            for (int amount = 1; amount <= 8; amount++) {
+                helper.setBlock(relativePos, LinedStairBlock.withFluidState(
+                        ModBlocks.LINED_STAIRS.get().defaultBlockState(), fluid.getFlowing(amount, false)));
+                // Even the weakest exposed corner (one wet sample, three air samples)
+                // must stay visible after the renderer epsilon and a shader wave trough.
+                float edgeHeight = LinedStairFluidSurface.heightAtCorner(helper.getLevel(), fluid,
+                        pos, diagonal, fluid.getFlowing(amount, false).getOwnHeight() / 4.0F);
+                helper.assertTrue(edgeHeight - 0.001F - 0.075F > 0.5F,
+                        "A weak fluid corner can sink through the stair seat with shaders");
+                helper.assertTrue(edgeHeight > previousHeight,
+                        "Different flow levels collapsed into a flat surface");
+                previousHeight = edgeHeight;
+            }
+            helper.assertTrue(LinedStairFluidSurface.heightAtCorner(helper.getLevel(), fluid,
+                            pos, diagonal, 1.0F) == 1.0F,
+                    "A full fluid column was lowered away from the block above");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void fluidSurfaceCornersMeetAtChannelBoundaries(GameTestHelper helper) {
+        BlockPos relativePos = new BlockPos(2, 1, 1);
+        BlockPos pos = helper.absolutePos(relativePos);
+        BlockState wetStair = LinedStairBlock.withFluidState(ModBlocks.LINED_STAIRS.get().defaultBlockState(),
+                Fluids.FLOWING_WATER.getFlowing(1, false));
+        helper.setBlock(relativePos, wetStair);
+        float rawHeight = 1.0F / 18.0F;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos neighbor = pos.relative(direction);
+            BlockPos diagonal = neighbor.relative(direction.getClockWise());
+            float stairCorner = LinedStairFluidSurface.heightAtCorner(helper.getLevel(), Fluids.WATER,
+                    pos, diagonal, rawHeight);
+            float neighborCorner = LinedStairFluidSurface.heightAtCorner(helper.getLevel(), Fluids.WATER,
+                    neighbor, pos.relative(direction.getClockWise()), rawHeight);
+            float diagonalCorner = LinedStairFluidSurface.heightAtCorner(helper.getLevel(), Fluids.WATER,
+                    diagonal, pos, rawHeight);
+            helper.assertTrue(stairCorner == neighborCorner && stairCorner == diagonalCorner,
+                    "Adjacent fluid faces disagree about their shared stair corner");
+        }
+
+        BlockPos diagonal = pos.south().east();
+        helper.assertTrue(LinedStairFluidSurface.heightAtCorner(helper.getLevel(), Fluids.LAVA,
+                        pos, diagonal, rawHeight) == rawHeight,
+                "A different fluid family raised the surface");
+        helper.setBlock(relativePos, wetStair.setValue(LinedStairBlock.HALF, Half.TOP));
+        helper.assertTrue(LinedStairFluidSurface.heightAtCorner(helper.getLevel(), Fluids.WATER,
+                        pos, diagonal, rawHeight) == rawHeight,
+                "An upside-down stair incorrectly raised fluid into its solid upper half");
+        helper.setBlock(relativePos, ModBlocks.LINED_STAIRS.get().defaultBlockState());
+        helper.assertTrue(LinedStairFluidSurface.heightAtCorner(helper.getLevel(), Fluids.WATER,
+                        pos, diagonal, rawHeight) == rawHeight,
+                "A dry stair changed neighboring fluid height");
+        helper.setBlock(relativePos, Blocks.WATER);
+        helper.assertTrue(LinedStairFluidSurface.heightAtCorner(helper.getLevel(), Fluids.WATER,
+                        pos, diagonal, rawHeight) == rawHeight,
+                "Ordinary fluid height changed outside a lined channel");
+        helper.succeed();
     }
 
     @GameTest(template = "empty")
@@ -295,14 +366,7 @@ public final class LinedStairGameTests {
         BlockPos secondStairPos = new BlockPos(3, 1, 1);
         BlockPos exitPos = new BlockPos(4, 1, 1);
 
-        for (int x = 0; x <= 5; x++) {
-            for (int z = 0; z <= 2; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-            }
-            helper.setBlock(new BlockPos(x, 1, 0), Blocks.STONE);
-            helper.setBlock(new BlockPos(x, 1, 2), Blocks.STONE);
-        }
-        helper.setBlock(new BlockPos(0, 1, 1), Blocks.STONE);
+        prepareEnclosedFlowChannel(helper);
         helper.setBlock(firstStairPos, alignedStair);
         helper.setBlock(secondStairPos, alignedStair);
         helper.setBlock(sourcePos, Blocks.WATER);
@@ -354,14 +418,7 @@ public final class LinedStairGameTests {
         BlockPos secondStairPos = new BlockPos(3, 1, 1);
         BlockPos exitPos = new BlockPos(4, 1, 1);
 
-        for (int x = 0; x <= 5; x++) {
-            for (int z = 0; z <= 2; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-            }
-            helper.setBlock(new BlockPos(x, 1, 0), Blocks.STONE);
-            helper.setBlock(new BlockPos(x, 1, 2), Blocks.STONE);
-        }
-        helper.setBlock(new BlockPos(0, 1, 1), Blocks.STONE);
+        prepareEnclosedFlowChannel(helper);
         helper.setBlock(firstStairPos, alignedStair);
         helper.setBlock(secondStairPos, alignedStair);
         helper.setBlock(sourcePos, Blocks.LAVA);
@@ -433,7 +490,17 @@ public final class LinedStairGameTests {
     public static void fallingLavaEntersFromAbove(GameTestHelper helper) {
         BlockPos linedPos = new BlockPos(1, 1, 1);
         BlockPos sourcePos = new BlockPos(1, 3, 1);
+        // GameTests can run inside natural terrain. Keep falling gravel and nearby
+        // water out of the shaft while testing lava's normal downward fluid ticks.
+        helper.setBlock(sourcePos.above(), Blocks.STONE);
+        for (int y = linedPos.getY(); y <= sourcePos.getY(); y++) {
+            BlockPos shaftPos = new BlockPos(1, y, 1);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                helper.setBlock(shaftPos.relative(side), Blocks.STONE);
+            }
+        }
         helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
+        helper.setBlock(linedPos.above(), Blocks.AIR);
         helper.setBlock(
                 linedPos,
                 ModBlocks.LINED_STAIRS.get().defaultBlockState()
@@ -489,6 +556,24 @@ public final class LinedStairGameTests {
                 "Pick-block did not preserve the source stair ID"
         );
         helper.succeed();
+    }
+
+    private static void prepareEnclosedFlowChannel(GameTestHelper helper) {
+        // Natural aquifers and neighboring fixtures can spill into the otherwise open
+        // channel. Keep this test's removable source as its only fluid supply.
+        for (int x = 0; x <= 5; x++) {
+            for (int z = 0; z <= 2; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+                helper.setBlock(new BlockPos(x, 2, z), Blocks.STONE);
+            }
+            helper.setBlock(new BlockPos(x, 1, 0), Blocks.STONE);
+            helper.setBlock(new BlockPos(x, 1, 2), Blocks.STONE);
+        }
+        helper.setBlock(new BlockPos(0, 1, 1), Blocks.STONE);
+        helper.setBlock(new BlockPos(5, 1, 1), Blocks.STONE);
+        for (int x = 1; x <= 4; x++) {
+            helper.setBlock(new BlockPos(x, 1, 1), Blocks.AIR);
+        }
     }
 
     private static CraftingRecipe recipe(GameTestHelper helper, String path) {

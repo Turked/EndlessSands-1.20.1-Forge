@@ -2,6 +2,7 @@ package net.MechGaming.EndlessSands.inventory;
 
 import net.MechGaming.EndlessSands.block.custom.ZenioniteChargerBlock;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteChargerBlockEntity;
+import net.MechGaming.EndlessSands.fluid.ModFluids;
 import net.MechGaming.EndlessSands.util.ExpandedInventoryHelper;
 import net.MechGaming.EndlessSands.item.ModItems;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,8 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -199,8 +202,17 @@ public class ZenioniteChargerMenu extends AbstractContainerMenu {
     }
 
     public boolean isPharaohGate() {
-        return this.charger != null ? this.charger.isPharaohGate()
-                : this.data.get(PHARAOH_GATE_DATA) != 0;
+        // Menu data is synchronized even when the client's block entity has not
+        // received its saved ritual state yet.
+        return this.data.get(PHARAOH_GATE_DATA) != 0;
+    }
+
+    public Fluid getWaterFluid() {
+        return isPharaohGate() ? ModFluids.ANCIENT_OCEAN_WATER.get() : Fluids.WATER;
+    }
+
+    public Fluid getLavaFluid() {
+        return isPharaohGate() ? ModFluids.STAR_TOUCHED_LAVA.get() : Fluids.LAVA;
     }
 
     public BlockPos getChargerPos() {

@@ -43,7 +43,8 @@ public class ZenioniteBatteryBlockEntity extends BlockEntity implements MenuProv
     public static final int DATA_SIDE_HIGH_START = 4;
     public static final int DATA_SIDE_CAPACITY_LOW = 8;
     public static final int DATA_SIDE_CAPACITY_HIGH = 9;
-    public static final int DATA_COUNT = 10;
+    public static final int DATA_PHARAOH_GATE = 10;
+    public static final int DATA_COUNT = 11;
 
     private static final String SIDE_ENERGY_TAG = "SideEnergy";
     private static final String FILL_ORDER_TAG = "FillOrder";
@@ -87,6 +88,7 @@ public class ZenioniteBatteryBlockEntity extends BlockEntity implements MenuProv
             return switch (index) {
                 case DATA_SIDE_CAPACITY_LOW -> lowWord(getSideCapacity());
                 case DATA_SIDE_CAPACITY_HIGH -> highWord(getSideCapacity());
+                case DATA_PHARAOH_GATE -> pharaohGate ? 1 : 0;
                 default -> 0;
             };
         }
@@ -99,6 +101,8 @@ public class ZenioniteBatteryBlockEntity extends BlockEntity implements MenuProv
                     && index < DATA_SIDE_HIGH_START + SIDE_COUNT) {
                 int side = index - DATA_SIDE_HIGH_START;
                 sideEnergy[side] = withHighWord(sideEnergy[side], value);
+            } else if (index == DATA_PHARAOH_GATE) {
+                pharaohGate = value != 0;
             }
         }
 

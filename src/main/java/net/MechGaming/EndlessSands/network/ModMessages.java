@@ -11,6 +11,7 @@ import net.MechGaming.EndlessSands.network.packet.OpenArmGuardMenuS2CPacket;
 import net.MechGaming.EndlessSands.network.packet.ZenioniteBeaconControlC2SPacket;
 import net.MechGaming.EndlessSands.network.packet.OpenDragonEggSacrificeS2CPacket;
 import net.MechGaming.EndlessSands.network.packet.ConfirmDragonEggSacrificeC2SPacket;
+import net.MechGaming.EndlessSands.network.packet.DragonEggRitualS2CPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkDirection;
@@ -21,7 +22,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Optional;
 
 public final class ModMessages {
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
     private static int packetId;
 
     public static final SimpleChannel CHANNEL =
@@ -126,6 +127,15 @@ public final class ModMessages {
                 ConfirmDragonEggSacrificeC2SPacket::decode,
                 ConfirmDragonEggSacrificeC2SPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        );
+
+        CHANNEL.registerMessage(
+                packetId++,
+                DragonEggRitualS2CPacket.class,
+                DragonEggRitualS2CPacket::encode,
+                DragonEggRitualS2CPacket::decode,
+                DragonEggRitualS2CPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         );
     }
 

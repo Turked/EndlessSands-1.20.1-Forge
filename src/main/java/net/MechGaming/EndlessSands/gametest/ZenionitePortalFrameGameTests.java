@@ -1,28 +1,58 @@
 package net.MechGaming.EndlessSands.gametest;
 
+import com.mojang.authlib.GameProfile;
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.block.ModBlocks;
+import net.MechGaming.EndlessSands.block.custom.CursedSandLayerBlock;
+import net.MechGaming.EndlessSands.block.custom.LinedStairBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenionitePortalBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenionitePortalFrameBlock;
+import net.MechGaming.EndlessSands.block.custom.ZenioniteSacrificeHolderBlock;
 import net.MechGaming.EndlessSands.block.entity.ModBlockEntities;
+import net.MechGaming.EndlessSands.block.entity.LinedStairBlockEntity;
+import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteBatteryBlockEntity;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteChargerBlockEntity;
 import net.MechGaming.EndlessSands.block.entity.ZenionitePortalFrameBlockEntity;
 import net.MechGaming.EndlessSands.config.EndlessSandsConfig;
+import net.MechGaming.EndlessSands.effect.BuriedInSandState;
+import net.MechGaming.EndlessSands.event.BuriedInSandEvents;
+import net.MechGaming.EndlessSands.event.DragonEggSacrificeEvents;
+import net.MechGaming.EndlessSands.fluid.ModFluids;
+import net.MechGaming.EndlessSands.util.AncientWaterlogging;
+import net.MechGaming.EndlessSands.network.ModMessages;
+import net.MechGaming.EndlessSands.network.packet.BeginBuriedInSandS2CPacket;
+import net.MechGaming.EndlessSands.network.packet.EndBuriedInSandS2CPacket;
+import net.MechGaming.EndlessSands.worldgen.dimension.ModDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -30,11 +60,14 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.network.NetworkDirection;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @GameTestHolder(EndlessSands.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -42,6 +75,187 @@ public final class ZenionitePortalFrameGameTests {
     private static final BlockPos PORTAL_CENTER = new BlockPos(3, 1, 3);
 
     private ZenionitePortalFrameGameTests() {
+    }
+
+    @GameTest(template = "empty", batch = "zenionitePortalFrames")
+    public static void ritualEvaporationDriesEveryChannelStorageWithoutChangingOutsideLiquid(GameTestHelper helper) {
+        BlockPos local = new BlockPos(1, 2, 1);
+        BlockPos pos = helper.absolutePos(local);
+        BlockPos outside = helper.absolutePos(new BlockPos(3, 2, 1));
+        var level = helper.getLevel();
+        level.setBlock(outside, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+        var sweep = new DragonEggSacrificeEvents.RuinEvaporation(new BoundingBox(pos));
+        try {
+            FluidState[] fluids = {Fluids.WATER.getSource(false), Fluids.LAVA.getSource(false),
+                    ModFluids.ANCIENT_OCEAN_WATER.get().getSource(false), ModFluids.STAR_TOUCHED_LAVA.get().getSource(false),
+                    Fluids.FLOWING_WATER.getFlowing(3, false), Fluids.FLOWING_LAVA.getFlowing(3, false),
+                    ModFluids.FLOWING_ANCIENT_OCEAN_WATER.get().getFlowing(3, false),
+                    ModFluids.FLOWING_STAR_TOUCHED_LAVA.get().getFlowing(3, false)};
+            for (FluidState fluid : fluids) {
+                level.setBlock(pos, fluid.createLegacyBlock(), Block.UPDATE_ALL);
+                sweep.tick(level);
+                helper.assertTrue(level.getBlockState(pos).isAir(), "A free-standing ritual liquid did not evaporate: " + fluid);
+
+                BlockState dry = ModBlocks.LINED_STAIRS.get().defaultBlockState().setValue(StairBlock.FACING, Direction.WEST);
+                level.setBlock(pos, LinedStairBlock.withFluidState(dry, fluid), Block.UPDATE_ALL);
+                var channel = (LinedStairBlockEntity) level.getBlockEntity(pos);
+                channel.setOriginalStairId(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "quartz_stairs"));
+                sweep.tick(level);
+                helper.assertTrue(level.getBlockState(pos).equals(dry) && level.getBlockEntity(pos) == channel
+                                && channel.getOriginalStairId().getPath().equals("quartz_stairs"),
+                        "Drying a lined stair damaged its geometry or retained liquid: " + fluid);
+            }
+            for (boolean ancient : new boolean[]{false, true}) {
+                BlockState dry = Blocks.SANDSTONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH);
+                BlockState wet = dry.setValue(BlockStateProperties.WATERLOGGED, true);
+                level.setBlock(pos, ancient ? AncientWaterlogging.withAncientWater(wet) : wet, Block.UPDATE_ALL);
+                sweep.tick(level);
+                helper.assertTrue(level.getBlockState(pos).equals(dry), "Waterlogging did not dry without changing the ordinary stair");
+            }
+            level.setBlock(pos, ModBlocks.ZENIONITE_STAIRS.get().defaultBlockState(), Block.UPDATE_ALL);
+            var lanes = (ZenioniteStairBlockEntity) level.getBlockEntity(pos);
+            lanes.setFluid(ZenioniteStairBlockEntity.Lane.LEFT, ModFluids.ANCIENT_OCEAN_WATER.get().getSource(false));
+            lanes.setFluid(ZenioniteStairBlockEntity.Lane.RIGHT, ModFluids.STAR_TOUCHED_LAVA.get().getSource(false));
+            sweep.tick(level);
+            helper.assertTrue(level.getBlockEntity(pos) == lanes
+                            && lanes.getFluid(ZenioniteStairBlockEntity.Lane.LEFT).isEmpty()
+                            && lanes.getFluid(ZenioniteStairBlockEntity.Lane.RIGHT).isEmpty(),
+                    "Both fluids stored in the Zenionite stair were not evaporated");
+            helper.assertTrue(level.getBlockState(outside).equals(Blocks.WATER.defaultBlockState()),
+                    "The ritual evaporated a source outside the structure bounds");
+        } finally {
+            sweep.release(level);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "zenionitePortalFrames", timeoutTicks = 80)
+    public static void ritualEvaporationStaysDryAfterScheduledSourceAndChannelTicks(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos bottom = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos top = bottom.above(4);
+        for (int y = 0; y <= 4; y++) {
+            BlockPos pos = bottom.above(y);
+            for (Direction side : Direction.Plane.HORIZONTAL) level.setBlock(pos.relative(side), Blocks.GLASS.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        level.setBlock(bottom.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(top, Fluids.WATER.getSource(false).createLegacyBlock(), Block.UPDATE_ALL);
+        level.setBlock(top.below(), Fluids.FLOWING_WATER.getFlowing(8, true).createLegacyBlock(), Block.UPDATE_ALL);
+        level.setBlock(bottom.above(2), LinedStairBlock.withFluidState(ModBlocks.LINED_STAIRS.get().defaultBlockState(),
+                Fluids.WATER.getSource(false)), Block.UPDATE_ALL);
+        level.setBlock(bottom.above(), ModBlocks.ZENIONITE_STAIRS.get().defaultBlockState(), Block.UPDATE_ALL);
+        var lanes = (ZenioniteStairBlockEntity) level.getBlockEntity(bottom.above());
+        lanes.setFluid(ZenioniteStairBlockEntity.Lane.LEFT, Fluids.WATER.getSource(false));
+        lanes.setFluid(ZenioniteStairBlockEntity.Lane.RIGHT, ModFluids.STAR_TOUCHED_LAVA.get().getSource(false));
+        level.setBlock(bottom, Fluids.FLOWING_WATER.getFlowing(8, true).createLegacyBlock(), Block.UPDATE_ALL);
+        level.scheduleTick(top, Fluids.WATER, 5);
+        level.scheduleTick(bottom.above(2), Fluids.WATER, 5);
+
+        var sweep = new DragonEggSacrificeEvents.RuinEvaporation(BoundingBox.fromCorners(bottom, top));
+        sweep.finish();
+        sweep.tick(level);
+        helper.runAfterDelay(1, () -> {
+            try {
+                sweep.tick(level);
+                helper.assertTrue(sweep.isFinished(), "A dry structure did not finish its settling sweep");
+            } finally {
+                sweep.release(level);
+            }
+        });
+        helper.runAfterDelay(40, () -> {
+            for (int y = 0; y <= 4; y++) helper.assertTrue(level.getFluidState(bottom.above(y)).isEmpty(),
+                    "A scheduled tick recreated evaporated channel liquid at height " + y);
+            helper.assertTrue(lanes.getFluid(ZenioniteStairBlockEntity.Lane.LEFT).isEmpty()
+                            && lanes.getFluid(ZenioniteStairBlockEntity.Lane.RIGHT).isEmpty(),
+                    "A stored Zenionite lane refilled after evaporation");
+            helper.assertTrue(level.getBlockState(bottom.above(2)).is(ModBlocks.LINED_STAIRS.get())
+                            && level.getBlockState(bottom.above()).is(ModBlocks.ZENIONITE_STAIRS.get()),
+                    "The dry channel stairs were removed");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "zenionitePortalFrames")
+    public static void rejoiningBuriedPlayerRestoresReadyState(GameTestHelper helper) {
+        List<Packet<?>> packets = new ArrayList<>();
+        ServerPlayer player = burialLoginPlayer(helper, packets);
+        try {
+            player.setPos(10.5D, 80D, 20.5D);
+            player.getFoodData().setFoodLevel(13);
+            BuriedInSandState.activate(player);
+            CompoundTag saved = player.getPersistentData().copy();
+            BuriedInSandState.deactivate(player);
+            player.getPersistentData().merge(saved);
+            player.setPos(11D, 81D, 21D);
+            player.getFoodData().setFoodLevel(20);
+
+            BuriedInSandEvents.onPlayerLoggedIn(new PlayerEvent.PlayerLoggedInEvent(player));
+
+            assertBurialLoginPacket(helper, packets,
+                    new BeginBuriedInSandS2CPacket(player.getId(), false));
+            helper.assertTrue(BuriedInSandState.isActive(player)
+                            && BuriedInSandState.getX(player) == 10.5D
+                            && BuriedInSandState.getY(player) == 80D
+                            && BuriedInSandState.getZ(player) == 20.5D
+                            && BuriedInSandState.getFood(player) == 13,
+                    "Rejoining reset the saved burial position or food instead of restoring the ready state");
+        } finally {
+            player.getAdvancements().stopListening();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "zenionitePortalFrames")
+    public static void rejoiningEscapedPlayerDoesNotRestartBurial(GameTestHelper helper) {
+        List<Packet<?>> packets = new ArrayList<>();
+        ServerPlayer player = burialLoginPlayer(helper, packets);
+        try {
+            BuriedInSandState.activate(player);
+            BuriedInSandState.deactivate(player);
+
+            BuriedInSandEvents.onPlayerLoggedIn(new PlayerEvent.PlayerLoggedInEvent(player));
+
+            assertBurialLoginPacket(helper, packets, new EndBuriedInSandS2CPacket(player.getId()));
+            helper.assertTrue(!BuriedInSandState.isActive(player),
+                    "An already escaped player was buried again simply by logging into Endless Sands");
+        } finally {
+            player.getAdvancements().stopListening();
+        }
+        helper.succeed();
+    }
+
+    private static ServerPlayer burialLoginPlayer(GameTestHelper helper, List<Packet<?>> packets) {
+        var server = helper.getLevel().getServer();
+        var destination = server.getLevel(ModDimensions.ENDLESS_SANDS_LEVEL);
+        helper.assertTrue(destination != null, "Endless Sands did not load for the burial login check");
+        ServerPlayer player = new ServerPlayer(server, destination,
+                new GameProfile(UUID.randomUUID(), "BurialLoginTest"));
+        Connection connection = new Connection(PacketFlow.SERVERBOUND) {
+            @Override
+            public void send(Packet<?> packet) {
+                packets.add(packet);
+            }
+        };
+        player.connection = new ServerGamePacketListenerImpl(server, connection, player);
+        return player;
+    }
+
+    private static void assertBurialLoginPacket(GameTestHelper helper, List<Packet<?>> packets, Object message) {
+        helper.assertTrue(packets.size() == 1 && packets.get(0) instanceof ClientboundCustomPayloadPacket,
+                "Login did not send exactly one authoritative burial-state packet");
+        ClientboundCustomPayloadPacket actual = (ClientboundCustomPayloadPacket) packets.get(0);
+        ClientboundCustomPayloadPacket expected = (ClientboundCustomPayloadPacket)
+                ModMessages.CHANNEL.toVanillaPacket(message, NetworkDirection.PLAY_TO_CLIENT);
+        FriendlyByteBuf actualData = actual.getData();
+        FriendlyByteBuf expectedData = expected.getData();
+        try {
+            helper.assertTrue(actual.getIdentifier().equals(expected.getIdentifier())
+                            && actualData.equals(expectedData),
+                    "Login sent the wrong burial state or kept waiting for a dimension transfer that already finished");
+        } finally {
+            actualData.release();
+            expectedData.release();
+        }
     }
 
     @GameTest(template = "empty", batch = "zenionitePortalFrames")
@@ -511,6 +725,9 @@ public final class ZenionitePortalFrameGameTests {
         helper.setBlock(chargerPos, ModBlocks.CREATIVE_ZENIONITE_CHARGER.get());
         helper.setBlock(corner, ModBlocks.ZENIONITE_CHARGER.get());
         chargeAndFillFrames(helper, portal);
+        helper.assertTrue(!ZenionitePortalFrameBlockEntity.canAcceptDragonEgg(
+                        helper.getLevel(), helper.absolutePos(center.above())),
+                "An ordinary gate accepted the egg before imprisoning the Pharaoh");
         helper.assertTrue(ZenionitePortalFrameBlockEntity.completePortalWithPharaoh(
                 helper.getLevel(), helper.absolutePos(center)), "Pharaoh completion rejected the large gate");
         for (BlockPos pos : portal.frames()) {
@@ -529,6 +746,9 @@ public final class ZenionitePortalFrameGameTests {
         helper.assertTrue(ZenionitePortalFrameBlockEntity.getActivePortalForBattery(
                 helper.getLevel(), helper.absolutePos(portal.batteries().get(0))) == null,
                 "A completed gate still allowed beacon imprisonment");
+        helper.assertTrue(!ZenionitePortalFrameBlockEntity.canAcceptDragonEgg(
+                        helper.getLevel(), helper.absolutePos(center.above())),
+                "The drained Pharaoh gate accepted the egg before mystical RF restored its power");
         for (BlockPos pos : portal.frames()) {
             frame(helper, pos).fillEnergyToCapacity();
         }
@@ -543,6 +763,256 @@ public final class ZenionitePortalFrameGameTests {
                         && ZenionitePortalFrameBlockEntity.canAcceptDragonEgg(
                         helper.getLevel(), helper.absolutePos(center.above())),
                 "The reopened gate did not create its centered Dragon Egg sacrifice holder");
+        BlockState holder = helper.getBlockState(center.above());
+        helper.assertTrue(holder.getRenderShape() == RenderShape.INVISIBLE
+                        && holder.getShape(helper.getLevel(), helper.absolutePos(center.above()))
+                        .bounds().equals(new AABB(0, 0, 0, 1, 1, 1)),
+                "The empty sacrifice holder was not an invisible full-cube interaction target");
+        helper.assertTrue(holder.setValue(ZenioniteSacrificeHolderBlock.OCCUPIED, true)
+                        .getRenderShape() == RenderShape.MODEL,
+                "The accepted Dragon Egg lost its visible model");
+        helper.assertTrue(!ZenionitePortalFrameBlockEntity.canAcceptDragonEgg(
+                        helper.getLevel(), helper.absolutePos(center.above().east())),
+                "The Pharaoh gate accepted an egg outside the center of its chains");
+
+        ZenionitePortalFrameBlockEntity.completeDragonEggSacrifice(
+                helper.getLevel(), helper.absolutePos(center));
+        for (BlockPos position : portal.frames()) {
+            ZenionitePortalFrameBlockEntity frame = frame(helper, position);
+            CompoundTag saved = frame.saveWithoutMetadata();
+            frame.load(saved);
+            helper.assertTrue(frame.isSacrificeComplete(),
+                    "A completed egg sacrifice was lost after reloading a portal frame");
+        }
+        ZenionitePortalFrameBlockEntity.updatePortalState(
+                helper.getLevel(), helper.absolutePos(portal.frames().get(0)));
+        helper.assertTrue(helper.getBlockState(center.above()).isAir()
+                        && !ZenionitePortalFrameBlockEntity.canAcceptDragonEgg(
+                        helper.getLevel(), helper.absolutePos(center.above())),
+                "The completed sacrifice recreated its holder or accepted another egg");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "zenionitePortalFrames")
+    public static void cinematicSandCannotDropPocketSandWhenItsLandingBreaks(GameTestHelper helper) {
+        BlockPos blocked = helper.absolutePos(new BlockPos(4, 2, 4));
+        BlockState layerState = ModBlocks.CURSED_SAND_LAYER.get().defaultBlockState()
+                .setValue(CursedSandLayerBlock.LAYERS, 3);
+        CursedSandLayerBlock layers = (CursedSandLayerBlock) layerState.getBlock();
+        helper.getLevel().setBlock(blocked, Blocks.STONE.defaultBlockState(), 2);
+        helper.getLevel().setBlock(blocked.below(), Blocks.STONE.defaultBlockState(), 2);
+        FallingBlockEntity falling = FallingBlockEntity.fall(helper.getLevel(), blocked.above(3), layerState);
+        falling.dropItem = false;
+        try {
+            for (int attempt = 0; attempt < 32; attempt++) {
+                layers.onBrokenAfterFall(helper.getLevel(), blocked, falling);
+            }
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                            new AABB(blocked).inflate(2)).isEmpty(),
+                    "A no-drop cinematic layer generated pocket sand after a blocked landing");
+
+            falling.dropItem = true;
+            for (int attempt = 0; attempt < 32; attempt++) {
+                layers.onBrokenAfterFall(helper.getLevel(), blocked, falling);
+            }
+            List<ItemEntity> normalDrops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                    new AABB(blocked).inflate(2));
+            helper.assertTrue(!normalDrops.isEmpty(), "Ordinary falling sand lost its normal resource drops");
+            normalDrops.forEach(ItemEntity::discard);
+
+            falling.dropItem = false;
+            helper.getLevel().setBlock(blocked, ModBlocks.CURSED_SAND_LAYER.get().defaultBlockState(), 2);
+            layers.onBrokenAfterFall(helper.getLevel(), blocked, falling);
+            helper.assertTrue(helper.getLevel().getBlockState(blocked).is(ModBlocks.CURSED_SAND.get()),
+                    "A no-drop layer failed to merge into existing sand");
+        } finally {
+            falling.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "zenionitePortalFrames")
+    public static void stormSandKeepsNoDropPolicyThroughSecondaryFalls(GameTestHelper helper) {
+        BlockPos center = new BlockPos(4, 2, 4);
+        PortalFixture portal = placeLargePortal(helper, center, Rotation.NONE);
+        chargeAndFillFrames(helper, portal);
+        helper.assertTrue(ZenionitePortalFrameBlockEntity.completePortalWithPharaoh(
+                helper.getLevel(), helper.absolutePos(center)), "Could not prepare the Pharaoh gate");
+        for (BlockPos framePos : portal.frames()) frame(helper, framePos).fillEnergyToCapacity();
+        ZenionitePortalFrameBlockEntity.updatePortalState(helper.getLevel(),
+                helper.absolutePos(portal.frames().get(0)));
+
+        var server = helper.getLevel().getServer();
+        ServerPlayer player = new ServerPlayer(server, helper.getLevel(),
+                new GameProfile(UUID.randomUUID(), "StormSandDrops"));
+        player.connection = new ServerGamePacketListenerImpl(server, new Connection(PacketFlow.SERVERBOUND) {
+            @Override
+            public void send(Packet<?> packet) { }
+        }, player);
+        BlockPos holder = helper.absolutePos(center.above());
+        player.setPos(holder.getX() + 0.5D, holder.getY(), holder.getZ() + 0.5D);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DRAGON_EGG));
+        DragonEggSacrificeEvents.tryBegin(player, holder, InteractionHand.MAIN_HAND);
+        helper.assertTrue(DragonEggSacrificeEvents.isInProgress(helper.getLevel(), helper.absolutePos(center)),
+                "The no-drop check did not start a real ritual");
+
+        BlockPos settled = helper.absolutePos(new BlockPos(1, 6, 1));
+        BlockState sand = ModBlocks.CURSED_SAND_LAYER.get().defaultBlockState();
+        CursedSandLayerBlock layers = (CursedSandLayerBlock) sand.getBlock();
+        FallingBlockEntity initial = FallingBlockEntity.fall(helper.getLevel(), settled.above(3), sand);
+        initial.dropItem = false;
+        try {
+            helper.getLevel().setBlock(settled.below(), Blocks.STONE.defaultBlockState(), 2);
+            helper.getLevel().setBlock(settled, sand, 2);
+            layers.onLand(helper.getLevel(), settled, sand, Blocks.AIR.defaultBlockState(), initial);
+            helper.assertTrue(DragonEggSacrificeEvents.isStormSand(helper.getLevel(), settled),
+                    "A landed storm layer lost its cinematic origin");
+            layers.tick(sand, helper.getLevel(), settled, helper.getLevel().random);
+            List<FallingBlockEntity> secondary = helper.getLevel().getEntitiesOfClass(
+                    FallingBlockEntity.class, new AABB(settled).inflate(2));
+            helper.assertTrue(!secondary.isEmpty() && secondary.stream().noneMatch(block -> block.dropItem),
+                    "Lateral sand collapse restored item drops on cinematic sand");
+            secondary.forEach(FallingBlockEntity::discard);
+
+            helper.getLevel().setBlock(settled.below(), Blocks.AIR.defaultBlockState(), 2);
+            helper.getLevel().setBlock(settled, sand, 2);
+            layers.onLand(helper.getLevel(), settled, sand, Blocks.AIR.defaultBlockState(), initial);
+            layers.tick(sand, helper.getLevel(), settled, helper.getLevel().random);
+            secondary = helper.getLevel().getEntitiesOfClass(FallingBlockEntity.class, new AABB(settled).inflate(2));
+            helper.assertTrue(!secondary.isEmpty() && secondary.stream().noneMatch(block -> block.dropItem),
+                    "A vertical second fall restored item drops on cinematic sand");
+            secondary.forEach(FallingBlockEntity::discard);
+
+            helper.getLevel().setBlock(settled, sand, 2);
+            DragonEggSacrificeEvents.rememberStormSand(helper.getLevel(), settled);
+            helper.getLevel().setBlock(settled, Blocks.AIR.defaultBlockState(), 2);
+            helper.getLevel().setBlock(settled, sand, 2);
+            helper.assertTrue(!DragonEggSacrificeEvents.isStormSand(helper.getLevel(), settled),
+                    "A replacement player-placed layer inherited an old cinematic marker");
+            layers.tick(sand, helper.getLevel(), settled, helper.getLevel().random);
+            secondary = helper.getLevel().getEntitiesOfClass(FallingBlockEntity.class, new AABB(settled).inflate(2));
+            helper.assertTrue(!secondary.isEmpty() && secondary.stream().allMatch(block -> block.dropItem),
+                    "Ordinary sand lost drops merely because it was near a ritual");
+            secondary.forEach(FallingBlockEntity::discard);
+        } finally {
+            initial.discard();
+            DragonEggSacrificeEvents.logout(new PlayerEvent.PlayerLoggedOutEvent(player));
+            player.getAdvancements().stopListening();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "zenionitePortalFrames")
+    public static void ritualFinalFallIsExactlyFiveByFiveBlocks(GameTestHelper helper) {
+        BlockPos feet = helper.absolutePos(new BlockPos(4, 1, 4));
+        BlockPos center = feet.above(9);
+        for (int y = 2; y <= 9; y++) helper.getLevel().setBlock(feet.above(y), Blocks.AIR.defaultBlockState(), 2);
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                helper.getLevel().setBlock(center.offset(x, 0, z), Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+        BlockPos outsideSheet = center.east(3);
+        helper.getLevel().setBlock(outsideSheet, Blocks.STONE.defaultBlockState(), 2);
+        DragonEggSacrificeEvents.spawnFinalSand(helper.getLevel(), feet);
+        List<FallingBlockEntity> blocks = helper.getLevel().getEntitiesOfClass(
+                FallingBlockEntity.class, new AABB(center).inflate(3));
+        try {
+            helper.assertTrue(blocks.size() == 25, "The finale did not spawn exactly 25 falling blocks");
+            helper.assertTrue(blocks.stream().map(FallingBlockEntity::getStartPos).distinct().count() == 25,
+                    "The finale repeated columns instead of making a complete sheet");
+            for (FallingBlockEntity block : blocks) {
+                BlockPos start = block.getStartPos();
+                helper.assertTrue(Math.abs(start.getX() - center.getX()) <= 2
+                                && Math.abs(start.getZ() - center.getZ()) <= 2 && start.getY() == center.getY()
+                                && block.getBlockState().is(ModBlocks.CURSED_SAND.get()),
+                        "The finale spawned outside its five-block footprint or used a thin layer");
+            }
+            helper.assertTrue(helper.getLevel().getBlockState(outsideSheet).is(Blocks.STONE),
+                    "The finale replaced terrain outside its footprint");
+        } finally {
+            blocks.forEach(FallingBlockEntity::discard);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "zenionitePortalFrames")
+    public static void ritualFinalFallFitsBelowRoofWithoutReplacingHolder(GameTestHelper helper) {
+        BlockPos feet = helper.absolutePos(new BlockPos(4, 1, 4));
+        BlockPos center = feet.above(3);
+        helper.getLevel().setBlock(feet.above(2), Blocks.AIR.defaultBlockState(), 2);
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                helper.getLevel().setBlock(center.offset(x, 0, z), Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+        BlockPos roof = center.above();
+        BlockPos holder = center.east();
+        helper.getLevel().setBlock(roof, Blocks.STONE.defaultBlockState(), 2);
+        helper.getLevel().setBlock(holder, ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get().defaultBlockState()
+                .setValue(ZenioniteSacrificeHolderBlock.OCCUPIED, true), 2);
+        DragonEggSacrificeEvents.spawnFinalSand(helper.getLevel(), feet);
+        List<FallingBlockEntity> blocks = helper.getLevel().getEntitiesOfClass(
+                FallingBlockEntity.class, new AABB(center).inflate(3));
+        try {
+            helper.assertTrue(blocks.size() == 24 && blocks.stream().allMatch(block -> block.getStartPos().getY() == center.getY())
+                            && blocks.stream().anyMatch(block -> block.getStartPos().equals(center)),
+                    "The finale stayed above the roof or missed the clear player column");
+            helper.assertTrue(helper.getLevel().getBlockState(roof).is(Blocks.STONE)
+                            && helper.getLevel().getBlockState(holder).is(ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get()),
+                    "The finale replaced the roof or ritual holder");
+        } finally {
+            blocks.forEach(FallingBlockEntity::discard);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "zenionitePortalFrames")
+    public static void ritualBurialUsesEyeHeightAndDetectsFallingSandImmediately(GameTestHelper helper) {
+        FakePlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "RitualEyeTest"));
+        BlockPos feet = helper.absolutePos(new BlockPos(4, 1, 4));
+        player.setPos(feet.getX() + 0.5D, feet.getY(), feet.getZ() + 0.5D);
+        BlockPos eye = BlockPos.containing(player.getEyePosition());
+        helper.getLevel().setBlock(feet, ModBlocks.CURSED_SAND.get().defaultBlockState(), 2);
+        helper.getLevel().setBlock(eye, ModBlocks.CURSED_SAND_LAYER.get().defaultBlockState(), 2);
+        helper.assertTrue(!DragonEggSacrificeEvents.isHeadBuried(player),
+                "Sand below the eyes triggered burial early");
+        helper.getLevel().setBlock(eye, ModBlocks.CURSED_SAND_LAYER.get().defaultBlockState()
+                .setValue(CursedSandLayerBlock.LAYERS, 3), 2);
+        helper.assertTrue(DragonEggSacrificeEvents.isHeadBuried(player),
+                "A settled sand layer covering the eyes did not trigger burial");
+        helper.getLevel().setBlock(eye, Blocks.AIR.defaultBlockState(), 2);
+        FallingBlockEntity falling = FallingBlockEntity.fall(helper.getLevel(), eye,
+                ModBlocks.CURSED_SAND.get().defaultBlockState());
+        try {
+            helper.assertTrue(DragonEggSacrificeEvents.isHeadBuried(player),
+                    "The falling block covering the eyes waited to settle before triggering burial");
+        } finally {
+            falling.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "zenionitePortalFrames")
+    public static void obstructedFinalFallCannotStrandPlayerOrReplaceObstruction(GameTestHelper helper) {
+        FakePlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "RitualRoofTest"));
+        BlockPos feet = helper.absolutePos(new BlockPos(4, 1, 4));
+        player.setPos(feet.getX(), feet.getY(), feet.getZ());
+        BlockPos eye = BlockPos.containing(player.getEyePosition());
+        helper.getLevel().setBlock(eye, Blocks.STONE.defaultBlockState(), 2);
+        helper.getLevel().setBlock(eye.above(), Blocks.STONE.defaultBlockState(), 2);
+        DragonEggSacrificeEvents.finishObstructedFall(player);
+        List<FallingBlockEntity> blocks = helper.getLevel().getEntitiesOfClass(
+                FallingBlockEntity.class, player.getBoundingBox().inflate(1));
+        try {
+            helper.assertTrue(DragonEggSacrificeEvents.isHeadBuried(player),
+                    "An obstruction or exact column edge prevented the final head contact");
+            helper.assertTrue(helper.getLevel().getBlockState(eye).is(Blocks.STONE)
+                            && helper.getLevel().getBlockState(eye.above()).is(Blocks.STONE),
+                    "The fallback replaced existing terrain");
+        } finally {
+            blocks.forEach(FallingBlockEntity::discard);
+        }
         helper.succeed();
     }
 

@@ -1,27 +1,39 @@
 package net.MechGaming.EndlessSands.worldgen.structure;
 
 import com.mojang.serialization.Codec;
+import net.MechGaming.EndlessSands.block.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 import java.util.Optional;
+import java.util.List;
 
-/** A template-backed structure available exclusively through the place command. */
+/** The command-placeable template also used by the guaranteed desert journey. */
 public final class BattlegroundRuinsStructure extends Structure {
     public static final Codec<BattlegroundRuinsStructure> CODEC =
             Structure.simpleCodec(BattlegroundRuinsStructure::new);
@@ -36,15 +48,29 @@ public final class BattlegroundRuinsStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         int centerX = context.chunkPos().getMiddleBlockX();
         int centerZ = context.chunkPos().getMiddleBlockZ();
-        int surfaceY = context.chunkGenerator().getBaseHeight(centerX, centerZ,
-                Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
         StructureTemplate template = context.structureTemplateManager().getOrCreate(TEMPLATE);
         Vec3i size = template.getSize();
+        int floorY = buriedFloor(context.chunkGenerator(), context.heightAccessor(), context.randomState(),
+                centerX, centerZ, size.getX() / 2, size.getZ() / 2);
         BlockPos templatePos = new BlockPos(centerX - size.getX() / 2,
-                surfaceY, centerZ - size.getZ() / 2);
+                floorY - 5, centerZ - size.getZ() / 2);
 
         return Optional.of(new GenerationStub(templatePos, builder -> builder.addPiece(
-                new Piece(context.structureTemplateManager(), templatePos))));
+                new Piece(context.structureTemplateManager(), templatePos, Rotation.NONE))));
+    }
+
+    /** Sink the courtyard two blocks below the lowest sampled ground, including every edge. */
+    public static int buriedFloor(ChunkGenerator generator, LevelHeightAccessor height,
+                                  RandomState random, int centerX, int centerZ, int halfX, int halfZ) {
+        int lowest = height.getMaxBuildHeight();
+        for (int x = -2; x <= 2; ++x) {
+            for (int z = -2; z <= 2; ++z) {
+                lowest = Math.min(lowest, generator.getBaseHeight(centerX + x * halfX / 2,
+                        centerZ + z * halfZ / 2, Heightmap.Types.OCEAN_FLOOR_WG, height, random));
+            }
+        }
+        // Heightmaps return the first air block. The template floor is local Y=5.
+        return Math.max(height.getMinBuildHeight() + 5, Math.min(height.getMaxBuildHeight() - 43, lowest - 3));
     }
 
     @Override
@@ -53,22 +79,98 @@ public final class BattlegroundRuinsStructure extends Structure {
     }
 
     public static final class Piece extends TemplateStructurePiece {
+        private static final String ROTATION_TAG = "JourneyRotation";
+        private static final String NATURAL_PLACEMENT_TAG = "JourneyPlacement";
+        // These settings are rebuilt by the piece constructors, never serialized as a processor list.
+        private static final BlockIgnoreProcessor BURIED_TERRAIN = new BlockIgnoreProcessor(List.of(Blocks.STRUCTURE_BLOCK)) {
+            @Override
+            public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos origin,
+                    BlockPos pivot, StructureTemplate.StructureBlockInfo original,
+                    StructureTemplate.StructureBlockInfo placed, StructurePlaceSettings settings) {
+                BlockPos local = original.pos();
+                boolean ritualCourtyard = local.getX() >= 40 && local.getX() <= 52
+                        && local.getZ() >= 37 && local.getZ() <= 49;
+                // Leave a small accessible courtyard for the portal and egg. Dunes elsewhere remain intact.
+                if (original.state().isAir() && !ritualCourtyard) return null;
+                return super.processBlock(level, origin, pivot, original, placed, settings);
+            }
+        };
+        private final boolean naturalPlacement;
+
         public Piece(StructureTemplateManager manager, BlockPos templatePos) {
+            this(manager, templatePos, Rotation.NONE, false);
+        }
+
+        public Piece(StructureTemplateManager manager, BlockPos templatePos, Rotation rotation) {
+            this(manager, templatePos, rotation, true);
+        }
+
+        private Piece(StructureTemplateManager manager, BlockPos templatePos, Rotation rotation,
+                      boolean naturalPlacement) {
             super(ModStructurePieces.BATTLEGROUND_RUINS.get(), 0, manager, TEMPLATE,
-                    TEMPLATE.toString(), placementSettings(), templatePos);
+                    TEMPLATE.toString(), placementSettings(rotation, naturalPlacement), templatePos);
+            this.naturalPlacement = naturalPlacement;
         }
 
         public Piece(StructureTemplateManager manager, CompoundTag tag) {
             super(ModStructurePieces.BATTLEGROUND_RUINS.get(), tag, manager,
-                    ignored -> placementSettings());
+                    ignored -> placementSettings(readRotation(tag), tag.getBoolean(NATURAL_PLACEMENT_TAG)));
+            this.naturalPlacement = tag.getBoolean(NATURAL_PLACEMENT_TAG);
         }
 
-        private static StructurePlaceSettings placementSettings() {
+        private static Rotation readRotation(CompoundTag tag) {
+            if (tag.contains(ROTATION_TAG)) {
+                try {
+                    return Rotation.valueOf(tag.getString(ROTATION_TAG));
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+            return Rotation.NONE;
+        }
+
+        private static StructurePlaceSettings placementSettings(Rotation rotation, boolean naturalPlacement) {
             return new StructurePlaceSettings()
                     .setMirror(Mirror.NONE)
-                    .setRotation(Rotation.NONE)
+                    .setRotation(rotation)
                     .setIgnoreEntities(false)
-                    .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
+                    // Keep dunes and hills between the ruins instead of excavating a rectangular pit.
+                    .addProcessor(naturalPlacement ? BURIED_TERRAIN
+                            : BlockIgnoreProcessor.STRUCTURE_BLOCK);
+        }
+
+        @Override
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
+            tag.putString(ROTATION_TAG, this.placeSettings.getRotation().name());
+            tag.putBoolean(NATURAL_PLACEMENT_TAG, naturalPlacement);
+        }
+
+        @Override
+        public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator,
+                                RandomSource random, BoundingBox box, ChunkPos chunkPos, BlockPos pivot) {
+            super.postProcess(level, structureManager, generator, random, box, chunkPos, pivot);
+            if (!naturalPlacement) {
+                return;
+            }
+            for (StructureTemplate.StructureBlockInfo beacon : template.filterBlocks(
+                    templatePosition, placeSettings, ModBlocks.ZENIONITE_BEACON.get())) {
+                if (!box.isInside(beacon.pos())) {
+                    continue;
+                }
+                BlockEntity blockEntity = level.getBlockEntity(beacon.pos());
+                if (blockEntity != null) {
+                    // Saved build-world coordinates and author ownership must not leak
+                    // into a generated ruin. Its completed Pharaoh gate is intentional.
+                    CompoundTag data = blockEntity.saveWithoutMetadata();
+                    data.remove("Owner");
+                    data.remove("CustomBeamTarget");
+                    data.remove("BeamTargetX");
+                    data.remove("BeamTargetY");
+                    data.remove("BeamTargetZ");
+                    blockEntity.load(data);
+                    blockEntity.setChanged();
+                }
+            }
         }
 
         @Override

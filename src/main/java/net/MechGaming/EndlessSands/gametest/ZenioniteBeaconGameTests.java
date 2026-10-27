@@ -192,6 +192,58 @@ public final class ZenioniteBeaconGameTests {
         verifyGateImprisonment(helper, false);
     }
 
+    @GameTest(template = "empty", batch = "zenioniteBeaconWaitingForPortal")
+    public static void gateChainsWaitForEveryFrameAndReleaseWhenPortalLosesPower(
+            GameTestHelper helper
+    ) {
+        BlockPos center = new BlockPos(3, 1, 3);
+        PortalFixture portal = placeReadyPortal(helper, center);
+        BlockPos lastFramePos = center.relative(Direction.WEST, 2);
+        ZenionitePortalFrameBlockEntity lastFrame = frame(helper, lastFramePos);
+        emptyFrame(lastFrame);
+        ZenionitePortalFrameBlockEntity.updatePortalState(helper.getLevel(),
+                helper.absolutePos(lastFramePos));
+
+        BlockPos sourcePos = portal.northBattery().above();
+        BlockPos partnerPos = portal.southBattery().above();
+        helper.setBlock(sourcePos, ModBlocks.ZENIONITE_BEACON.get());
+        helper.setBlock(partnerPos, ModBlocks.ZENIONITE_BEACON.get());
+        ZenioniteBeaconBlockEntity source = beacon(helper, sourcePos);
+        ZenioniteBeaconBlockEntity partner = beacon(helper, partnerPos);
+        fill(source);
+        fill(partner);
+
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, sourcePos.above(10));
+        tickBeacon(helper, sourcePos, source, 1);
+        tickBeacon(helper, partnerPos, partner, 1);
+        helper.assertTrue(source.isPowered() && partner.isPowered()
+                        && !source.hasTrappedEntity() && !zombie.isNoAi()
+                        && !helper.getBlockState(sourcePos).getValue(ZenioniteBeaconBlock.BEAM_ACTIVE)
+                        && !helper.getBlockState(partnerPos).getValue(ZenioniteBeaconBlock.BEAM_ACTIVE),
+                "Charged beacons activated before the final portal frame received power");
+
+        lastFrame.fillEnergyToCapacity();
+        tickBeacon(helper, sourcePos, source, 1);
+        helper.assertTrue(source.isBeamActive() && source.hasTrappedEntity() && zombie.isNoAi(),
+                "Powering the final frame did not activate the chains and capture the mob");
+
+        emptyFrame(lastFrame);
+        ZenionitePortalFrameBlockEntity.updatePortalState(helper.getLevel(),
+                helper.absolutePos(lastFramePos));
+        tickBeacon(helper, sourcePos, source, 1);
+        tickBeacon(helper, partnerPos, partner, 1);
+        helper.assertTrue(!source.hasTrappedEntity() && !zombie.isNoAi()
+                        && !helper.getBlockState(sourcePos).getValue(ZenioniteBeaconBlock.BEAM_ACTIVE)
+                        && !helper.getBlockState(partnerPos).getValue(ZenioniteBeaconBlock.BEAM_ACTIVE),
+                "Losing power in one portal frame left the captive chained");
+
+        helper.setBlock(lastFramePos, Blocks.AIR);
+        tickBeacon(helper, sourcePos, source, 1);
+        helper.assertTrue(!source.isBeamActive(),
+                "A broken portal fell back to an unrestricted standalone beacon chain");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 400, batch = "zenioniteLargeBeaconGateTransfer")
     public static void largeGateAndOppositeBeaconImprisonCapturedMob(GameTestHelper helper) {
         verifyGateImprisonment(helper, true);
@@ -336,9 +388,51 @@ public final class ZenioniteBeaconGameTests {
                 "A completed Pharaoh gate still allowed another imprisonment");
         tickBeacon(helper, sourcePos, source, 1);
         tickBeacon(helper, partnerPos, partner, 1);
+        helper.assertTrue(source.getEnergyStored() == 0 && partner.getEnergyStored() == 0
+                        && !source.isPharaohGateLinkActive()
+                        && !partner.isPharaohGateLinkActive()
+                        && !helper.getBlockState(sourcePos)
+                        .getValue(ZenioniteBeaconBlock.BEAM_ACTIVE)
+                        && !helper.getBlockState(partnerPos)
+                        .getValue(ZenioniteBeaconBlock.BEAM_ACTIVE),
+                "The drained Pharaoh gate beacons continued to display chains");
+
+        ZenioniteBeaconBlockEntity restored = new ZenioniteBeaconBlockEntity(
+                helper.absolutePos(sourcePos), helper.getBlockState(sourcePos));
+        restored.load(source.saveWithFullMetadata());
+        helper.assertTrue(!restored.isBeamActive() && !restored.isPharaohGateLinkActive(),
+                "Reloading an unpowered Pharaoh gate beacon reactivated its chains");
+
+        fill(source);
+        helper.assertTrue(!source.isPharaohGateLinkActive()
+                        && !helper.getBlockState(sourcePos).getValue(ZenioniteBeaconBlock.BEAM_ACTIVE),
+                "Recharging a completed gate beacon activated chains while its portal was empty");
+        BlockPos finalFramePos = center.relative(Direction.WEST, 2);
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                BlockPos position = center.offset(x, 0, z);
+                if (!position.equals(finalFramePos) && helper.getBlockEntity(position)
+                        instanceof ZenionitePortalFrameBlockEntity frame) {
+                    frame.fillEnergyToCapacity();
+                }
+            }
+        }
+        tickBeacon(helper, sourcePos, source, 1);
+        helper.assertTrue(!source.isPharaohGateLinkActive(),
+                "Completed gate chains activated before the final frame had mystical RF");
+        frame(helper, finalFramePos).fillEnergyToCapacity();
+        tickBeacon(helper, sourcePos, source, 1);
+        helper.assertTrue(source.isPharaohGateLinkActive()
+                        && !partner.isPharaohGateLinkActive()
+                        && helper.getBlockState(sourcePos)
+                        .getValue(ZenioniteBeaconBlock.BEAM_ACTIVE)
+                        && !helper.getBlockState(partnerPos)
+                        .getValue(ZenioniteBeaconBlock.BEAM_ACTIVE),
+                "Recharging one completed gate beacon activated the unpowered partner's chains");
+        fill(partner);
         helper.assertTrue(source.isPharaohGateLinkActive()
                         && partner.isPharaohGateLinkActive(),
-                "The completed Pharaoh gate did not activate both permanent beacon links");
+                "Recharging the completed Pharaoh gate did not restore both beacon links");
         helper.assertTrue(helper.getBlockState(sourcePos)
                         .getValue(ZenioniteBeaconBlock.BEAM_ACTIVE)
                         && helper.getBlockState(partnerPos)
@@ -347,16 +441,26 @@ public final class ZenioniteBeaconGameTests {
         helper.assertTrue(Math.abs(source.getBeamTarget().x
                         - (helper.absolutePos(partnerPos).getX() + 0.5D)) < 0.000001D
                         && Math.abs(source.getBeamTarget().y
-                        - helper.absolutePos(partnerPos).getY()) < 0.000001D
+                        - (helper.absolutePos(partnerPos).getY() + 0.5D)) < 0.000001D
                         && Math.abs(source.getBeamTarget().z
                         - (helper.absolutePos(partnerPos).getZ() + 0.5D)) < 0.000001D
                         && Math.abs(partner.getBeamTarget().x
                         - (helper.absolutePos(sourcePos).getX() + 0.5D)) < 0.000001D
                         && Math.abs(partner.getBeamTarget().y
-                        - helper.absolutePos(sourcePos).getY()) < 0.000001D
+                        - (helper.absolutePos(sourcePos).getY() + 0.5D)) < 0.000001D
                         && Math.abs(partner.getBeamTarget().z
                         - (helper.absolutePos(sourcePos).getZ() + 0.5D)) < 0.000001D,
-                "The completed Pharaoh gate chains did not target each other horizontally");
+                "The completed Pharaoh gate chains did not meet inside the opposite beacons");
+        source.setEnabled(false);
+        helper.assertTrue(source.isPowered() && !source.isPharaohGateLinkActive()
+                        && !helper.getBlockState(sourcePos)
+                        .getValue(ZenioniteBeaconBlock.BEAM_ACTIVE),
+                "Disabling a powered Pharaoh gate beacon left its chains visible");
+        source.setEnabled(true);
+        helper.assertTrue(source.isPharaohGateLinkActive()
+                        && helper.getBlockState(sourcePos)
+                        .getValue(ZenioniteBeaconBlock.BEAM_ACTIVE),
+                "Reenabling a powered Pharaoh gate beacon did not restore its chains");
 
         ZenionitePortalFrameBlockEntity westFrame = frame(
                 helper, center.relative(Direction.WEST, 2));
@@ -366,6 +470,9 @@ public final class ZenioniteBeaconGameTests {
                 "The completed gate did not consume its frame inserts");
         helper.assertTrue(northBattery.isPharaohGate() && southBattery.isPharaohGate(),
                 "The completed gate did not lock both batteries");
+        helper.assertTrue(source.usesMysticalRf() && partner.usesMysticalRf()
+                        && source.getContainerData().get(ZenioniteBeaconBlockEntity.DATA_MYSTICAL_RF) == 1,
+                "The completed gate beacons did not synchronize their mystical RF display mode");
         for (BlockPos chargerPosition : chargerPositions) {
             helper.assertTrue(charger(helper, chargerPosition).isPharaohGate(),
                     "A charger belonging to the completed gate was not locked");
@@ -456,6 +563,12 @@ public final class ZenioniteBeaconGameTests {
     private static void fill(ZenioniteBeaconBlockEntity beacon) {
         beacon.getCapability(ForgeCapabilities.ENERGY).ifPresent(energy ->
                 energy.receiveEnergy(beacon.getEnergyCapacity(), false));
+    }
+
+    private static void emptyFrame(ZenionitePortalFrameBlockEntity frame) {
+        CompoundTag state = frame.saveWithFullMetadata();
+        state.putInt("Energy", 0);
+        frame.load(state);
     }
 
     private static double horizontalDistanceSquared(LivingEntity entity, BlockPos position) {

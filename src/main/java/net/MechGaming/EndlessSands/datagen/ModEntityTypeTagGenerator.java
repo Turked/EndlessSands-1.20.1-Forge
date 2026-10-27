@@ -1,5 +1,6 @@
 package net.MechGaming.EndlessSands.datagen;
 
+import net.MechGaming.EndlessSands.entity.ModEntities;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
@@ -21,6 +22,6 @@ public class ModEntityTypeTagGenerator extends EntityTypeTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        tag(Tags.EntityTypes.BOSSES).add(EntityType.ELDER_GUARDIAN);
+        tag(Tags.EntityTypes.BOSSES).add(EntityType.ELDER_GUARDIAN, ModEntities.PHARAOH.get());
     }
 }

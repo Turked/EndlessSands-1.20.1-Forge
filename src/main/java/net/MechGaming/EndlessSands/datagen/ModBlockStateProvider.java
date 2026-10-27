@@ -10,6 +10,7 @@ import net.MechGaming.EndlessSands.block.custom.ZenioniteBatteryBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenioniteChargerBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenionitePortalFrameBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenionitePortalBlock;
+import net.MechGaming.EndlessSands.block.custom.ZenioniteSacrificeHolderBlock;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.*;
 import net.minecraftforge.client.model.generators.BlockStateProvider;
@@ -42,6 +43,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         zenioniteBattery();
         zenionitePortalFrame();
         zenionitePortal();
+        zenioniteSacrificeHolder();
         simpleBlock(ModBlocks.ZENIONITE_BEACON.get(),
                 models().getExistingFile(modLoc("block/zenionite_beacon")));
         // Lined stairs replace this fallback model with the selected stair's appearance at runtime.
@@ -164,6 +166,16 @@ public class ModBlockStateProvider extends BlockStateProvider {
         }
 
         simpleBlockItem(block, base);
+    }
+
+    private void zenioniteSacrificeHolder() {
+        Block block = ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get();
+        ModelFile empty = models().getBuilder("zenionite_sacrifice_holder")
+                .parent(models().getExistingFile(mcLoc("block/block")));
+        getVariantBuilder(block).partialState().with(ZenioniteSacrificeHolderBlock.OCCUPIED, false)
+                .modelForState().modelFile(empty).addModel();
+        getVariantBuilder(block).partialState().with(ZenioniteSacrificeHolderBlock.OCCUPIED, true)
+                .modelForState().modelFile(models().getExistingFile(mcLoc("block/dragon_egg"))).addModel();
     }
 
     private void zenionitePortalFrame() {

@@ -9,6 +9,7 @@ import net.MechGaming.EndlessSands.client.screen.ZenioniteChargerScreen;
 import net.MechGaming.EndlessSands.client.render.ZenioniteBatteryRenderer;
 import net.MechGaming.EndlessSands.client.render.ZenioniteBeaconRenderer;
 import net.MechGaming.EndlessSands.client.render.ZenioniteStairRenderer;
+import net.MechGaming.EndlessSands.client.render.BlueprintRenderer;
 import net.MechGaming.EndlessSands.block.entity.ModBlockEntities;
 import net.MechGaming.EndlessSands.entity.ModEntities;
 import net.MechGaming.EndlessSands.fluid.ModFluids;
@@ -76,6 +77,7 @@ public class ModEventBusClientEvents {
         event.registerEntityRenderer(ModEntities.VULTURE.get(), VultureRenderer::new);
         event.registerEntityRenderer(ModEntities.OLDWORLD_GOLEM.get(), OldworldGolemRenderer::new);
         event.registerEntityRenderer(ModEntities.PHARAOH.get(), PharaohRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLUEPRINT.get(), BlueprintRenderer::new);
     }
 
     @SubscribeEvent

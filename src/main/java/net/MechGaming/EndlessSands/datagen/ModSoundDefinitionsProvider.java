@@ -29,5 +29,8 @@ public class ModSoundDefinitionsProvider extends SoundDefinitionsProvider {
         add(ModSounds.VULTURE_TAKE_OFF, definition().with(sound(
                 ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "entity/vulture_take_off")
         )));
+        add(ModSounds.MORSE_CODE_TONE, definition().with(sound(
+                ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "item/morse_code_tone")
+        )));
     }
 }

@@ -154,6 +154,10 @@ public class ZenioniteBatteryMenu extends AbstractContainerMenu {
         return expanded;
     }
 
+    public boolean isPharaohGate() {
+        return data.get(ZenioniteBatteryBlockEntity.DATA_PHARAOH_GATE) != 0;
+    }
+
     public BlockPos getBatteryPos() {
         return batteryPos;
     }

@@ -1,4 +1,4 @@
-// 1.20.1	2026-08-18T23:08:17.9225611	Recipes
+// 1.20.1	2026-10-06T13:17:29.8873436	Recipes
 52943cc00c3d5ca1f1dd554ad607f10561aff808 data/endlesssands/advancements/recipes/building_blocks/cursed_saprolite_from_smelting_cursed_cobbled_saprolite.json
 503c59dff77891c9733c8744256baba9bd9ee742 data/endlesssands/advancements/recipes/combat/arm_guard.json
 93d9208d4bf989caa2681b0457a737aca7770468 data/endlesssands/advancements/recipes/combat/twig_hat.json
@@ -10,6 +10,7 @@ db24ae64c3a5df6f5672ce71568db676c8d6efd6 data/endlesssands/advancements/recipes/
 4a0f33f080d175bf1baa67021f2dbdafc21a850e data/endlesssands/advancements/recipes/misc/twig.json
 a360a6baa41c6f04503a365661f20fc0b5cb8caa data/endlesssands/advancements/recipes/misc/twig_visor.json
 6c8881deae8bdac1a0069f2913894d4fc691df11 data/endlesssands/advancements/recipes/misc/twig_visor_to_twigs.json
+c8861ddaf905ddef10efd0d0f2096c69a35ed563 data/endlesssands/advancements/recipes/tools/morse_code_device.json
 a0c3518fbdbcfdf19349f036521455f2d9508e9d data/endlesssands/recipes/arm_guard.json
 85453e155c5574120655611a400cd9a066e47aa0 data/endlesssands/recipes/cursed_sand.json
 73bc7f1d9920e84909b738572046f4e8db211048 data/endlesssands/recipes/cursed_saprolite_from_smelting_cursed_cobbled_saprolite.json
@@ -17,6 +18,7 @@ a0c3518fbdbcfdf19349f036521455f2d9508e9d data/endlesssands/recipes/arm_guard.jso
 7b4cd819c043159794813c2396beae70f2ff6ec6 data/endlesssands/recipes/leather_from_scraps.json
 dda51c303fe1312aa448948bd68197597c68f577 data/endlesssands/recipes/lined_stairs.json
 690517dbd36a237f0d338c4eb014027ab16a64fe data/endlesssands/recipes/liquid_lining.json
+2512d1c33e16777ac9b4d76ac97ca1a2e98c0ef1 data/endlesssands/recipes/morse_code_device.json
 a4f929889c7485e63af60eef9e300fdead762477 data/endlesssands/recipes/rotted_planks.json
 e9ec0caf27fe6e19ffd785c93ff337b2e7e8683c data/endlesssands/recipes/twig.json
 c78cd2342dcdeae80325bc76d1e60705cbe1b2b7 data/endlesssands/recipes/twig_hat.json

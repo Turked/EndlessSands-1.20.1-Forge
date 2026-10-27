@@ -53,7 +53,8 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
     public static final int DATA_ENTOMBED = 5;
     public static final int DATA_GATE_CONTROL_AVAILABLE = 6;
     public static final int DATA_IMPRISONMENT_READY = 7;
-    public static final int DATA_COUNT = 8;
+    public static final int DATA_MYSTICAL_RF = 8;
+    public static final int DATA_COUNT = 9;
 
     private static final String ENERGY_TAG = "Energy";
     private static final String ENABLED_TAG = "Enabled";
@@ -97,6 +98,7 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
                 case DATA_ENTOMBED -> isEntombedForControl() ? 1 : 0;
                 case DATA_GATE_CONTROL_AVAILABLE -> isGateControlAvailable() ? 1 : 0;
                 case DATA_IMPRISONMENT_READY -> canStartImprisonment() ? 1 : 0;
+                case DATA_MYSTICAL_RF -> usesMysticalRf() ? 1 : 0;
                 default -> 0;
             };
         }
@@ -241,15 +243,24 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
     }
 
     public boolean isBeamActive() {
-        return (pharaohGateLink || enabled && isPowered()) && beamPathClear;
+        if (!enabled || !isPowered() || !beamPathClear) return false;
+        if (level == null) return true;
+        if (level.isClientSide) {
+            return getBlockState().getValue(ZenioniteBeaconBlock.BEAM_ACTIVE);
+        }
+        return ZenionitePortalFrameBlockEntity.canActivateBeacon(level, worldPosition.below());
     }
 
     public boolean isPharaohGateLinkActive() {
-        return pharaohGateLink;
+        return pharaohGateLink && isBeamActive();
     }
 
     public boolean hasTrappedEntity() {
         return trappedEntityUuid != null;
+    }
+
+    public Vec3 getBeamStart() {
+        return Vec3.atCenterOf(worldPosition);
     }
 
     public Vec3 getBeamTarget() {
@@ -339,6 +350,11 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
         return data;
     }
 
+    public boolean usesMysticalRf() {
+        return level != null && level.getBlockEntity(worldPosition.below())
+                instanceof ZenioniteBatteryBlockEntity battery && battery.isPharaohGate();
+    }
+
     public boolean stillValid(Player player) {
         return level != null && level.getBlockEntity(worldPosition) == this
                 && player.distanceToSqr(worldPosition.getX() + 0.5D,
@@ -358,9 +374,7 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
 
     @Override
     public AABB getRenderBoundingBox() {
-        Vec3 start = new Vec3(worldPosition.getX() + 0.5D, worldPosition.getY(),
-                worldPosition.getZ() + 0.5D);
-        return new AABB(start, getBeamTarget()).inflate(1.0D);
+        return new AABB(getBeamStart(), getBeamTarget()).inflate(1.0D);
     }
 
     @Override
@@ -859,11 +873,7 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
             return false;
         }
 
-        Vec3 target = new Vec3(
-                oppositeBeacon.worldPosition.getX() + 0.5D,
-                oppositeBeacon.worldPosition.getY(),
-                oppositeBeacon.worldPosition.getZ() + 0.5D);
-        setPharaohGateLink(true, target);
+        setPharaohGateLink(true, oppositeBeacon.getBeamStart());
         return true;
     }
 
@@ -930,13 +940,9 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
     }
 
     private boolean hasClearBeamPath(Vec3 target) {
-        Vec3 start = new Vec3(
-                worldPosition.getX() + 0.5D,
-                worldPosition.getY() + 1.0D,
-                worldPosition.getZ() + 0.5D);
         BlockPos targetPosition = BlockPos.containing(target);
         return BlockGetter.traverseBlocks(
-                start,
+                getBeamStart(),
                 target,
                 level,
                 (checkedLevel, checkPos) -> {

@@ -456,7 +456,7 @@ public class ZenioniteStairBlockEntity extends BlockEntity {
     }
 
     private static int sanitize(int encoded) {
-        return encoded >= 0 && encoded <= 20 ? encoded : 0;
+        return encoded >= 0 && encoded <= 40 ? encoded : 0;
     }
 
     private static int fluidStrength(FluidState state) {

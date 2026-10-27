@@ -48,6 +48,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         simpleItem(ModItems.DRAGONITE);
         withExistingParent(ModItems.ADMIN_ZENIONITE.getId().getPath(),
                 modLoc("block/zenionite"));
+        simpleItem(ModItems.MORSE_CODE_DEVICE);
 
         simpleItem(ModItems.BOILED_VULTURE_EGG);
         simpleItem(ModItems.HANDFUL_OF_SCRAMBLED_EGGS);
@@ -74,6 +75,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         advancementIcon(ModItems.TOO_HOT_TO_HANDLE_ADVANCEMENT_ICON, "too_hot_to_handle");
         advancementIcon(ModItems.FLOATING_ISLAND_ADVANCEMENT_ICON, "floating_islands");
         getBuilder(ModItems.VULTURE_ADVANCEMENT_ICON.getId().getPath())
+                .parent(new ModelFile.UncheckedModelFile("builtin/entity"));
+        getBuilder(ModItems.PHARAOH_ADVANCEMENT_ICON.getId().getPath())
                 .parent(new ModelFile.UncheckedModelFile("builtin/entity"));
         simpleItem(ModItems.SCROLL_OF_LORE);
         simpleItem(ModItems.SCROLL_OF_MEDIOCRITY);

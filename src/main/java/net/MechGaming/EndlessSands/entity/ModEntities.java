@@ -1,6 +1,7 @@
 package net.MechGaming.EndlessSands.entity;
 
 import net.MechGaming.EndlessSands.EndlessSands;
+import net.MechGaming.EndlessSands.entity.custom.BlueprintEntity;
 import net.MechGaming.EndlessSands.entity.custom.OldworldGolemEntity;
 import net.MechGaming.EndlessSands.entity.custom.PharaohEntity;
 import net.MechGaming.EndlessSands.entity.custom.PocketSandProjectileEntity;
@@ -17,6 +18,14 @@ import net.minecraftforge.registries.RegistryObject;
 public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, EndlessSands.MOD_ID);
+
+    public static final RegistryObject<EntityType<BlueprintEntity>> BLUEPRINT =
+            ENTITY_TYPES.register("blueprint", () -> EntityType.Builder.of(BlueprintEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .fireImmune()
+                    .clientTrackingRange(8)
+                    .updateInterval(20)
+                    .build("blueprint"));
 
     public static final RegistryObject<EntityType<RhinoEntity>> RHINO =
             ENTITY_TYPES.register("rhino", () -> EntityType.Builder.of(RhinoEntity::new, MobCategory.CREATURE)
