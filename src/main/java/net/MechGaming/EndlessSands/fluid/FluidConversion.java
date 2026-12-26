@@ -15,6 +15,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -26,7 +27,9 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
@@ -40,13 +43,21 @@ import java.util.Set;
 @Mod.EventBusSubscriber(modid = EndlessSands.MOD_ID)
 public final class FluidConversion {
     private static final int BLOCKS_PER_TICK = 256;
-    private static final int MAX_LAVA_SOURCE_BLOCKS = 8;
+    private static final int MAX_SOURCE_BLOCKS = 8;
 
     private FluidConversion() { }
 
     /** Check contact before movement, including liquids stored inside a host block. */
     public static void tryConvert(ItemEntity item) {
+        // If item isn't proper return
         if (!(item.level() instanceof ServerLevel level) || item.isRemoved()) return;
+
+        // If item was dropped by a slain mob return
+        if (isMobDrop(item)){
+            return;
+        }
+
+        // The rest
         ItemStack stack = item.getItem();
         boolean lava = stack.is(Items.NETHER_STAR);
         if (!lava && !stack.is(ModTags.Items.ELDER_EYES)) return;
@@ -67,7 +78,7 @@ public final class FluidConversion {
         if (!isOriginal(fluid, lava) || !fluid.isSource()
                 || item.getBoundingBox().minY >= pos.getY() + fluid.getHeight(level, pos)) return false;
         Source touched = new Source(pos.immutable(), state, fluid, lane);
-        List<Source> sources = lava ? connectedLavaSources(level, touched) : List.of(touched);
+        List<Source> sources = connectedSources(level, touched, lava);
         if (sources == null) return false;
         for (int i = 0; i < sources.size(); i++) {
             Source source = sources.get(i);
@@ -83,14 +94,14 @@ public final class FluidConversion {
         else item.setItem(stack);
         ConversionData data = ConversionData.get(level);
         for (Source source : sources) {
-            data.enqueue(new Frontier(source.pos, lava, true, source.lane, null, null));
+            data.enqueue(new Frontier(source.pos, lava, true, source.lane, null, null, false));
         }
         return true;
     }
 
-    /** Check the whole source pool before changing any liquid or consuming the star. */
+    /** Check the whole source pool before changing any liquid or consuming the item. */
     @Nullable
-    private static List<Source> connectedLavaSources(ServerLevel level, Source touched) {
+    private static List<Source> connectedSources(ServerLevel level, Source touched, boolean lava) {
         ArrayDeque<Source> pending = new ArrayDeque<>();
         Set<Source> visited = new HashSet<>();
         Set<BlockPos> sourceBlocks = new HashSet<>();
@@ -100,7 +111,7 @@ public final class FluidConversion {
             Source source = pending.removeFirst();
             if (!visited.add(source)) continue;
             sourceBlocks.add(source.pos);
-            if (sourceBlocks.size() > MAX_LAVA_SOURCE_BLOCKS) return null;
+            if (sourceBlocks.size() > MAX_SOURCE_BLOCKS) return null;
             sources.add(source);
             Direction laneSide = source.lane == null ? null
                     : ZenioniteStairBlock.worldSideForLane(source.state, source.lane);
@@ -115,20 +126,20 @@ public final class FluidConversion {
                     Lane target = connectedLane(state, direction, laneSide);
                     for (Lane lane : Lane.values()) {
                         if (target == null || lane == target) {
-                            addLavaSource(pending, neighbor, state, stair.getFluid(lane), lane);
+                            addSource(pending, neighbor, state, stair.getFluid(lane), lava, lane);
                         }
                     }
                 } else {
-                    addLavaSource(pending, neighbor, state, state.getFluidState(), null);
+                    addSource(pending, neighbor, state, state.getFluidState(), lava, null);
                 }
             }
         }
         return sources;
     }
 
-    private static void addLavaSource(ArrayDeque<Source> pending, BlockPos pos, BlockState state,
-                                      FluidState fluid, @Nullable Lane lane) {
-        if (isOriginal(fluid, true) && fluid.isSource()) {
+    private static void addSource(ArrayDeque<Source> pending, BlockPos pos, BlockState state,
+                                  FluidState fluid, boolean lava, @Nullable Lane lane) {
+        if (isOriginal(fluid, lava) && fluid.isSource()) {
             pending.addLast(new Source(pos, state, fluid, lane));
         }
     }
@@ -172,7 +183,8 @@ public final class FluidConversion {
             data.queued.remove(frontier);
             data.setDirty();
             if (!frontier.converted) {
-                convertFlow(level, data, frontier.pos, frontier.lava, frontier.movement, frontier.worldLaneSide);
+                convertFlow(level, data, frontier.pos, frontier.lava, frontier.movement, frontier.worldLaneSide,
+                        frontier.reachSource);
                 continue;
             }
             BlockState state = level.getBlockState(frontier.pos);
@@ -185,34 +197,36 @@ public final class FluidConversion {
                         state, frontier.lane, direction)) continue;
                 BlockPos neighbor = frontier.pos.relative(direction);
                 if (!level.hasChunkAt(neighbor)) {
-                    data.enqueue(new Frontier(neighbor, frontier.lava, false, null, direction, laneSide));
+                    data.enqueue(new Frontier(neighbor, frontier.lava, false, null, direction, laneSide, !fluid.isSource()));
                     continue;
                 }
-                convertFlow(level, data, neighbor, frontier.lava, direction, laneSide);
+                convertFlow(level, data, neighbor, frontier.lava, direction, laneSide, !fluid.isSource());
             }
             level.updateNeighborsAt(frontier.pos, state.getBlock());
         }
     }
 
     private static void convertFlow(ServerLevel level, ConversionData data, BlockPos pos, boolean lava,
-                                    @Nullable Direction movement, @Nullable Direction worldLaneSide) {
+                                    @Nullable Direction movement, @Nullable Direction worldLaneSide, boolean reachSource) {
         BlockState state = level.getBlockState(pos);
         if (level.getBlockEntity(pos) instanceof ZenioniteStairBlockEntity stair) {
             Lane target = connectedLane(state, movement, worldLaneSide);
             for (Lane lane : Lane.values()) {
                 if (target != null && lane != target) continue;
-                convertFlow(level, data, pos, state, stair.getFluid(lane), lava, lane);
+                convertFlow(level, data, pos, state, stair.getFluid(lane), lava, lane, reachSource);
             }
         } else {
-            convertFlow(level, data, pos, state, state.getFluidState(), lava, null);
+            convertFlow(level, data, pos, state, state.getFluidState(), lava, null, reachSource);
         }
     }
 
     private static void convertFlow(ServerLevel level, ConversionData data, BlockPos pos,
-                                    BlockState state, FluidState fluid, boolean lava, @Nullable Lane lane) {
-        if (isOriginal(fluid, lava) && !fluid.isSource() && replace(level, pos, state, fluid, lava, lane)) {
-            data.enqueue(new Frontier(pos.immutable(), lava, true, lane, null, null));
-        }
+                                    BlockState state, FluidState fluid, boolean lava, @Nullable Lane lane, boolean reachSource) {
+        if (!isOriginal(fluid, lava) || (fluid.isSource() && !reachSource)
+                || !replace(level, pos, state, fluid, lava, lane)) return;
+        // A source at the end of a flow is the extra block, not the start of another conversion.
+        if (fluid.isSource()) level.updateNeighborsAt(pos, state.getBlock());
+        else data.enqueue(new Frontier(pos.immutable(), lava, true, lane, null, null, false));
     }
 
     private static FluidState storedFluid(ServerLevel level, BlockPos pos, BlockState state, @Nullable Lane lane) {
@@ -262,7 +276,7 @@ public final class FluidConversion {
     }
 
     private record Frontier(BlockPos pos, boolean lava, boolean converted, @Nullable Lane lane,
-                            @Nullable Direction movement, @Nullable Direction worldLaneSide) { }
+                            @Nullable Direction movement, @Nullable Direction worldLaneSide, boolean reachSource) { }
 
     private record Source(BlockPos pos, BlockState state, FluidState fluid, @Nullable Lane lane) {
         private void restore(ServerLevel level) {
@@ -297,7 +311,8 @@ public final class FluidConversion {
                         node.getBoolean("Lava"), node.getBoolean("Converted"),
                         laneIndex >= 0 && laneIndex < Lane.values().length ? Lane.values()[laneIndex] : null,
                         node.contains("Movement") ? Direction.from3DDataValue(node.getInt("Movement")) : null,
-                        node.contains("WorldLaneSide") ? Direction.from3DDataValue(node.getInt("WorldLaneSide")) : null));
+                        node.contains("WorldLaneSide") ? Direction.from3DDataValue(node.getInt("WorldLaneSide")) : null,
+                        node.getBoolean("ReachSource")));
             }
             return data;
         }
@@ -313,10 +328,30 @@ public final class FluidConversion {
                 if (frontier.lane != null) node.putInt("Lane", frontier.lane.ordinal());
                 if (frontier.movement != null) node.putInt("Movement", frontier.movement.get3DDataValue());
                 if (frontier.worldLaneSide != null) node.putInt("WorldLaneSide", frontier.worldLaneSide.get3DDataValue());
+                if (frontier.reachSource) node.putBoolean("ReachSource", true);
                 nodes.add(node);
             }
             tag.put("Pending", nodes);
             return tag;
         }
+    }
+
+    //No conversions on mob/player death drop
+    @SubscribeEvent (priority = EventPriority.LOWEST)
+    public static void noConvertDeathDrop(LivingDropsEvent lEvent){
+        if (lEvent.getEntity() instanceof Player){
+            return;
+        }
+
+        for (ItemEntity drop : lEvent.getDrops()){
+            ItemStack stack = drop.getItem();
+            if (stack.is(Items.NETHER_STAR) || stack.is(ModTags.Items.ELDER_EYES)){
+                drop.getPersistentData().putBoolean("endlesssands_mob_drop", true);
+            }
+        }
+    }
+
+    public static boolean isMobDrop(ItemEntity item){
+        return item.getPersistentData().getBoolean("endlesssands_mob_drop");
     }
 }

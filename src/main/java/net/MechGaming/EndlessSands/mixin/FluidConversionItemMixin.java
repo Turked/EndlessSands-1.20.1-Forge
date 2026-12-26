@@ -24,4 +24,12 @@ public abstract class FluidConversionItemMixin {
         FluidConversion.tryConvert(item);
         if (item.isRemoved()) callback.cancel();
     }
+
+    @Inject(method = "tryToMerge", at = @At("HEAD"), cancellable = true)
+    private void endlessSands$keepMobDropsSeperate(ItemEntity other, CallbackInfo callback){
+        ItemEntity item = (ItemEntity) (Object) this;
+        if (FluidConversion.isMobDrop(item) != FluidConversion.isMobDrop(other)){
+            callback.cancel();
+        }
+    }
 }

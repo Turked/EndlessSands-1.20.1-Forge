@@ -2,6 +2,7 @@ package net.MechGaming.EndlessSands.block.custom;
 
 import net.MechGaming.EndlessSands.block.entity.ModBlockEntities;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteBatteryBlockEntity;
+import net.MechGaming.EndlessSands.glyph.ZenioniteKnowledge;
 import net.MechGaming.EndlessSands.util.ExpandedInventoryHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -140,7 +141,7 @@ public class ZenioniteBatteryBlock extends BaseEntityBlock {
             InteractionHand hand,
             BlockHitResult hit
     ) {
-        if (hand != InteractionHand.MAIN_HAND) {
+        if (hand != InteractionHand.MAIN_HAND || !ZenioniteKnowledge.canUse(player)) {
             return InteractionResult.PASS;
         }
 

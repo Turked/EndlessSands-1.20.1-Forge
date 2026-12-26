@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class SuspiciousCursedSandBlock extends BrushableBlock {
     public static final ResourceLocation ARCHAEOLOGY_LOOT =
-            new ResourceLocation(EndlessSands.MOD_ID, "archaeology/suspicious_cursed_sand");
+            ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "archaeology/suspicious_cursed_sand");
 
     public SuspiciousCursedSandBlock(Block turnsInto, Properties properties) {
         super(turnsInto, properties, net.minecraft.sounds.SoundEvents.BRUSH_SAND,

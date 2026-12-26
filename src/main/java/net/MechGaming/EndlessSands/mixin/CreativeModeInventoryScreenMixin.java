@@ -1,5 +1,6 @@
 package net.MechGaming.EndlessSands.mixin;
 
+import net.MechGaming.EndlessSands.item.ModCreativeModeTabs;
 import net.MechGaming.EndlessSands.util.ExpandedInventoryHelper;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -17,12 +18,16 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.client.gui.CreativeTabsScreenPage;
+import net.minecraftforge.common.CreativeModeTabRegistry;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.List;
 
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeModeInventoryScreenMixin
@@ -51,6 +56,18 @@ public abstract class CreativeModeInventoryScreenMixin
 
     @Unique
     private boolean endlessSands$firstInit = true;
+
+    @Redirect(method = "init", at = @At(value = "INVOKE",
+            target = "Lnet/minecraftforge/common/CreativeModeTabRegistry;getSortedCreativeModeTabs()Ljava/util/List;",
+            remap = false))
+    private List<CreativeModeTab> endlessSands$visibleCreativeTabs() {
+        List<CreativeModeTab> tabs = CreativeModeTabRegistry.getSortedCreativeModeTabs();
+        CreativeModeTab endlessSandsTab = ModCreativeModeTabs.ENDLESS_SANDS_TAB.get();
+        if (endlessSandsTab.shouldDisplay()) {
+            return tabs;
+        }
+        return tabs.stream().filter(tab -> tab != endlessSandsTab).toList();
+    }
 
     private CreativeModeInventoryScreenMixin(CreativeModeInventoryScreen.ItemPickerMenu menu,
                                              Inventory inventory, Component title) {

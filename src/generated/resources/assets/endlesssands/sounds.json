@@ -4,6 +4,11 @@
       "endlesssands:item/morse_code_tone"
     ]
   },
+  "pharaoh_prison_recharged": {
+    "sounds": [
+      "endlesssands:block/pharaoh_prison_recharged"
+    ]
+  },
   "vulture_ambient": {
     "sounds": [
       "endlesssands:entity/vulture_ambient"

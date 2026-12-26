@@ -108,7 +108,7 @@ public final class LinedStairGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void mysticalFluidsKeepIdentityAndBuckets(GameTestHelper helper) {
+    public static void mysticalFluidsKeepIdentityWithoutYieldingBuckets(GameTestHelper helper) {
         LinedStairBlock block = ModBlocks.LINED_STAIRS.get();
         BlockPos relativePos = new BlockPos(1, 1, 1);
         BlockPos absolutePos = helper.absolutePos(relativePos);
@@ -121,8 +121,8 @@ public final class LinedStairGameTests {
         helper.assertTrue(ancient.getFluidState().getType()
                         .isSame(ModFluids.ANCIENT_OCEAN_WATER.get())
                         && block.pickupBlock(helper.getLevel(), absolutePos, ancient)
-                        .is(ModItems.ANCIENT_OCEAN_WATER_BUCKET.get()),
-                "A lined stair converted Ancient Ocean Water into vanilla water");
+                        .isEmpty(),
+                "A lined stair changed Ancient Ocean Water or yielded a full bucket");
 
         BlockState star = LinedStairBlock.withFluidState(block.defaultBlockState(),
                 ModFluids.STAR_TOUCHED_LAVA.get().getSource(false));
@@ -130,8 +130,8 @@ public final class LinedStairGameTests {
         helper.assertTrue(helper.getBlockState(relativePos).getFluidState().getType()
                         .isSame(ModFluids.STAR_TOUCHED_LAVA.get())
                         && block.pickupBlock(helper.getLevel(), absolutePos, star)
-                        .is(ModItems.STAR_TOUCHED_LAVA_BUCKET.get()),
-                "A lined stair converted Star Touched Lava into vanilla lava");
+                        .isEmpty(),
+                "A lined stair changed Star Touched Lava or yielded a full bucket");
         helper.succeed();
     }
 
@@ -154,7 +154,7 @@ public final class LinedStairGameTests {
         ItemStack result = stairRecipe.assemble(grid, helper.getLevel().registryAccess());
         helper.assertTrue(result.is(ModBlocks.LINED_STAIRS_ITEM.get()), "Lined stair recipe returned the wrong item");
         helper.assertTrue(
-                LinedStairData.getSourceId(result).equals(new ResourceLocation("minecraft", "sandstone_stairs")),
+                LinedStairData.getSourceId(result).equals(ResourceLocation.fromNamespaceAndPath("minecraft", "sandstone_stairs")),
                 "Lined stair recipe did not save the sandstone stair ID"
         );
 
@@ -163,7 +163,7 @@ public final class LinedStairGameTests {
         grid.setItem(1, new ItemStack(ModItems.LIQUID_LINING.get()));
         ItemStack quartzResult = stairRecipe.assemble(grid, helper.getLevel().registryAccess());
         helper.assertTrue(
-                LinedStairData.getSourceId(quartzResult).equals(new ResourceLocation("minecraft", "quartz_stairs")),
+                LinedStairData.getSourceId(quartzResult).equals(ResourceLocation.fromNamespaceAndPath("minecraft", "quartz_stairs")),
                 "A second vanilla stair material did not preserve its identity"
         );
         helper.assertTrue(
@@ -547,12 +547,12 @@ public final class LinedStairGameTests {
                 "Placed lined stair did not create its non-ticking block entity"
         );
         LinedStairBlockEntity blockEntity = (LinedStairBlockEntity) helper.getLevel().getBlockEntity(absolutePos);
-        blockEntity.setOriginalStairId(new ResourceLocation("minecraft", "quartz_stairs"));
+        blockEntity.setOriginalStairId(ResourceLocation.fromNamespaceAndPath("minecraft", "quartz_stairs"));
         ItemStack picked = ModBlocks.LINED_STAIRS.get().getCloneItemStack(
                 helper.getLevel(), absolutePos, helper.getLevel().getBlockState(absolutePos)
         );
         helper.assertTrue(
-                LinedStairData.getSourceId(picked).equals(new ResourceLocation("minecraft", "quartz_stairs")),
+                LinedStairData.getSourceId(picked).equals(ResourceLocation.fromNamespaceAndPath("minecraft", "quartz_stairs")),
                 "Pick-block did not preserve the source stair ID"
         );
         helper.succeed();
@@ -578,7 +578,7 @@ public final class LinedStairGameTests {
 
     private static CraftingRecipe recipe(GameTestHelper helper, String path) {
         return (CraftingRecipe) helper.getLevel().getRecipeManager()
-                .byKey(new ResourceLocation(EndlessSands.MOD_ID, path))
+                .byKey(ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, path))
                 .orElseThrow(() -> new IllegalStateException("Missing recipe endlesssands:" + path));
     }
 

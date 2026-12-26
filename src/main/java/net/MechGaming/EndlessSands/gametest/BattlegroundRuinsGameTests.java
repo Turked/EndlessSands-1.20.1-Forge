@@ -3,6 +3,7 @@ package net.MechGaming.EndlessSands.gametest;
 import com.mojang.authlib.GameProfile;
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.block.ModBlocks;
+import net.MechGaming.EndlessSands.block.custom.ZenioniteBeaconBlock;
 import net.MechGaming.EndlessSands.event.DragonEggSacrificeEvents;
 import net.MechGaming.EndlessSands.mixin.BattlegroundChunkMapAccessor;
 import net.MechGaming.EndlessSands.worldgen.BattlegroundJourneyData;
@@ -421,11 +422,25 @@ public final class BattlegroundRuinsGameTests {
             terrain.setBlockState(basement, Blocks.BEDROCK.defaultBlockState(), false);
             terrain.setBlockState(dune, Blocks.GOLD_BLOCK.defaultBlockState(), false);
             terrain.setBlockState(courtyard, Blocks.GOLD_BLOCK.defaultBlockState(), false);
+            BlockPos towerBase = templatePosition(plan, new BlockPos(12, 0, 18));
+            ChunkPos towerPos = new ChunkPos(towerBase);
+            var towerTerrain = level.getChunkSource().getChunk(towerPos.x, towerPos.z, ChunkStatus.CARVERS, true);
+            BlockPos bedrock = towerBase.atY(level.getMinBuildHeight() + 8);
+            towerTerrain.setBlockState(bedrock, Blocks.BEDROCK.defaultBlockState(), false);
+            towerTerrain.setBlockState(bedrock.below(), Blocks.GOLD_BLOCK.defaultBlockState(), false);
             // FEATURES is enough to place the template; FULL would unnecessarily load and
             // tick entities. Native generation supplies its own lightweight dependencies.
             ChunkAccess centerChunk = level.getChunkSource().getChunk(center.x, center.z, ChunkStatus.FEATURES, true);
             ChunkAccess eastChunk = level.getChunkSource().getChunk(center.x + 1, center.z, ChunkStatus.FEATURES, true);
             helper.assertTrue(centerChunk != null && eastChunk != null, "Native generation failed to produce test chunks");
+            var towerChunk = level.getChunkSource().getChunk(towerPos.x, towerPos.z, ChunkStatus.FEATURES, true);
+            for (int y = bedrock.getY() + 1; y <= towerBase.getY(); ++y) {
+                helper.assertTrue(towerChunk.getBlockState(towerBase.atY(y)).is(Blocks.OBSIDIAN),
+                        "The rotated tower foundation has a gap at Y=" + y);
+            }
+            helper.assertTrue(towerChunk.getBlockState(bedrock).is(Blocks.BEDROCK)
+                            && towerChunk.getBlockState(bedrock.below()).is(Blocks.GOLD_BLOCK),
+                    "The tower foundation went through bedrock");
             Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
                     .getOrThrow(ModStructures.BATTLEGROUND_RUINS);
             BlockPos redSand = templatePosition(plan, new BlockPos(46, 5, 35));
@@ -456,6 +471,10 @@ public final class BattlegroundRuinsGameTests {
                     "Natural placement lost the template's prepared Pharaoh ritual");
             for (int localX : new int[]{43, 49}) {
                 BlockPos beaconPos = templatePosition(plan, new BlockPos(localX, 6, 43));
+                Direction facing = plan.rotation().rotate(localX == 43 ? Direction.EAST : Direction.WEST);
+                helper.assertTrue(centerChunk.getBlockState(beaconPos)
+                                .getValue(ZenioniteBeaconBlock.CHAIN_FACING) == facing,
+                        "The generated ruin's sideways beacon did not face the portal after rotation");
                 CompoundTag beacon = centerChunk.getBlockEntityNbtForSaving(beaconPos);
                 helper.assertTrue(beacon != null && beacon.getBoolean("PharaohGateLink")
                                 && !beacon.hasUUID("Owner") && !beacon.getBoolean("CustomBeamTarget")

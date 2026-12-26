@@ -12,6 +12,8 @@ out
 *.iws
 *.iml
 .idea
+/.vs/
+/.lwjgl/
 
 # gradle
 build
@@ -20,6 +22,9 @@ build
 # other
 eclipse
 run
+/run-battletower/
+/run-data/
+/src/generated/resources/.cache/
 !run/
 run/*
 !run/gameteststructures/

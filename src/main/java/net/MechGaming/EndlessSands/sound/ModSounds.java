@@ -18,6 +18,8 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> VULTURE_HURT = registerSoundEvent("vulture_hurt");
     public static final RegistryObject<SoundEvent> VULTURE_TAKE_OFF = registerSoundEvent("vulture_take_off");
     public static final RegistryObject<SoundEvent> MORSE_CODE_TONE = registerSoundEvent("morse_code_tone");
+    public static final RegistryObject<SoundEvent> PHARAOH_PRISON_RECHARGED =
+            registerSoundEvent("pharaoh_prison_recharged");
 
     private ModSounds() {}
 

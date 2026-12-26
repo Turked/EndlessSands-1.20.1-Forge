@@ -2,10 +2,14 @@ package net.MechGaming.EndlessSands.worldgen.structure;
 
 import com.mojang.serialization.Codec;
 import net.MechGaming.EndlessSands.block.ModBlocks;
+import net.MechGaming.EndlessSands.block.custom.ZenioniteBeaconBlock;
+import net.MechGaming.EndlessSands.block.entity.ZenioniteBeaconBlockEntity;
+import net.MechGaming.EndlessSands.fluid.BattlegroundLiquidEvaporation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -13,9 +17,10 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -39,6 +44,7 @@ public final class BattlegroundRuinsStructure extends Structure {
             Structure.simpleCodec(BattlegroundRuinsStructure::new);
     public static final ResourceLocation TEMPLATE = ResourceLocation.fromNamespaceAndPath(
             "endless_sands", "battleground_ruins");
+    public static final BlockPos PORTAL_CENTER = new BlockPos(46, 5, 43);
 
     public BattlegroundRuinsStructure(StructureSettings settings) {
         super(settings);
@@ -81,6 +87,20 @@ public final class BattlegroundRuinsStructure extends Structure {
     public static final class Piece extends TemplateStructurePiece {
         private static final String ROTATION_TAG = "JourneyRotation";
         private static final String NATURAL_PLACEMENT_TAG = "JourneyPlacement";
+        private static final BlockIgnoreProcessor PHARAOH_BEACONS = new BlockIgnoreProcessor(List.of()) {
+            @Override
+            public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos origin,
+                    BlockPos pivot, StructureTemplate.StructureBlockInfo original,
+                    StructureTemplate.StructureBlockInfo placed, StructurePlaceSettings settings) {
+                if (placed.state().is(ModBlocks.ZENIONITE_BEACON.get()) && placed.nbt() != null
+                        && placed.nbt().getBoolean(ZenioniteBeaconBlockEntity.PHARAOH_GATE_LINK_TAG)) {
+                    var facing = ZenioniteBeaconBlock.chainDirectionToward(original.pos(), PORTAL_CENTER);
+                    var state = placed.state().setValue(ZenioniteBeaconBlock.CHAIN_FACING, facing);
+                    return new StructureTemplate.StructureBlockInfo(placed.pos(), state, placed.nbt());
+                }
+                return placed;
+            }
+        };
         // These settings are rebuilt by the piece constructors, never serialized as a processor list.
         private static final BlockIgnoreProcessor BURIED_TERRAIN = new BlockIgnoreProcessor(List.of(Blocks.STRUCTURE_BLOCK)) {
             @Override
@@ -96,6 +116,7 @@ public final class BattlegroundRuinsStructure extends Structure {
             }
         };
         private final boolean naturalPlacement;
+        private final List<BlockPos> towerBases;
 
         public Piece(StructureTemplateManager manager, BlockPos templatePos) {
             this(manager, templatePos, Rotation.NONE, false);
@@ -110,12 +131,23 @@ public final class BattlegroundRuinsStructure extends Structure {
             super(ModStructurePieces.BATTLEGROUND_RUINS.get(), 0, manager, TEMPLATE,
                     TEMPLATE.toString(), placementSettings(rotation, naturalPlacement), templatePos);
             this.naturalPlacement = naturalPlacement;
+            this.towerBases = findTowerBases();
         }
 
         public Piece(StructureTemplateManager manager, CompoundTag tag) {
             super(ModStructurePieces.BATTLEGROUND_RUINS.get(), tag, manager,
                     ignored -> placementSettings(readRotation(tag), tag.getBoolean(NATURAL_PLACEMENT_TAG)));
             this.naturalPlacement = tag.getBoolean(NATURAL_PLACEMENT_TAG);
+            this.towerBases = findTowerBases();
+        }
+
+        private List<BlockPos> findTowerBases() {
+            Vec3i size = template.getSize();
+            if (size.getX() < 1 || size.getZ() < 1) return List.of();
+            var bottom = new StructurePlaceSettings().setBoundingBox(
+                    new BoundingBox(0, 0, 0, size.getX() - 1, 0, size.getZ() - 1));
+            return template.filterBlocks(BlockPos.ZERO, bottom, Blocks.OBSIDIAN)
+                    .stream().map(StructureTemplate.StructureBlockInfo::pos).toList();
         }
 
         private static Rotation readRotation(CompoundTag tag) {
@@ -135,7 +167,8 @@ public final class BattlegroundRuinsStructure extends Structure {
                     .setIgnoreEntities(false)
                     // Keep dunes and hills between the ruins instead of excavating a rectangular pit.
                     .addProcessor(naturalPlacement ? BURIED_TERRAIN
-                            : BlockIgnoreProcessor.STRUCTURE_BLOCK);
+                            : BlockIgnoreProcessor.STRUCTURE_BLOCK)
+                    .addProcessor(PHARAOH_BEACONS);
         }
 
         @Override
@@ -149,7 +182,13 @@ public final class BattlegroundRuinsStructure extends Structure {
         public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator,
                                 RandomSource random, BoundingBox box, ChunkPos chunkPos, BlockPos pivot) {
             super.postProcess(level, structureManager, generator, random, box, chunkPos, pivot);
+            extendTowersToBedrock(level, box);
             if (!naturalPlacement) {
+                if (level instanceof ServerLevel server) {
+                    BlockPos center = StructureTemplate.calculateRelativePosition(placeSettings, PORTAL_CENTER)
+                            .offset(templatePosition);
+                    if (box.isInside(center)) BattlegroundLiquidEvaporation.rememberCommandPortal(server, center);
+                }
                 return;
             }
             for (StructureTemplate.StructureBlockInfo beacon : template.filterBlocks(
@@ -169,6 +208,25 @@ public final class BattlegroundRuinsStructure extends Structure {
                     data.remove("BeamTargetZ");
                     blockEntity.load(data);
                     blockEntity.setChanged();
+                }
+            }
+        }
+
+        private void extendTowersToBedrock(WorldGenLevel level, BoundingBox box) {
+            int bottom = Math.max(box.minY(), level.getMinBuildHeight());
+            int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+            var obsidian = Blocks.OBSIDIAN.defaultBlockState();
+            var column = new BlockPos.MutableBlockPos();
+            for (BlockPos local : towerBases) {
+                BlockPos base = StructureTemplate.calculateRelativePosition(placeSettings, local)
+                        .offset(templatePosition);
+                if (!box.isInside(base)) continue;
+
+                for (int y = base.getY() - 1; y >= bottom; y--) {
+                    column.set(base.getX(), y, base.getZ());
+                    var state = level.getBlockState(column);
+                    if (state.is(Blocks.BEDROCK)) break;
+                    if (!state.is(Blocks.OBSIDIAN)) level.setBlock(column, obsidian, flags);
                 }
             }
         }

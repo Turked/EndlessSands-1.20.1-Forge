@@ -7,6 +7,8 @@ import net.MechGaming.EndlessSands.block.entity.ModBlockEntities;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteBatteryBlockEntity;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteChargerBlockEntity;
 import net.MechGaming.EndlessSands.config.EndlessSandsConfig;
+import net.MechGaming.EndlessSands.glyph.Glyph;
+import net.MechGaming.EndlessSands.glyph.GlyphUnlocks;
 import net.MechGaming.EndlessSands.inventory.ModMenuTypes;
 import net.MechGaming.EndlessSands.inventory.ZenioniteBatteryMenu;
 import net.minecraft.core.BlockPos;
@@ -14,10 +16,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -78,6 +84,22 @@ public final class ZenioniteBatteryGameTests {
         }
 
         Player player = helper.makeMockPlayer();
+        BlockPos batteryPos = helper.absolutePos(pos);
+        BlockPos beaconPos = helper.absolutePos(pos.east());
+        helper.setBlock(pos.east(), ModBlocks.ZENIONITE_BEACON.get());
+        var level = helper.getLevel();
+        Vec3 center = Vec3.atCenterOf(batteryPos);
+        player.setPos(center.x, center.y, center.z);
+        var batteryHit = new BlockHitResult(center, Direction.UP, batteryPos, false);
+        var beaconHit = new BlockHitResult(Vec3.atCenterOf(beaconPos), Direction.UP, beaconPos, false);
+        helper.assertTrue(level.getBlockState(batteryPos).use(level, player, InteractionHand.MAIN_HAND, batteryHit)
+                        == InteractionResult.PASS && !battery.stillValid(player),
+                "A battery must ignore players who lack Zenionite Knowledge");
+        helper.assertTrue(level.getBlockState(beaconPos).use(level, player, InteractionHand.MAIN_HAND, beaconHit)
+                        == InteractionResult.PASS,
+                "A beacon must ignore players who lack Zenionite Knowledge");
+        GlyphUnlocks.grant(player, Glyph.ZENIONITE_KNOWLEDGE);
+        helper.assertTrue(battery.stillValid(player), "Zenionite Knowledge did not unlock the battery menu");
         ZenioniteBatteryMenu menu = new ZenioniteBatteryMenu(
                 1, player.getInventory(), battery, battery.getContainerData());
         int expectedPlayerSlots = menu.isExpanded() ? 40 : 36;

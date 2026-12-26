@@ -1,5 +1,6 @@
 package net.MechGaming.EndlessSands.worldgen;
 
+import net.MechGaming.EndlessSands.worldgen.structure.BattlegroundRuinsStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -111,7 +112,7 @@ public final class BattlegroundJourneyData extends SavedData {
         }
 
         public BlockPos templateOrigin() {
-            BlockPos anchor = StructureTemplate.transform(new BlockPos(46, 5, 43),
+            BlockPos anchor = StructureTemplate.transform(BattlegroundRuinsStructure.PORTAL_CENTER,
                     Mirror.NONE, rotation(), BlockPos.ZERO);
             return new BlockPos(centerX, floorY, centerZ).subtract(anchor);
         }

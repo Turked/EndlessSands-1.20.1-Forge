@@ -4,6 +4,8 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 public class EndlessSandsConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec CLIENT_SPEC;
+    public static final ForgeConfigSpec.BooleanValue USE_ENDLESS_SANDS_CREATIVE_TAB;
 
     public static final int DEFAULT_RF_MULTIPLIER = 1;
     public static final int DEFAULT_RF_TRANSFER_INTERVAL_TICKS = 10;
@@ -30,6 +32,10 @@ public class EndlessSandsConfig {
         } catch (IllegalStateException ignored) {
             return DEFAULT_RF_TRANSFER_INTERVAL_TICKS;
         }
+    }
+
+    public static boolean useEndlessSandsCreativeTab() {
+        return !CLIENT_SPEC.isLoaded() || USE_ENDLESS_SANDS_CREATIVE_TAB.get();
     }
 
     static {
@@ -73,5 +79,13 @@ public class EndlessSandsConfig {
         builder.pop();
 
         SPEC = builder.build();
+
+        ForgeConfigSpec.Builder clientBuilder = new ForgeConfigSpec.Builder();
+        clientBuilder.push("creativeInventory");
+        USE_ENDLESS_SANDS_CREATIVE_TAB = clientBuilder
+                .comment("If true, items appear in the Endless Sands creative tab. If false, they appear in the corresponding vanilla creative tabs. Restart Minecraft after changing this setting.")
+                .define("useEndlessSandsCreativeTab", true);
+        clientBuilder.pop();
+        CLIENT_SPEC = clientBuilder.build();
     }
 }

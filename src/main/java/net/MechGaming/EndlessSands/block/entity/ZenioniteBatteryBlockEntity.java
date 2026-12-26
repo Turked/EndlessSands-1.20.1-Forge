@@ -2,6 +2,7 @@ package net.MechGaming.EndlessSands.block.entity;
 
 import net.MechGaming.EndlessSands.block.ModBlocks;
 import net.MechGaming.EndlessSands.block.custom.ZenioniteBatteryBlock;
+import net.MechGaming.EndlessSands.glyph.ZenioniteKnowledge;
 import net.MechGaming.EndlessSands.config.EndlessSandsConfig;
 import net.MechGaming.EndlessSands.inventory.ZenioniteBatteryMenu;
 import net.minecraft.core.BlockPos;
@@ -195,7 +196,7 @@ public class ZenioniteBatteryBlockEntity extends BlockEntity implements MenuProv
     }
 
     public boolean stillValid(Player player) {
-        return level != null
+        return ZenioniteKnowledge.canUse(player) && level != null
                 && level.getBlockEntity(worldPosition) == this
                 && player.distanceToSqr(
                 worldPosition.getX() + 0.5D,

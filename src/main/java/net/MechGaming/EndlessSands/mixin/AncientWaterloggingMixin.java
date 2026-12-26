@@ -88,19 +88,19 @@ public interface AncientWaterloggingMixin {
 
     /**
      * @author Endless Sands
-     * @reason Return the contained water's bucket and clear its identity when draining the host.
+     * @reason Prevent old waterlogging hosts from yielding a creative-only filled bucket.
      */
     @Overwrite
     default ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
         if (state.getValue(BlockStateProperties.WATERLOGGED)) {
-            boolean ancient = AncientWaterlogging.isAncient(state);
+            if (AncientWaterlogging.isAncient(state)) return ItemStack.EMPTY;
             BlockState dry = state.setValue(BlockStateProperties.WATERLOGGED, false);
             if (AncientWaterlogging.canContain(state)) {
                 dry = dry.setValue(AncientWaterlogging.ANCIENT_OCEAN_LOGGED, false);
             }
             level.setBlock(pos, dry, 3);
             if (!state.canSurvive(level, pos)) level.destroyBlock(pos, true);
-            return new ItemStack(ancient ? ModItems.ANCIENT_OCEAN_WATER_BUCKET.get() : Items.WATER_BUCKET);
+            return new ItemStack(Items.WATER_BUCKET);
         }
         return ItemStack.EMPTY;
     }

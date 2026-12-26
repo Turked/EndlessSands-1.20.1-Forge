@@ -6,6 +6,9 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.mixin.BattlegroundChunkMapAccessor;
+import net.MechGaming.EndlessSands.network.ModMessages;
+import net.MechGaming.EndlessSands.network.packet.RuinsCoordinatesS2CPacket;
+import net.MechGaming.EndlessSands.util.FarOffVoiceQuest;
 import net.MechGaming.EndlessSands.worldgen.structure.ModStructures;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -31,6 +34,7 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -96,6 +100,23 @@ public final class BattlegroundJourneyEvents {
     }
 
     @SubscribeEvent
+    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        FarOffVoiceQuest.restoreExistingRuinsProgress(player);
+        var plan = BattlegroundJourneyData.currentPlan(player.server.getLevel(Level.OVERWORLD));
+        if (plan != null) deliverHint(player, plan);
+    }
+
+    private static void deliverHint(ServerPlayer player, BattlegroundJourneyData.Plan plan) {
+        ModMessages.sendToPlayer(new RuinsCoordinatesS2CPacket(plan.centerX(), plan.centerZ()), player);
+        player.getPersistentData().putLong(HINT_POSITION, new BlockPos(plan.centerX(), plan.floorY(), plan.centerZ()).asLong());
+        if (!FarOffVoiceQuest.shouldSendRuinsHint(player)) return;
+        player.sendSystemMessage(Component.translatable("message.endlesssands.battleground_journey",
+                plan.centerX(), plan.centerZ()).withStyle(ChatFormatting.LIGHT_PURPLE));
+        FarOffVoiceQuest.ruinsHintDelivered(player);
+    }
+
+    @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
                 || player.tickCount % 20 != 0 || player.level().dimension() != Level.OVERWORLD) return;
@@ -106,9 +127,15 @@ public final class BattlegroundJourneyEvents {
             long position = new BlockPos(plan.centerX(), plan.floorY(), plan.centerZ()).asLong();
             if (!player.getPersistentData().contains(HINT_POSITION)
                     || player.getPersistentData().getLong(HINT_POSITION) != position) {
-                player.sendSystemMessage(Component.translatable("message.endlesssands.battleground_journey",
-                        plan.centerX(), plan.centerZ()).withStyle(ChatFormatting.LIGHT_PURPLE));
-                player.getPersistentData().putLong(HINT_POSITION, position);
+                deliverHint(player, plan);
+            }
+            if (FarOffVoiceQuest.needsRuinsArrival(player)) {
+                var bounds = plan.structureBounds();
+                BlockPos pos = player.blockPosition();
+                if (pos.getX() >= bounds.minX() && pos.getX() <= bounds.maxX()
+                        && pos.getZ() >= bounds.minZ() && pos.getZ() <= bounds.maxZ()) {
+                    FarOffVoiceQuest.reachedRuins(player);
+                }
             }
             return;
         }

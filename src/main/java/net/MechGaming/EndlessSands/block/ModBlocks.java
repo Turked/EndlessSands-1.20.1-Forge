@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -26,8 +27,21 @@ public class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, EndlessSands.MOD_ID);
 
+    public static final RegistryObject<StructureVoidBlock> MARKED_STRUCTURE_VOID = registerBlock(
+            "structure_void_marked_for_destruction",
+            () -> new StructureVoidBlock(BlockBehaviour.Properties.copy(Blocks.STRUCTURE_VOID).noLootTable()) {
+                @Override
+                public RenderShape getRenderShape(net.minecraft.world.level.block.state.BlockState state) {
+                    return RenderShape.MODEL;
+                }
+            });
+
     public static final RegistryObject<Block> CURSED_SAND = registerBlock("cursed_sand",
             () -> new CursedSandBlock(BlockBehaviour.Properties.copy(Blocks.SAND).randomTicks()));
+    public static final RegistryObject<Block> CURSED_QUICKSAND = registerBlock("cursed_quicksand",
+            () -> new CursedQuicksandBlock(BlockBehaviour.Properties.copy(Blocks.POWDER_SNOW)
+                    .mapColor(MapColor.SAND)
+                    .sound(SoundType.SAND).noOcclusion().isSuffocating((state, level, pos) -> false)));
     // You can override default block behaviors with . like ...copy(Blocks.SAND).sound(SoundType.SOUL_SAND)
 
     public static final RegistryObject<Block> CURSED_SAPROLITE = registerBlock("cursed_saprolite",
@@ -35,6 +49,14 @@ public class ModBlocks {
 
     public static final RegistryObject<Block> CURSED_COBBLED_SAPROLITE = registerBlock("cursed_cobbled_saprolite",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.COBBLESTONE)));
+
+    public static final RegistryObject<Block> CURSED_COBBLED_SAPROLITE_STAIRS = registerBlock("cursed_cobbled_saprolite_stairs",
+            () -> new StairBlock(() -> CURSED_COBBLED_SAPROLITE.get().defaultBlockState(),
+                    BlockBehaviour.Properties.copy(CURSED_COBBLED_SAPROLITE.get())));
+    public static final RegistryObject<Block> CURSED_COBBLED_SAPROLITE_WALL = registerBlock("cursed_cobbled_saprolite_wall",
+            () -> new WallBlock(BlockBehaviour.Properties.copy(CURSED_COBBLED_SAPROLITE.get())));
+    public static final RegistryObject<Block> CURSED_COBBLED_SAPROLITE_SLAB = registerBlock("cursed_cobbled_saprolite_slab",
+            () -> new SlabBlock(BlockBehaviour.Properties.copy(CURSED_COBBLED_SAPROLITE.get())));
 
     public static final RegistryObject<Block> CORE_ROCK = registerBlock("core_rock",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.BEDROCK)));
@@ -81,11 +103,18 @@ public class ModBlocks {
 
     public static final RegistryObject<ZenioniteBeaconBlock> ZENIONITE_BEACON =
             registerBlock("zenionite_beacon",
-                    () -> new ZenioniteBeaconBlock(BlockBehaviour.Properties.copy(Blocks.BEACON)));
+                    () -> new ZenioniteBeaconBlock(unbreakable(BlockBehaviour.Properties.copy(Blocks.BEACON))));
+
+    public static final RegistryObject<DragonEggHalfBlock> DRAGON_EGG_LEFT_HALF =
+            registerBlock("dragon_egg_left_half", () -> new DragonEggHalfBlock(
+                    unbreakable(BlockBehaviour.Properties.copy(Blocks.DRAGON_EGG)).noOcclusion(), false));
+    public static final RegistryObject<DragonEggHalfBlock> DRAGON_EGG_RIGHT_HALF =
+            registerBlock("dragon_egg_right_half", () -> new DragonEggHalfBlock(
+                    unbreakable(BlockBehaviour.Properties.copy(Blocks.DRAGON_EGG)).noOcclusion(), true));
 
     public static final RegistryObject<ZenioniteStairBlock> ZENIONITE_STAIRS =
             registerBlock("zenionite_stairs",
-                    () -> new ZenioniteStairBlock(BlockBehaviour.Properties.copy(ZENIONITE.get())));
+                    () -> new ZenioniteStairBlock(zenioniteDeviceProperties()));
 
     public static final RegistryObject<LinedStairBlock> LINED_STAIRS =
             BLOCKS.register("lined_stairs", () -> new LinedStairBlock(
@@ -184,7 +213,11 @@ public class ModBlocks {
                                     .pushReaction(PushReaction.BLOCK)));
 
     private static BlockBehaviour.Properties zenioniteDeviceProperties() {
-        return BlockBehaviour.Properties.copy(ZENIONITE.get())
+        return unbreakable(BlockBehaviour.Properties.copy(ZENIONITE.get()));
+    }
+
+    private static BlockBehaviour.Properties unbreakable(BlockBehaviour.Properties properties) {
+        return properties
                 .strength(-1.0F, 3_600_000.0F)
                 .noLootTable()
                 .pushReaction(PushReaction.BLOCK);

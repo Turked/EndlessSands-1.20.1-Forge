@@ -1,14 +1,25 @@
 package net.MechGaming.EndlessSands.gametest;
 
+import io.netty.buffer.Unpooled;
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.block.ModBlocks;
+import net.MechGaming.EndlessSands.block.custom.LinedStairBlock;
 import net.MechGaming.EndlessSands.block.entity.LinedStairBlockEntity;
+import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity;
+import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity.Lane;
 import net.MechGaming.EndlessSands.entity.ModEntities;
 import net.MechGaming.EndlessSands.entity.custom.BlueprintEntity;
+import net.MechGaming.EndlessSands.fluid.ModFluids;
+import net.MechGaming.EndlessSands.item.ModItems;
+import net.MechGaming.EndlessSands.util.AncientWaterlogging;
+import net.MechGaming.EndlessSands.util.LinedStairData;
 import net.MechGaming.EndlessSands.worldgen.BattlegroundBlueprints;
+import net.MechGaming.EndlessSands.worldgen.BattlegroundJourneyData;
+import net.MechGaming.EndlessSands.worldgen.BattletowerEditor;
 import net.MechGaming.EndlessSands.worldgen.structure.BattlegroundRuinsStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -18,34 +29,43 @@ import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.level.block.state.properties.StructureMode;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-import java.util.List;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -53,6 +73,99 @@ import java.util.Set;
 @PrefixGameTestTemplate(false)
 public final class BlueprintGameTests {
     private BlueprintGameTests() {
+    }
+
+    @GameTest(template = "empty")
+    public static void equivalentLinedStairCornersMatch(GameTestHelper helper) {
+        var stair = ModBlocks.LINED_STAIRS.get().defaultBlockState();
+        for (var left : List.of(StairsShape.INNER_LEFT, StairsShape.OUTER_LEFT)) {
+            var right = left == StairsShape.INNER_LEFT ? StairsShape.INNER_RIGHT : StairsShape.OUTER_RIGHT;
+            var required = stair.setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.SHAPE, left);
+            var equivalent = stair.setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.SHAPE, right);
+            var properties = Set.of("facing", "half");
+            helper.assertTrue(BlueprintEntity.matchesRequiredState(equivalent, required, properties)
+                            && BlueprintEntity.matchesRequiredState(required, equivalent, properties),
+                    "The same physical corner failed when placed from another side");
+            helper.assertTrue(!BlueprintEntity.matchesRequiredState(equivalent.setValue(StairBlock.FACING, Direction.EAST),
+                            required, properties)
+                            && !BlueprintEntity.matchesRequiredState(stair, required, properties)
+                            && !BlueprintEntity.matchesRequiredState(equivalent.setValue(StairBlock.HALF, Half.TOP),
+                                    required, properties),
+                    "A different physical stair completed a corner blueprint");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void retiredRuinsRemoveLoadedAndReturningBlueprints(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var center = helper.absolutePos(new BlockPos(1, 1, 1));
+        var nearby = center.east();
+        var otherSite = center.east(3);
+        var stair = ModBlocks.LINED_STAIRS.get().defaultBlockState();
+        var guide = BlueprintEntity.place(level, nearby, stair, stair);
+        var unrelatedGuide = BlueprintEntity.place(level, otherSite, stair, stair);
+        try {
+            var bounds = BoundingBox.fromCorners(center, nearby.above());
+            BattlegroundBlueprints.retireRepairs(level, center, bounds);
+            helper.assertTrue(guide.isRemoved() && !unrelatedGuide.isRemoved(),
+                    "Retirement did not remove only the sacrificed site's loaded guides");
+            BlueprintEntity.place(level, nearby, stair, stair);
+            helper.assertTrue(level.getEntitiesOfClass(BlueprintEntity.class, new AABB(nearby)).isEmpty(),
+                    "A guide entered the world again after the sacrifice");
+        } finally {
+            unrelatedGuide.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void unBlueprintToolTogglesAndSyncsStairMarker(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        var state = ModBlocks.LINED_STAIRS.get().defaultBlockState();
+        level.setBlockAndUpdate(pos, state);
+        var stair = (LinedStairBlockEntity) level.getBlockEntity(pos);
+        var clientCopy = new LinedStairBlockEntity(pos, state);
+        var player = helper.makeMockPlayer();
+        var tool = ModItems.UN_BLUEPRINT_TOOL.get();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tool));
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        var context = new UseOnContext(player, InteractionHand.MAIN_HAND, hit);
+
+        helper.assertTrue(tool.useOn(context).consumesAction(), "The first click did not mark the stair");
+        clientCopy.handleUpdateTag(stair.getUpdateTag());
+        helper.assertTrue(clientCopy.getPersistentData().getBoolean(LinedStairData.NO_BLUEPRINT_TAG),
+                "The stair exclusion was missing from the client update");
+
+        helper.assertTrue(tool.useOn(context).consumesAction(), "The second click did not unmark the stair");
+        clientCopy.handleUpdateTag(stair.getUpdateTag());
+        helper.assertTrue(!stair.getPersistentData().contains(LinedStairData.NO_BLUEPRINT_TAG)
+                        && !clientCopy.getPersistentData().getBoolean(LinedStairData.NO_BLUEPRINT_TAG),
+                "The stair exclusion stayed active after the second click");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void editorBlueprintCornersFollowProjectedAndRealStairs(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        var stair = ModBlocks.LINED_STAIRS.get().defaultBlockState()
+                .setValue(StairBlock.FACING, Direction.NORTH);
+        var neighbor = stair.setValue(StairBlock.FACING, Direction.WEST);
+        level.setBlockAndUpdate(pos.north(), Blocks.STRUCTURE_VOID.defaultBlockState());
+        var guide = BlueprintEntity.place(level, pos.north(), neighbor, neighbor, "facing", "half");
+        helper.assertTrue(BattletowerEditor.getStairShape(level, pos, stair) == StairsShape.OUTER_LEFT,
+                "A perpendicular front blueprint did not form an outer corner");
+
+        guide.discard();
+        helper.assertTrue(BattletowerEditor.getStairShape(level, pos, stair) == StairsShape.STRAIGHT,
+                "Deleting the neighboring guide did not straighten the stair");
+
+        level.setBlockAndUpdate(pos.south(), neighbor.setValue(StairBlock.FACING, Direction.EAST));
+        helper.assertTrue(BattletowerEditor.getStairShape(level, pos, stair) == StairsShape.INNER_RIGHT,
+                "A perpendicular real stair behind the guide did not form an inner corner");
+        helper.succeed();
     }
 
     @GameTest(template = "empty")
@@ -158,182 +271,209 @@ public final class BlueprintGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void shippedRuinsHaveSixteenEmptyRepairSlotsAndKeepArchitecturalStairs(GameTestHelper helper) {
-        var level = helper.getLevel();
-        var template = level.getStructureManager().getOrCreate(BattlegroundRuinsStructure.TEMPLATE);
-        var guides = shippedGuides(helper);
-        helper.assertTrue(guides.size() == 16, "The battleground template did not contain its 16 modular repair guides");
-        Set<BlockPos> air = new HashSet<>();
-        template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.AIR)
-                .forEach(info -> air.add(info.pos()));
-        Set<BlockPos> repairSlots = new HashSet<>();
-        for (CompoundTag entry : guides) {
-            BlockPos pos = templatePos(entry);
-            CompoundTag nbt = entry.getCompound("nbt");
-            BlockState projected = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),
-                    nbt.getCompound("BlockState"));
-            BlockState required = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),
-                    nbt.getCompound("RequiredState"));
-            helper.assertTrue(repairSlots.add(pos) && air.contains(pos)
-                            && pos.getY() == 8 && pos.getX() >= 79 && pos.getX() <= 86
-                            && pos.getZ() >= 35 && pos.getZ() <= 38
-                            && projected.is(Blocks.SANDSTONE_STAIRS)
-                            && required.is(ModBlocks.LINED_STAIRS.get()),
-                    "A repair guide lost its empty channel gap or its projected and required stair models");
-            Set<String> properties = new HashSet<>();
-            nbt.getList("MatchProperties", Tag.TAG_STRING).forEach(tag -> properties.add(tag.getAsString()));
-            helper.assertTrue(properties.equals(Set.of("facing", "half"))
-                            && nbt.contains("LegacyBlockState", Tag.TAG_COMPOUND)
-                            && nbt.getString("LegacyOriginalStair").equals("minecraft:sandstone_stairs"),
-                    "A shipped repair guide lost the generic property checks or old-save migration metadata");
+    public static void shippedRuinsKeepChannelsWithoutOriginalRepairGuides(GameTestHelper helper) {
+        var template = helper.getLevel().getStructureManager().getOrCreate(BattlegroundRuinsStructure.TEMPLATE);
+        for (Tag entry : template.save(new CompoundTag()).getList("entities", Tag.TAG_COMPOUND)) {
+            CompoundTag nbt = ((CompoundTag) entry).getCompound("nbt");
+            helper.assertTrue(!nbt.contains("LegacyBlockState", Tag.TAG_COMPOUND),
+                    "The battleground template still contains an original repair guide");
         }
         helper.assertTrue(!template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.SANDSTONE_STAIRS)
                         .isEmpty() && !template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(),
                         ModBlocks.LINED_STAIRS.get()).isEmpty(),
-                "Converting the damaged channel deleted architectural stairs or the intact liquid channels");
+                "Removing the original guides altered the surviving stairs");
         helper.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 160)
-    public static void olderRuinsGainGuidesOnceAndKeepPlayerBlocksAndLaterRepairs(GameTestHelper helper) {
+    @GameTest(template = "empty")
+    public static void loadingAnOldWorldRetiresOnlyItsOriginalGuides(GameTestHelper helper) {
         var level = helper.getLevel();
-        var guides = shippedGuides(helper);
-        helper.assertTrue(guides.size() >= 5, "The migration fixture needs five shipped guide positions");
-        // A separate chunk avoids changing the migration marker of another test or journey fixture.
-        ChunkPos fixtureChunk = new ChunkPos(85120 + (helper.absolutePos(BlockPos.ZERO).getX() >> 4),
-                -85120 + (helper.absolutePos(BlockPos.ZERO).getZ() >> 4));
-        Rotation rotation = Rotation.CLOCKWISE_90;
-        BlockPos localMin = new BlockPos(guides.stream().map(BlueprintGameTests::templatePos)
-                .mapToInt(BlockPos::getX).min().orElseThrow(),
-                guides.stream().map(BlueprintGameTests::templatePos).mapToInt(BlockPos::getY).min().orElseThrow(),
-                guides.stream().map(BlueprintGameTests::templatePos).mapToInt(BlockPos::getZ).min().orElseThrow());
-        BlockPos anchor = new BlockPos(fixtureChunk.getMinBlockX() + 6, level.getMinBuildHeight() + 160,
-                fixtureChunk.getMinBlockZ() + 2);
-        BlockPos origin = anchor.subtract(StructureTemplate.transform(localMin, Mirror.NONE, rotation, BlockPos.ZERO));
-        level.getChunkSource().addRegionTicket(TicketType.FORCED, fixtureChunk, 2, fixtureChunk);
-        // Entity-ticking promotion requires every chunk in the surrounding 5x5 range
-        // to reach FULL. Loading only the center leaves this distant fixture unpromoted.
-        try {
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    level.getChunk(fixtureChunk.x + dx, fixtureChunk.z + dz);
-                }
-            }
-        } catch (RuntimeException | Error failure) {
-            level.getChunkSource().removeRegionTicket(TicketType.FORCED, fixtureChunk, 2, fixtureChunk);
-            throw failure;
-        }
-        // A full terrain chunk may still be waiting on its asynchronously loaded entities.
-        // Remove the ticket just before the test deadline even if that readiness never arrives.
-        helper.runAtTickTime(159, () -> level.getChunkSource()
-                .removeRegionTicket(TicketType.FORCED, fixtureChunk, 2, fixtureChunk));
-        helper.startSequence().thenWaitUntil(() -> {
-            helper.assertTrue(level.isPositionEntityTicking(fixtureChunk.getWorldPosition()),
-                    "The migration fixture's chunk entities have not loaded");
-        }).thenExecute(() -> {
-            Map<BlockPos, BlockState> originals = new HashMap<>();
-            Map<BlockPos, CompoundTag> originalBlockEntities = new HashMap<>();
-            Set<BlueprintEntity> created = new HashSet<>();
-            try {
-                helper.assertTrue(level.isPositionEntityTicking(fixtureChunk.getWorldPosition()),
-                        "The migration fixture's chunk entities had not loaded");
-                List<BlockPos> positions = guides.stream().map(BlueprintGameTests::templatePos)
-                        .map(pos -> StructureTemplate.transform(pos, Mirror.NONE, rotation, BlockPos.ZERO).offset(origin))
-                        .toList();
-                for (int index = 0; index < positions.size(); index++) {
-                    BlockPos pos = positions.get(index);
-                    helper.assertTrue(new ChunkPos(pos).equals(fixtureChunk), "A migration fixture escaped its isolated chunk");
-                    originals.put(pos, level.getBlockState(pos));
-                    var blockEntity = level.getBlockEntity(pos);
-                    if (blockEntity != null) originalBlockEntities.put(pos, blockEntity.saveWithFullMetadata());
-                    CompoundTag nbt = guides.get(index).getCompound("nbt");
-                    BlockState legacy = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),
-                            nbt.getCompound("LegacyBlockState")).rotate(rotation);
-                    level.setBlock(pos, legacy, 2);
-                    helper.assertTrue(level.getBlockEntity(pos) instanceof LinedStairBlockEntity,
-                            "The old placeholder fixture did not create its lined-stair data");
-                    ((LinedStairBlockEntity) level.getBlockEntity(pos)).setOriginalStairId(
-                            ResourceLocation.parse(nbt.getString("LegacyOriginalStair")));
-                }
-                CompoundTag legacyNbt = guides.get(0).getCompound("nbt");
-                BlockState required = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),
-                        legacyNbt.getCompound("RequiredState")).rotate(rotation);
-                BlockPos legacyPos = positions.get(0);
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var projected = Blocks.SANDSTONE_STAIRS.defaultBlockState();
+        var required = ModBlocks.LINED_STAIRS.get().defaultBlockState();
+        CompoundTag authored = templateEntity(helper, Vec3.atBottomCenterOf(pos), projected, required, "facing", "half")
+                .getCompound("nbt");
+        CompoundTag original = authored.copy();
+        original.put("LegacyBlockState", NbtUtils.writeBlockState(required));
+        BlueprintEntity oldGuide = (BlueprintEntity) EntityType.create(original, level).orElseThrow();
+        BlueprintEntity newGuide = (BlueprintEntity) EntityType.create(authored, level).orElseThrow();
+        oldGuide.tick();
+        newGuide.tick();
+        helper.assertTrue(oldGuide.isRemoved() && !newGuide.isRemoved(),
+                "Loading the old guides removed an authored blueprint or kept an original one");
+        helper.succeed();
+    }
 
-                BlockPos playerStairPos = positions.get(1);
-                BlockState playerStair = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),
-                        guides.get(1).getCompound("nbt").getCompound("LegacyBlockState")).rotate(rotation);
-                level.setBlock(playerStairPos, playerStair, 2);
-                ((LinedStairBlockEntity) level.getBlockEntity(playerStairPos)).setOriginalStairId(
-                        ResourceLocation.fromNamespaceAndPath("minecraft", "red_sandstone_stairs"));
-                BlockPos ordinaryStairPos = positions.get(2);
-                level.setBlock(ordinaryStairPos, Blocks.SANDSTONE_STAIRS.defaultBlockState(), 2);
-                BlockPos ordinaryBlockPos = positions.get(3);
-                level.setBlock(ordinaryBlockPos, Blocks.GOLD_BLOCK.defaultBlockState(), 2);
-                BlockPos existingPos = positions.get(4);
-                level.setBlock(existingPos, Blocks.AIR.defaultBlockState(), 2);
-                CompoundTag existingNbt = guides.get(4).getCompound("nbt");
-                BlueprintEntity existing = BlueprintEntity.place(level, existingPos,
-                        NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),
-                                existingNbt.getCompound("BlockState")).rotate(rotation),
-                        NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),
-                                existingNbt.getCompound("RequiredState")).rotate(rotation), "facing", "half");
-                created.add(existing);
-                BattlegroundBlueprints.upgradeChunk(level, origin, rotation, fixtureChunk);
-                // Removing one neighboring placeholder changes another stair's inner/outer
-                // shape. Stable material, facing and half must still recognize every old slot.
-                for (int index = 0; index < positions.size(); index++) {
-                    if (index >= 1 && index <= 4) continue;
-                    BlockPos pos = positions.get(index);
-                    var migrated = level.getEntitiesOfClass(BlueprintEntity.class, new AABB(pos),
-                            entity -> entity.blockPosition().equals(pos));
-                    created.addAll(migrated);
-                    BlockState rotatedRequirement = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),
-                            guides.get(index).getCompound("nbt").getCompound("RequiredState")).rotate(rotation);
-                    helper.assertTrue(level.getBlockState(pos).isAir() && migrated.size() == 1
-                                    && migrated.get(0).isCompletedBy(rotatedRequirement),
-                            "Neighbor shape updates left an old solid placeholder or incorrectly rotated its guide at " + pos);
-                }
-                var converted = level.getEntitiesOfClass(BlueprintEntity.class, new AABB(legacyPos),
-                        entity -> entity.blockPosition().equals(legacyPos));
-                created.addAll(converted);
-                helper.assertTrue(level.getBlockState(legacyPos).isAir() && converted.size() == 1
-                                && converted.get(0).isCompletedBy(required),
-                        "The old solid placeholder did not become one correctly rotated repair guide");
-                var existingGuides = level.getEntitiesOfClass(BlueprintEntity.class, new AABB(existingPos),
-                        entity -> entity.blockPosition().equals(existingPos));
-                helper.assertTrue(existingGuides.size() == 1 && existingGuides.get(0) == existing,
-                        "Migration duplicated a guide already shipped with the new structure");
-                helper.assertTrue(level.getBlockState(playerStairPos).is(ModBlocks.LINED_STAIRS.get())
-                                && level.getBlockEntity(playerStairPos) instanceof LinedStairBlockEntity stairs
-                                && stairs.getOriginalStairId().getPath().equals("red_sandstone_stairs")
-                                && level.getBlockState(ordinaryStairPos).is(Blocks.SANDSTONE_STAIRS)
-                                && level.getBlockState(ordinaryBlockPos).is(Blocks.GOLD_BLOCK),
-                        "Upgrading old ruins removed unrelated player blocks or differently skinned lined stairs");
-                level.setBlock(legacyPos, required, 2);
-                converted.get(0).tickCount = 10;
-                converted.get(0).tick();
-                helper.assertTrue(converted.get(0).isRemoved(), "Completing the migrated repair did not dismiss its guide");
-                BattlegroundBlueprints.upgradeChunk(level, origin, rotation, fixtureChunk);
-                helper.assertTrue(level.getBlockState(legacyPos).is(ModBlocks.LINED_STAIRS.get())
-                                && level.getEntitiesOfClass(BlueprintEntity.class, new AABB(legacyPos),
-                                entity -> entity.blockPosition().equals(legacyPos)).isEmpty(),
-                        "A later visit converted the player's repaired channel into a new gap");
-                helper.succeed();
-            } finally {
-                for (BlockPos pos : originals.keySet()) {
-                    created.addAll(level.getEntitiesOfClass(BlueprintEntity.class, new AABB(pos),
-                            entity -> entity.blockPosition().equals(pos)));
-                }
-                created.forEach(BlueprintEntity::discard);
-                originals.forEach((pos, state) -> level.setBlock(pos, state, 2));
-                originalBlockEntities.forEach((pos, nbt) -> {
-                    var blockEntity = level.getBlockEntity(pos);
-                    if (blockEntity != null) blockEntity.load(nbt);
-                });
-                level.getChunkSource().removeRegionTicket(TicketType.FORCED, fixtureChunk, 2, fixtureChunk);
+    @GameTest(template = "empty")
+    public static void restoredChannelsRequireEveryStairAndClearOpenings(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos reference = helper.absolutePos(new BlockPos(256, 0, 256));
+        var plan = new BattlegroundJourneyData.Plan(reference.getX(), reference.getZ(),
+                level.getMaxBuildHeight() - 64, Direction.EAST, true);
+        BlockPos origin = plan.templateOrigin();
+        var bounds = plan.structureBounds();
+        var template = level.getStructureManager().getOrCreate(BattlegroundRuinsStructure.TEMPLATE);
+        var settings = new StructurePlaceSettings().setRotation(plan.rotation());
+        Map<BlockPos, BlockState> repairs = new HashMap<>();
+        List<StructureTemplate.StructureBlockInfo> excluded = new ArrayList<>();
+        for (var info : template.filterBlocks(origin, settings, ModBlocks.LINED_STAIRS.get())) {
+            if (info.nbt() != null && info.nbt().getCompound("ForgeData").getBoolean(LinedStairData.NO_BLUEPRINT_TAG)) {
+                excluded.add(info);
+            } else {
+                repairs.put(info.pos(), info.state());
             }
-        });
+        }
+        BlockPos existingStair = repairs.keySet().stream().findFirst().orElseThrow();
+        var authoredGaps = new HashMap<BlockPos, BlockState>();
+        for (Tag entry : template.save(new CompoundTag()).getList("entities", Tag.TAG_COMPOUND)) {
+            var entity = (CompoundTag) entry;
+            var nbt = entity.getCompound("nbt");
+            if (!nbt.getString("id").equals(EndlessSands.MOD_ID + ":blueprint")) continue;
+            var coords = entity.getList("blockPos", Tag.TAG_INT);
+            var local = new BlockPos(coords.getInt(0), coords.getInt(1), coords.getInt(2));
+            var pos = StructureTemplate.calculateRelativePosition(settings, local).offset(origin);
+            var state = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), nbt.getCompound("RequiredState"));
+            authoredGaps.put(pos, state.rotate(plan.rotation()));
+        }
+        BlockPos gap = authoredGaps.keySet().stream().findFirst().orElseThrow();
+        BlockPos obstruction = template.filterBlocks(origin, settings, ModBlocks.MARKED_STRUCTURE_VOID.get())
+                .stream().map(StructureTemplate.StructureBlockInfo::pos)
+                .filter(pos -> !repairs.containsKey(pos) && !authoredGaps.containsKey(pos))
+                .findFirst().orElseThrow();
+        var excludedStair = excluded.get(0);
+        var outlets = template.filterBlocks(origin, settings, Blocks.DISPENSER).stream()
+                .map(dispenser -> dispenser.pos().relative(dispenser.state().getValue(DispenserBlock.FACING)))
+                .toList();
+        var outlet = outlets.stream().filter(pos -> !repairs.containsKey(pos) && !authoredGaps.containsKey(pos)).findFirst().orElseThrow();
+        var wetStep = repairs.entrySet().stream()
+                .filter(step -> !step.getKey().equals(existingStair) && !outlets.contains(step.getKey())
+                        && step.getValue().getFluidState().isEmpty()).findFirst().orElseThrow();
+        var wetSlabPos = template.filterBlocks(origin, settings, Blocks.SANDSTONE).stream()
+                .map(StructureTemplate.StructureBlockInfo::pos).filter(pos -> !outlets.contains(pos)).findFirst().orElseThrow();
+        var wetZenionite = template.filterBlocks(origin, settings, ModBlocks.ZENIONITE_STAIRS.get()).stream()
+                .filter(stair -> !outlets.contains(stair.pos()) && (stair.nbt() == null
+                        || !ZenioniteStairBlockEntity.getSavedFluid(stair.nbt(), Lane.LEFT).isSource()
+                        && !ZenioniteStairBlockEntity.getSavedFluid(stair.nbt(), Lane.RIGHT).isSource()))
+                .findFirst().orElseThrow();
+
+        var source = level.getChunkSource();
+        ChunkPos center = plan.startChunk();
+        source.addRegionTicket(TicketType.FORCED, center, 4, center);
+        Map<BlockPos, BlockState> originals = new HashMap<>();
+        try {
+            for (int x = bounds.minX() >> 4; x <= bounds.maxX() >> 4; x++) {
+                for (int z = bounds.minZ() >> 4; z <= bounds.maxZ() >> 4; z++) {
+                    level.getChunk(x, z);
+                }
+            }
+            repairs.forEach((pos, state) -> {
+                originals.put(pos, level.getBlockState(pos));
+                level.setBlock(pos, state, 2);
+            });
+            authoredGaps.keySet().forEach(pos -> originals.putIfAbsent(pos, level.getBlockState(pos)));
+            helper.assertTrue(!BattlegroundBlueprints.checkSite(level, plan).complete(),
+                    "The authored blueprint gaps were skipped by the restoration check");
+            authoredGaps.forEach((pos, state) -> level.setBlock(pos, state, 2));
+            helper.assertTrue(BattlegroundBlueprints.checkSite(level, plan).complete(),
+                    "Filling the authored gaps and default stair slots did not complete restoration");
+
+            originals.put(obstruction, level.getBlockState(obstruction));
+            level.setBlock(obstruction, Blocks.TORCH.defaultBlockState(), 2);
+            helper.assertTrue(BattlegroundBlueprints.checkSite(level, plan).complete(),
+                    "A torch in a marked opening prevented completing the repair");
+            level.setBlock(obstruction, Blocks.STONE.defaultBlockState(), 2);
+            level.setBlock(gap, Blocks.STONE.defaultBlockState(), 2);
+            var blocked = BattlegroundBlueprints.checkSite(level, plan);
+            helper.assertTrue(!blocked.complete() && blocked.red().contains(obstruction)
+                            && blocked.yellow().contains(gap),
+                    "A destruction marker or a filled blueprint slot was not reported correctly");
+
+            level.removeBlock(existingStair, false);
+            level.setBlock(obstruction, Blocks.WATER.defaultBlockState(), 2);
+            level.setBlock(gap, Blocks.DEAD_BUSH.defaultBlockState(), 2);
+            var slab = Blocks.SANDSTONE_SLAB.defaultBlockState();
+            var wetSlab = AncientWaterlogging.withAncientWater(slab);
+            originals.putIfAbsent(wetSlabPos, level.getBlockState(wetSlabPos));
+            originals.putIfAbsent(outlet, level.getBlockState(outlet));
+            originals.putIfAbsent(wetZenionite.pos(), level.getBlockState(wetZenionite.pos()));
+            level.setBlock(wetSlabPos, wetSlab, 2);
+            level.setBlock(outlet, wetSlab, 2);
+            level.setBlock(wetStep.getKey(), LinedStairBlock.withFluidState(wetStep.getValue(),
+                    ModFluids.FLOWING_STAR_TOUCHED_LAVA.get().getFlowing(4, false)), 2);
+            level.setBlock(wetZenionite.pos(), wetZenionite.state(), 2);
+            var laneStair = (ZenioniteStairBlockEntity) level.getBlockEntity(wetZenionite.pos());
+            laneStair.setFluid(Lane.LEFT, Fluids.WATER.getSource(false));
+            laneStair.setFluid(Lane.RIGHT, ModFluids.STAR_TOUCHED_LAVA.get().getSource(false));
+            BattlegroundBlueprints.excavate(level, plan, false);
+            helper.assertTrue(level.getBlockState(obstruction).isAir()
+                            && level.getBlockState(gap).isAir()
+                            && !BattlegroundBlueprints.checkSite(level, plan).complete(),
+                    "Unbury should clear water and non-solid obstructions while leaving repairs pending");
+            helper.assertTrue(level.getBlockState(wetSlabPos) == slab, "Unbury did not drain the slab in place");
+            helper.assertTrue(level.getBlockState(outlet) == wetSlab, "Unbury drained the source at a structure dispenser");
+            helper.assertTrue(level.getBlockState(wetStep.getKey()) == wetStep.getValue(),
+                    "Unbury should clear flowing star-touched lava without removing the repaired stair");
+            helper.assertTrue(laneStair.getFluid(Lane.LEFT).isEmpty() && laneStair.getFluid(Lane.RIGHT).isEmpty()
+                            && level.getBlockState(wetZenionite.pos()).is(ModBlocks.ZENIONITE_STAIRS.get()),
+                    "Unbury did not drain both halves of the Zenionite stair in place");
+
+            var excludedPos = excludedStair.pos();
+            originals.put(excludedPos, level.getBlockState(excludedPos));
+            level.setBlock(excludedPos, excludedStair.state(), 2);
+            BattlegroundBlueprints.excavate(level, plan, true);
+            helper.assertTrue(level.getBlockState(excludedPos).isAir()
+                            && BattlegroundBlueprints.checkSite(level, plan).complete(),
+                    "Restore did not rebuild the required slots and remove the Un-Blueprinted stair");
+            helper.succeed();
+        } finally {
+            level.getEntitiesOfClass(BlueprintEntity.class, AABB.of(bounds)).forEach(BlueprintEntity::discard);
+            originals.forEach((pos, state) -> level.setBlock(pos, state, 2));
+            source.removeRegionTicket(TicketType.FORCED, center, 4, center);
+        }
+    }
+
+    @GameTest(template = "empty")
+    public static void editorStructurePacketPreservesFullBattletowerSize(GameTestHelper helper) {
+        String property = "endlesssands.battletowerEditor";
+        String previous = System.getProperty(property);
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            System.setProperty(property, "true");
+            var size = helper.getLevel().getStructureManager().getOrCreate(BattlegroundRuinsStructure.TEMPLATE).getSize();
+            new ServerboundSetStructureBlockPacket(BlockPos.ZERO,
+                    StructureBlockEntity.UpdateType.SAVE_AREA, StructureMode.SAVE,
+                    BattlegroundRuinsStructure.TEMPLATE.toString(), new BlockPos(2, 0, 0), size,
+                    Mirror.NONE, Rotation.NONE, "", false, false, true, 1.0F, 0L).write(buffer);
+            var received = new ServerboundSetStructureBlockPacket(buffer);
+            helper.assertTrue(received.getSize().equals(size), "The editor truncated the battletower save volume");
+        } finally {
+            buffer.release();
+            if (previous == null) System.clearProperty(property);
+            else System.setProperty(property, previous);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void markedVoidRemainsEditableButLeavesUnderlyingTerrain(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos marker = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos target = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlock(marker, ModBlocks.MARKED_STRUCTURE_VOID.get().defaultBlockState(), 3);
+        level.setBlock(marker.east(), Blocks.GOLD_BLOCK.defaultBlockState(), 3);
+        helper.assertTrue(level.getBlockState(marker).getCollisionShape(level, marker).isEmpty(),
+                "An authoring void obstructed movement");
+        var template = new StructureTemplate();
+        template.fillFromWorld(level, marker, new Vec3i(2, 1, 1), false, Blocks.STRUCTURE_VOID);
+
+        level.setBlock(target, Blocks.STONE.defaultBlockState(), 3);
+        template.placeInWorld(level, target, target, new StructurePlaceSettings(), level.random, 2);
+        helper.assertTrue(level.getBlockState(target).is(Blocks.STONE)
+                        && level.getBlockState(target.east()).is(Blocks.GOLD_BLOCK)
+                        && !template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(),
+                                ModBlocks.MARKED_STRUCTURE_VOID.get()).isEmpty(),
+                "A saved destruction marker was lost or replaced the terrain on placement");
+        helper.succeed();
     }
 
     @GameTest(template = "empty")
@@ -400,23 +540,6 @@ public final class BlueprintGameTests {
         entry.put("blockPos", ints(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
         entry.put("nbt", nbt);
         return entry;
-    }
-
-    private static List<CompoundTag> shippedGuides(GameTestHelper helper) {
-        var template = helper.getLevel().getStructureManager().getOrCreate(BattlegroundRuinsStructure.TEMPLATE);
-        List<CompoundTag> guides = new ArrayList<>();
-        for (Tag tag : template.save(new CompoundTag()).getList("entities", Tag.TAG_COMPOUND)) {
-            CompoundTag entry = (CompoundTag) tag;
-            if (entry.getCompound("nbt").getString("id").equals(EndlessSands.MOD_ID + ":blueprint")) {
-                guides.add(entry);
-            }
-        }
-        return guides;
-    }
-
-    private static BlockPos templatePos(CompoundTag entry) {
-        ListTag coordinates = entry.getList("blockPos", Tag.TAG_INT);
-        return new BlockPos(coordinates.getInt(0), coordinates.getInt(1), coordinates.getInt(2));
     }
 
     private static void checkPlacedGuide(GameTestHelper helper, StructurePlaceSettings settings, BlockPos origin,

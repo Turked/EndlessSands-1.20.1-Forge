@@ -60,6 +60,9 @@ public class ModBlockTagGenerator extends BlockTagsProvider {
                 .add(
                         ModBlocks.CURSED_SAPROLITE.get(),
                         ModBlocks.CURSED_COBBLED_SAPROLITE.get(),
+                        ModBlocks.CURSED_COBBLED_SAPROLITE_STAIRS.get(),
+                        ModBlocks.CURSED_COBBLED_SAPROLITE_WALL.get(),
+                        ModBlocks.CURSED_COBBLED_SAPROLITE_SLAB.get(),
                         ModBlocks.ZENIONITE.get(),
                         ModBlocks.ZENIONITE_PORTAL_FRAME.get(),
                         ModBlocks.ZENIONITE_BEACON.get(),
@@ -71,7 +74,9 @@ public class ModBlockTagGenerator extends BlockTagsProvider {
                 );
 
         this.tag(BlockTags.STAIRS)
-                .add(ModBlocks.ZENIONITE_STAIRS.get(), ModBlocks.LINED_STAIRS.get());
+                .add(ModBlocks.ZENIONITE_STAIRS.get(), ModBlocks.LINED_STAIRS.get(),
+                        ModBlocks.CURSED_COBBLED_SAPROLITE_STAIRS.get());
+        this.tag(BlockTags.SLABS).add(ModBlocks.CURSED_COBBLED_SAPROLITE_SLAB.get());
 
         this.tag(BlockTags.MINEABLE_WITH_AXE)
                 .add(
@@ -83,6 +88,7 @@ public class ModBlockTagGenerator extends BlockTagsProvider {
         this.tag(BlockTags.MINEABLE_WITH_SHOVEL)
                 .add(
                         ModBlocks.CURSED_SAND.get(),
+                        ModBlocks.CURSED_QUICKSAND.get(),
                         ModBlocks.SUSPICIOUS_CURSED_SAND.get()
                 );
 
@@ -96,7 +102,7 @@ public class ModBlockTagGenerator extends BlockTagsProvider {
                 );
         this.tag(BlockTags.WALLS)
                 .add(
-                        ModBlocks.ROTTED_WALL.get()
+                        ModBlocks.ROTTED_WALL.get(), ModBlocks.CURSED_COBBLED_SAPROLITE_WALL.get()
                 );
     }
 }

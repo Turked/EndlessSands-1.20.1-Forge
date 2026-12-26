@@ -74,6 +74,9 @@ public class ModItemModelProvider extends ItemModelProvider {
         advancementIcon(ModItems.THE_SUN_IS_A_DEADLY_LASER_ADVANCEMENT_ICON, "the_sun_is_a_deadly_laser");
         advancementIcon(ModItems.TOO_HOT_TO_HANDLE_ADVANCEMENT_ICON, "too_hot_to_handle");
         advancementIcon(ModItems.FLOATING_ISLAND_ADVANCEMENT_ICON, "floating_islands");
+        advancementIcon(ModItems.TRANSLATE_MESSAGE_ADVANCEMENT_ICON, "translate_the_message");
+        advancementIcon(ModItems.TRANSLATE_MESSAGE_II_ADVANCEMENT_ICON, "translate_the_message_ii");
+        advancementIcon(ModItems.TRANSLATE_MESSAGE_III_ADVANCEMENT_ICON, "translate_the_message_iii");
         getBuilder(ModItems.VULTURE_ADVANCEMENT_ICON.getId().getPath())
                 .parent(new ModelFile.UncheckedModelFile("builtin/entity"));
         getBuilder(ModItems.PHARAOH_ADVANCEMENT_ICON.getId().getPath())
@@ -101,6 +104,8 @@ public class ModItemModelProvider extends ItemModelProvider {
         trapdoorItem(ModBlocks.ROTTED_TRAPDOOR);
 
         blockItem(ModBlocks.ROTTED_STAIRS);
+        blockItem(ModBlocks.CURSED_COBBLED_SAPROLITE_STAIRS);
+        blockItem(ModBlocks.CURSED_COBBLED_SAPROLITE_SLAB);
         blockItem(ModBlocks.ZENIONITE_STAIRS);
         blockItem(ModBlocks.ROTTED_SLAB);
         blockItem(ModBlocks.ROTTED_PRESSURE_PLATE);
@@ -109,6 +114,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         fenceItem(ModBlocks.ROTTED_FENCE, ModBlocks.ROTTED_PLANKS);
         buttonItem(ModBlocks.ROTTED_BUTTON, ModBlocks.ROTTED_PLANKS);
         wallItem(ModBlocks.ROTTED_WALL, ModBlocks.ROTTED_PLANKS);
+        wallItem(ModBlocks.CURSED_COBBLED_SAPROLITE_WALL, ModBlocks.CURSED_COBBLED_SAPROLITE);
     }
 
     // Shoutout to El_Redstoniano for making this

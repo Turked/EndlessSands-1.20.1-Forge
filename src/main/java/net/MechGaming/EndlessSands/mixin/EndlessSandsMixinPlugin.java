@@ -1,6 +1,7 @@
 package net.MechGaming.EndlessSands.mixin;
 
 import net.minecraftforge.fml.loading.LoadingModList;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -36,7 +37,8 @@ public class EndlessSandsMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        return null;
+        return FMLEnvironment.dist.isClient() && LoadingModList.get().getModFileById("embeddium") != null
+                ? List.of("EmbeddiumLinedStairFluidRendererMixin") : List.of();
     }
 
     @Override

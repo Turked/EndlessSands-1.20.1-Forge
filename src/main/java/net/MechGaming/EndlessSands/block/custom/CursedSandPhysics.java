@@ -1,7 +1,6 @@
 package net.MechGaming.EndlessSands.block.custom;
 
 import net.MechGaming.EndlessSands.block.ModBlocks;
-import net.MechGaming.EndlessSands.event.DragonEggSacrificeEvents;
 import net.MechGaming.EndlessSands.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -127,7 +126,6 @@ final class CursedSandPhysics {
             return;
         }
 
-        boolean dropItems = !DragonEggSacrificeEvents.isStormSand(level, pos);
         removeCollapsingBlock(level, pos);
 
         int remainingLayers = layerCount;
@@ -140,32 +138,22 @@ final class CursedSandPhysics {
             }
 
             reserveLayer(reservedLayers, target.supportPos());
-            spawnFallingLayer(level, target.spawnPos(), dropItems);
+            spawnFallingLayer(level, target.spawnPos());
             remainingLayers--;
         }
 
         if (remainingLayers > 0){
             CursedSandLayerBlock.setLayerCount(level, pos, remainingLayers);
-            if (!dropItems) DragonEggSacrificeEvents.rememberStormSand(level, pos);
         }
     }
 
-    /** Preserve the storm's no-drop policy when settled sand starts falling again. */
-    static boolean fallStormSandIfUnsupported(ServerLevel level, BlockPos pos, BlockState state) {
-        if (!DragonEggSacrificeEvents.isStormSand(level, pos)
-                || !FallingBlock.isFree(level.getBlockState(pos.below()))
-                || pos.getY() < level.getMinBuildHeight()) return false;
-        FallingBlockEntity.fall(level, pos, state).dropItem = false;
-        return true;
-    }
-
-    private static void spawnFallingLayer(ServerLevel level, BlockPos pos, boolean dropItems) {
+    private static void spawnFallingLayer(ServerLevel level, BlockPos pos) {
         BlockState layerState = ModBlocks.CURSED_SAND_LAYER.get().defaultBlockState();
         BlockState existingState = level.getBlockState(pos);
 
         if (FallingBlock.isFree(existingState)) {
             level.setBlock(pos, layerState, 3);
-            FallingBlockEntity.fall(level, pos, layerState).dropItem = dropItems;
+            FallingBlockEntity.fall(level, pos, layerState);
             return;
         }
 
@@ -174,10 +162,9 @@ final class CursedSandPhysics {
 
             if (FallingBlock.isFree(level.getBlockState(spawnPos))) {
                 level.setBlock(spawnPos, layerState, 3);
-                FallingBlockEntity.fall(level, spawnPos, layerState).dropItem = dropItems;
+                FallingBlockEntity.fall(level, spawnPos, layerState);
             } else {
                 CursedSandLayerBlock.tryGrowLayer(level, pos, 1);
-                if (!dropItems) DragonEggSacrificeEvents.rememberStormSand(level, pos);
             }
         }
     }
@@ -189,9 +176,6 @@ final class CursedSandPhysics {
         for (int[] offset : SIDE_AND_CORNER_OFFSETS) {
             BlockPos supportNeighbor = supportPos.offset(offset[0], 0, offset[1]);
 
-            if (DragonEggSacrificeEvents.keepsSandColumnClear(level, supportNeighbor)) {
-                continue;
-            }
 
             if (!isFullSideSupport(level, supportNeighbor)
                     && targetLayerHeight(level, supportNeighbor, reservedLayers) < fullBlockFallUnits()

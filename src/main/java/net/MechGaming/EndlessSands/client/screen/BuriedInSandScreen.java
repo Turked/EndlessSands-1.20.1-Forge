@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public final class BuriedInSandScreen extends Screen {
     private static final ResourceLocation CURSED_SAND =
-            new ResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(
                     EndlessSands.MOD_ID,
                     "textures/block/cursed_sand.png"
             );

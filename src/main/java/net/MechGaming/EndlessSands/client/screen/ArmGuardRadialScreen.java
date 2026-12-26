@@ -185,7 +185,7 @@ public class ArmGuardRadialScreen extends Screen {
     }
 
     private static ResourceLocation texture(String name) {
-        return new ResourceLocation(EndlessSands.MOD_ID, "textures/gui/" + name + ".png");
+        return ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "textures/gui/" + name + ".png");
     }
 
     @Override

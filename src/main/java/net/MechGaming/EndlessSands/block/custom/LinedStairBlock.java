@@ -1,5 +1,7 @@
 package net.MechGaming.EndlessSands.block.custom;
 
+import net.MechGaming.EndlessSands.fluid.RestrictedFluidBuckets;
+
 import net.MechGaming.EndlessSands.block.entity.LinedStairBlockEntity;
 import net.MechGaming.EndlessSands.fluid.ModFluids;
 import net.MechGaming.EndlessSands.util.LinedStairData;
@@ -177,7 +179,7 @@ public class LinedStairBlock extends StairBlock implements EntityBlock {
     @Override
     public ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
         FluidState storedFluid = getFluidState(state);
-        if (!storedFluid.isSource()) {
+        if (!storedFluid.isSource() || RestrictedFluidBuckets.shattersBucket(storedFluid)) {
             return ItemStack.EMPTY;
         }
 

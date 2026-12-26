@@ -4,12 +4,14 @@ import net.MechGaming.EndlessSands.block.ModBlocks;
 import net.MechGaming.EndlessSands.block.custom.ZenionitePortalBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenionitePortalFrameBlock;
 import net.MechGaming.EndlessSands.config.EndlessSandsConfig;
+import net.MechGaming.EndlessSands.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -109,10 +111,29 @@ public class ZenionitePortalFrameBlockEntity extends BlockEntity {
         }
 
         if (!frame.isRemoved() && frame.energyStored > 0 && frame.lossCooldownTicks == 0) {
-            frame.energyStored--;
+            boolean paidByReserve = frame.pharaohGate && frame.energyStored == 1 && frame.drawFromGateReserve(level);
+            if (!paidByReserve) frame.energyStored--;
             frame.restartLossCooldown();
-            frame.onStorageChanged();
+            if (!paidByReserve) frame.onStorageChanged();
         }
+    }
+
+    private boolean drawFromGateReserve(Level level) {
+        PortalLayout layout = findPortalLayout(level, worldPosition);
+        if (layout == null) return false;
+        ZenionitePortalFrameBlockEntity donor = null;
+        // Preserve the last RF in each frame while the ring still has stored power to pay the loss.
+        for (BlockPos position : layout.frames.keySet()) {
+            if (level.getBlockEntity(position) instanceof ZenionitePortalFrameBlockEntity candidate
+                    && candidate.energyStored > (donor == null ? 1 : donor.energyStored)) {
+                donor = candidate;
+            }
+        }
+        if (donor == null) return false;
+        donor.energyStored--;
+        donor.setChanged();
+        setChanged();
+        return true;
     }
 
     public int getEnergyCapacity() {
@@ -250,14 +271,48 @@ public class ZenionitePortalFrameBlockEntity extends BlockEntity {
     public static void completeDragonEggSacrifice(Level level, BlockPos portalCenter) {
         PortalLayout layout = findPortalLayoutAtCenter(level, portalCenter);
         if (layout == null || !layout.isPharaohGate(level)) return;
-        for (BlockPos framePosition : layout.frames.keySet()) {
+        completeDragonEggSacrifice(level, portalCenter, layout.frames.keySet());
+    }
+
+    public static void completeDragonEggSacrifice(Level level, BlockPos portalCenter, Iterable<BlockPos> frames) {
+        for (BlockPos framePosition : frames) {
             if (level.getBlockEntity(framePosition) instanceof ZenionitePortalFrameBlockEntity frame) {
                 frame.sacrificeComplete = true;
                 frame.setChanged();
             }
         }
-        level.removeBlock(layout.center.above(), false);
+        if (level.getBlockState(portalCenter.above()).is(ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get())) {
+            level.removeBlock(portalCenter.above(), false);
+        }
     }
+
+    public static void resetDragonEggSacrifice(Level level, BlockPos center, boolean restorePower) {
+        var layout = findPortalLayoutAtCenter(level, center);
+        if (layout == null) return;
+        for (BlockPos position : layout.frames.keySet()) {
+            if (level.getBlockEntity(position) instanceof ZenionitePortalFrameBlockEntity frame) {
+                frame.sacrificeComplete = false;
+                if (restorePower && frame.getEnergyStored() == 0) {
+                    frame.energyStored = 1;
+                    frame.restartTransferCooldown();
+                    frame.restartLossCooldown();
+                    frame.updatePoweredState();
+                }
+                frame.setChanged();
+            }
+        }
+        BlockPos holder = center.above();
+        if (level.getBlockState(holder).is(ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get())) level.removeBlock(holder, false);
+        if (layout.isReadyToOpen(level)) layout.openPortal(level);
+    }
+
+    public static SacrificeGate sacrificeGate(Level level, BlockPos center) {
+        var layout = findPortalLayoutAtCenter(level, center);
+        return layout == null ? null : new SacrificeGate(
+                layout.batteries[0], layout.batteries[1], List.copyOf(layout.frames.keySet()));
+    }
+
+    public record SacrificeGate(BlockPos sourceBattery, BlockPos oppositeBattery, List<BlockPos> frames) { }
 
     public static boolean isPharaohGateForBattery(Level level, BlockPos batteryPosition) {
         if (!level.getBlockState(batteryPosition).is(ModBlocks.ZENIONITE_BATTERY.get())) {
@@ -997,6 +1052,8 @@ public class ZenionitePortalFrameBlockEntity extends BlockEntity {
 
         private void openPortal(Level level) {
             boolean completed = isPharaohGate(level);
+            boolean relighting = completed && interior.stream().map(level::getBlockState)
+                    .noneMatch(state -> state.is(ModBlocks.ZENIONITE_PORTAL.get()));
             boolean transferActive = interior.stream().map(level::getBlockState)
                     .anyMatch(state -> state.is(ModBlocks.ZENIONITE_PORTAL.get())
                             && state.getValue(ZenionitePortalBlock.TRANSFER_ACTIVE));
@@ -1016,10 +1073,18 @@ public class ZenionitePortalFrameBlockEntity extends BlockEntity {
                             Block.UPDATE_ALL);
                 }
             });
+            if (relighting && hasOpenPortal(level)) {
+                level.playSound(null, center, ModSounds.PHARAOH_PRISON_RECHARGED.get(),
+                        SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
             BlockPos holder = center.above();
             if (completed && !isSacrificeComplete(level) && level.getBlockState(holder).isAir()) {
                 level.setBlock(holder, ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get()
                         .defaultBlockState(), Block.UPDATE_ALL);
+            } else if (level.getBlockState(holder).is(ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get())
+                    && !(level.getBlockEntity(holder) instanceof ZenioniteSacrificeHolderBlockEntity)) {
+                level.setBlockEntity(new ZenioniteSacrificeHolderBlockEntity(holder, level.getBlockState(holder)));
+                level.sendBlockUpdated(holder, level.getBlockState(holder), level.getBlockState(holder), Block.UPDATE_CLIENTS);
             }
         }
 

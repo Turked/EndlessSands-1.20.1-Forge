@@ -5,12 +5,16 @@ import com.google.gson.JsonParser;
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.block.ModBlocks;
 import net.MechGaming.EndlessSands.block.custom.ZenioniteChargerBlock;
+import net.MechGaming.EndlessSands.block.custom.ZenioniteStairBlock;
 import net.MechGaming.EndlessSands.block.entity.ModBlockEntities;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteChargerBlockEntity;
+import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity;
 import net.MechGaming.EndlessSands.config.EndlessSandsConfig;
 import net.MechGaming.EndlessSands.inventory.ModMenuTypes;
 import net.MechGaming.EndlessSands.inventory.ZenioniteChargerMenu;
 import net.MechGaming.EndlessSands.fluid.ModFluids;
+import net.MechGaming.EndlessSands.glyph.Glyph;
+import net.MechGaming.EndlessSands.glyph.GlyphUnlocks;
 import net.MechGaming.EndlessSands.item.ModItems;
 import net.MechGaming.EndlessSands.util.ExpandedInventoryHelper;
 import net.minecraft.core.BlockPos;
@@ -125,8 +129,8 @@ public final class ZenioniteChargerGameTests {
     @GameTest(template = "empty")
     public static void packagedChargerModelsSelectMysticalOverlays(GameTestHelper helper) throws IOException {
         var parts = readClientAsset("blockstates/zenionite_charger.json").getAsJsonArray("multipart");
-        helper.assertTrue(parts.size() == 65,
-                "The packaged charger blockstate is stale: expected ordinary and ritual overlays for all eight levels");
+        helper.assertTrue(parts.size() == 33,
+                "The packaged charger should only bake power overlays");
         int ritualParts = 0;
         for (var element : parts) {
             JsonObject part = element.getAsJsonObject();
@@ -137,23 +141,23 @@ public final class ZenioniteChargerGameTests {
             helper.assertTrue(when.has("pharaoh_gate"),
                     "A charger overlay applies ordinary textures to both fuel modes");
             boolean ritual = when.get("pharaoh_gate").getAsBoolean();
-            String channel = when.has("water") ? "water" : when.has("lava") ? "lava" : "power";
-            String texture = ritual ? switch (channel) {
-                case "water" -> "ancient_ocean_water";
-                case "lava" -> "star_touched_lava";
-                default -> "power_mk2";
-            } : channel;
+            helper.assertTrue(when.has("power"), "A fluid overlay was baked into the charger blockstate");
+            String texture = ritual ? "power_mk2" : "power";
             String model = part.getAsJsonObject("apply").get("model").getAsString();
             JsonObject modelJson = readClientAsset("models/" + model.split(":", 2)[1] + ".json");
             helper.assertTrue(modelJson.getAsJsonObject("textures").get("bar").getAsString()
                             .equals("endlesssands:block/zenionite_charger_side_" + texture + "_iso"),
-                    "The " + channel + " gauge references the wrong " + (ritual ? "mystical" : "ordinary") + " artwork");
+                    "The power gauge references the wrong " + (ritual ? "mystical" : "ordinary") + " artwork");
             if (ritual) {
                 ritualParts++;
             }
         }
-        helper.assertTrue(ritualParts == 32,
-                "The charger is missing mystical fluid or power gauge levels");
+        helper.assertTrue(ritualParts == 16, "The charger is missing mystical power gauge levels");
+        for (String texture : new String[]{"ancient_ocean_water_iso_alt", "star_touched_lava_iso_alt"}) {
+            var path = ModList.get().getModFileById(EndlessSands.MOD_ID).getFile()
+                    .findResource("assets", EndlessSands.MOD_ID, "textures/block/zenionite_charger_side_" + texture + ".png");
+            helper.assertTrue(Files.isRegularFile(path), "The alternative mystical tank texture is missing");
+        }
         helper.succeed();
     }
 
@@ -177,6 +181,10 @@ public final class ZenioniteChargerGameTests {
                 absolutePos, false);
 
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        helper.assertTrue(block.use(helper.getBlockState(relativePos), helper.getLevel(), absolutePos,
+                player, InteractionHand.MAIN_HAND, hit) == InteractionResult.PASS && charger.getWaterAmount() == 0,
+                "A charger must ignore right-clicks from players without Zenionite Knowledge");
+        GlyphUnlocks.grant(player, Glyph.ZENIONITE_KNOWLEDGE);
         block.use(helper.getBlockState(relativePos), helper.getLevel(), absolutePos,
                 player, InteractionHand.MAIN_HAND, hit);
         helper.assertTrue(charger.getWaterAmount() == 1_000,
@@ -208,6 +216,7 @@ public final class ZenioniteChargerGameTests {
 
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.WATER_BUCKET));
+        GlyphUnlocks.grant(player, Glyph.ZENIONITE_KNOWLEDGE);
         InteractionResult mainHandResult = block.use(helper.getBlockState(relativePos),
                 helper.getLevel(), absolutePos, player, InteractionHand.MAIN_HAND, hit);
         helper.assertTrue(mainHandResult == InteractionResult.PASS,
@@ -428,6 +437,82 @@ public final class ZenioniteChargerGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void flowingMysticalFuelCanMaintainOneHalfOfTheLargePortal(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos, ModBlocks.ZENIONITE_CHARGER.get());
+        helper.setBlock(pos.north(), ModFluids.FLOWING_ANCIENT_OCEAN_WATER.get().getFlowing(4, false).createLegacyBlock());
+        helper.setBlock(pos.south(), ModFluids.FLOWING_STAR_TOUCHED_LAVA.get().getFlowing(4, false).createLegacyBlock());
+        var charger = charger(helper, pos);
+        charger.beginPharaohGateDrain();
+        int frameLossInterval = 100 * EndlessSandsConfig.getRfTransferIntervalTicks();
+        var output = energy(charger, Direction.UP);
+        int produced = 0;
+        for (int tick = 0; tick < 2 * frameLossInterval; tick++) {
+            tick(helper, pos, charger, 1);
+            int sent = output.extractEnergy(4, false);
+            if (tick >= frameLossInterval) produced += sent;
+        }
+        helper.assertTrue(produced == 20,
+                "A mystical charger on flowing fuel must supply twenty RF per frame-loss interval, got " + produced);
+        helper.assertTrue(charger.getWaterIntake() == Direction.NORTH, "The charger did not find the north water inlet");
+        helper.setBlock(pos.south(), ModFluids.FLOWING_ANCIENT_OCEAN_WATER.get().getFlowing(4, false).createLegacyBlock());
+        helper.setBlock(pos.north(), ModFluids.FLOWING_STAR_TOUCHED_LAVA.get().getFlowing(4, false).createLegacyBlock());
+        tick(helper, pos, charger, 1);
+        var synced = new ZenioniteChargerBlockEntity(charger.getBlockPos(), charger.getBlockState());
+        synced.handleUpdateTag(charger.getUpdateTag());
+        helper.assertTrue(synced.getWaterIntake() == Direction.SOUTH && synced.getLavaIntake() == Direction.NORTH
+                        && synced.isCollectingWater() && synced.isCollectingLava(),
+                "Swapping the incoming flows did not update the tank layout on clients");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void splitChannelTankTexturesFollowBothLanesOnOppositeBattlegroundChargers(GameTestHelper helper) {
+        BlockPos lowerPos = new BlockPos(2, 2, 2);
+        BlockPos upperPos = lowerPos.above();
+        var water = ModFluids.FLOWING_ANCIENT_OCEAN_WATER.get().getFlowing(4, false);
+        var lava = ModFluids.FLOWING_STAR_TOUCHED_LAVA.get().getFlowing(4, false);
+        helper.setBlock(lowerPos, ModBlocks.ZENIONITE_CHARGER.get());
+        helper.setBlock(upperPos, ModBlocks.ZENIONITE_CHARGER.get());
+        var lower = charger(helper, lowerPos);
+        var upper = charger(helper, upperPos);
+        lower.beginPharaohGateDrain();
+        upper.beginPharaohGateDrain();
+        for (Direction outward : new Direction[]{Direction.WEST, Direction.EAST}) {
+            BlockPos inletPos = lowerPos.relative(outward);
+            helper.setBlock(inletPos, ModBlocks.ZENIONITE_STAIRS.get().defaultBlockState()
+                    .setValue(ZenioniteStairBlock.FACING, outward));
+            var inlet = (ZenioniteStairBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(inletPos));
+            var south = ZenioniteStairBlock.laneForExactWorldSide(inlet.getBlockState(), Direction.SOUTH);
+            var north = ZenioniteStairBlock.laneForExactWorldSide(inlet.getBlockState(), Direction.NORTH);
+            inlet.setFluid(south, water);
+            inlet.setFluid(north, lava);
+            helper.setBlock(upperPos.relative(outward), water.createLegacyBlock());
+
+            tick(helper, lowerPos, lower, 1);
+            tick(helper, upperPos, upper, 1);
+            boolean waterOnRight = outward == Direction.WEST;
+            helper.assertTrue(lower.usesSwappedTankTextures(outward) == waterOnRight
+                            && upper.usesSwappedTankTextures(outward) == waterOnRight,
+                    "The stacked charger tanks do not line up with the split channel viewed from " + outward);
+
+            inlet.setFluid(south, lava);
+            inlet.setFluid(north, water);
+            tick(helper, lowerPos, lower, 1);
+            tick(helper, upperPos, upper, 1);
+            for (ZenioniteChargerBlockEntity charger : new ZenioniteChargerBlockEntity[]{lower, upper}) {
+                var synced = new ZenioniteChargerBlockEntity(charger.getBlockPos(), charger.getBlockState());
+                synced.handleUpdateTag(charger.getUpdateTag());
+                helper.assertTrue(synced.usesSwappedTankTextures(outward) != waterOnRight,
+                        "Swapping the fluids did not flip the existing charger's synced textures viewed from " + outward);
+            }
+            helper.setBlock(inletPos, Blocks.AIR);
+            helper.setBlock(upperPos.relative(outward), Blocks.AIR);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void stackedRitualChargersTransferMysticalFuelPower(GameTestHelper helper) {
         BlockPos lowerPos = new BlockPos(1, 1, 1);
         BlockPos middlePos = lowerPos.above();
@@ -446,19 +531,19 @@ public final class ZenioniteChargerGameTests {
                         IFluidHandler.FluidAction.EXECUTE) == 1_000,
                 "The bottom ritual charger did not accept both mystical fuels");
         tick(helper, lowerPos, lower, ZenioniteChargerBlockEntity.PRODUCTION_TICKS);
-        helper.assertTrue(lower.getEnergyStored() == 1 && lower.getWaterAmount() == 0
+        helper.assertTrue(lower.getEnergyStored() == 4 && lower.getWaterAmount() == 0
                         && lower.getLavaAmount() == 0 && middle.getEnergyStored() == 0,
-                "Mystical fuel did not generate one RF before the first transfer interval");
+                "Mystical fuel did not generate four RF before the first transfer interval");
         int interval = EndlessSandsConfig.getRfTransferIntervalTicks();
         tick(helper, lowerPos, lower, interval);
-        helper.assertTrue(lower.getEnergyStored() == 0 && middle.getEnergyStored() == 1
+        helper.assertTrue(lower.getEnergyStored() == 0 && middle.getEnergyStored() == 4
                         && upper.getEnergyStored() == 0,
                 "A ritual charger refused mystical RF from the ritual charger below it");
         tick(helper, middlePos, middle, interval - 1);
-        helper.assertTrue(middle.getEnergyStored() == 1 && upper.getEnergyStored() == 0,
+        helper.assertTrue(middle.getEnergyStored() == 4 && upper.getEnergyStored() == 0,
                 "The middle ritual charger skipped the transfer delay");
         tick(helper, middlePos, middle, 1);
-        helper.assertTrue(middle.getEnergyStored() == 0 && upper.getEnergyStored() == 1
+        helper.assertTrue(middle.getEnergyStored() == 0 && upper.getEnergyStored() == 4
                         && helper.getBlockState(upperPos).getValue(ZenioniteChargerBlock.PHARAOH_GATE),
                 "The upper ritual charger did not receive and display the mystical RF");
         helper.succeed();

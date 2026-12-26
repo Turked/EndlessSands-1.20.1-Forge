@@ -125,7 +125,7 @@ public final class LinedStairBakedModel implements BakedModel {
 
     private ResolvedModel resolve(@Nullable BlockState linedState, ModelData data) {
         ResourceLocation sourceId = data.get(LinedStairBlockEntity.ORIGINAL_STAIR_MODEL);
-        if (sourceId == null) {
+        if (sourceId == null && linedState == null) {
             return new ResolvedModel(linedState, fallback);
         }
 

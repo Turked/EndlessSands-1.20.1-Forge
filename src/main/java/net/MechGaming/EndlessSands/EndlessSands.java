@@ -3,6 +3,7 @@ package net.MechGaming.EndlessSands;
 import com.mojang.logging.LogUtils;
 import net.MechGaming.EndlessSands.block.ModBlocks;
 import net.MechGaming.EndlessSands.block.entity.ModBlockEntities;
+import net.MechGaming.EndlessSands.client.particle.EvaporatingGlyphParticle;
 import net.MechGaming.EndlessSands.config.EndlessSandsConfig;
 import net.MechGaming.EndlessSands.effect.ModEffects;
 import net.MechGaming.EndlessSands.entity.ModEntities;
@@ -13,18 +14,17 @@ import net.MechGaming.EndlessSands.item.ModCreativeModeTabs;
 import net.MechGaming.EndlessSands.item.ModItems;
 import net.MechGaming.EndlessSands.mixin.BlockEntityTypeAccessor;
 import net.MechGaming.EndlessSands.network.ModMessages;
+import net.MechGaming.EndlessSands.particle.ModParticles;
 import net.MechGaming.EndlessSands.recipe.ModRecipeSerializers;
 import net.MechGaming.EndlessSands.sound.ModSounds;
 import net.MechGaming.EndlessSands.worldgen.dimension.ModChunkGenerators;
 import net.MechGaming.EndlessSands.worldgen.structure.ModStructurePieces;
 import net.MechGaming.EndlessSands.worldgen.structure.ModStructures;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.CreativeModeTabRegistry;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -63,6 +63,7 @@ public class EndlessSands
 
         ModEntities.register(modEventBus);
         ModSounds.register(modEventBus);
+        ModParticles.PARTICLES.register(modEventBus);
         ModChunkGenerators.register(modEventBus);
 
         ModStructures.register(modEventBus);
@@ -74,11 +75,9 @@ public class EndlessSands
         // Register ourselves for server and other game events we are interested in
         MinecraftForge.EVENT_BUS.register(this);
 
-        // Register the item to a creative tab
-        modEventBus.addListener(this::addCreative);
-
         // Register config
         context.registerConfig(ModConfig.Type.COMMON, EndlessSandsConfig.SPEC);
+        context.registerConfig(ModConfig.Type.CLIENT, EndlessSandsConfig.CLIENT_SPEC);
 
         // Register the Effects
         ModEffects.register(modEventBus);
@@ -100,20 +99,6 @@ public class EndlessSands
 
         });
     }
-    // https://www.youtube.com/watch?v=o6Xbp2dTEGA Left off at 13:30
-    // Add the example block item to the building blocks tab
-
-    private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if(event.getTabKey() == CreativeModeTabs.INGREDIENTS){
-            //Redundant
-            /*
-            event.accept(ModItems.CURSED_POCKET_SAND);
-            event.accept(ModItems.BITTY_BONE);
-            event.accept(ModItems.ITTY_BITTY_BONE);
-             */
-        }
-    }
-
     // You can use SubscribeEvent and let the Event Bus discover methods to call
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event)
@@ -125,6 +110,11 @@ public class EndlessSands
     @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientModEvents
     {
+        @SubscribeEvent
+        public static void registerParticles(RegisterParticleProvidersEvent event) {
+            event.registerSpriteSet(ModParticles.BATTLEGROUND_EVAPORATION.get(), EvaporatingGlyphParticle.Provider::new);
+        }
+
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event)
         {

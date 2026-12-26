@@ -1,7 +1,7 @@
 package net.MechGaming.EndlessSands.block.entity;
 
 import net.MechGaming.EndlessSands.block.custom.ZenioniteBeaconBlock;
-import net.MechGaming.EndlessSands.event.DragonEggSacrificeEvents;
+import net.MechGaming.EndlessSands.glyph.ZenioniteKnowledge;
 import net.MechGaming.EndlessSands.config.EndlessSandsConfig;
 import net.MechGaming.EndlessSands.effect.ModEffects;
 import net.MechGaming.EndlessSands.entity.custom.PharaohEntity;
@@ -76,7 +76,8 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
     private static final String BEAM_TARGET_Y_TAG = "BeamTargetY";
     private static final String BEAM_TARGET_Z_TAG = "BeamTargetZ";
     private static final String IMPRISONMENT_DRAIN_TICKS_TAG = "ImprisonmentDrainTicks";
-    private static final String PHARAOH_GATE_LINK_TAG = "PharaohGateLink";
+    public static final String PHARAOH_GATE_LINK_TAG = "PharaohGateLink";
+    private static final String CHAIN_START_TAG = "ChainStart";
 
     private static final double CHAIN_HALF_WIDTH = 5.0D / 16.0D;
     private static final double IMPRISONMENT_MOVE_SPEED = 0.12D;
@@ -151,6 +152,7 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
     private double beamTargetZ;
     private int imprisonmentDrainTicks;
     private boolean pharaohGateLink;
+    private long chainStartTick;
     private boolean beamPathClear = true;
     private boolean checkingVerticalBeamClear = true;
     private int lastBeamCheckY = Integer.MIN_VALUE;
@@ -162,9 +164,12 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
     public static void serverTick(Level level, BlockPos pos, BlockState state,
                                   ZenioniteBeaconBlockEntity beacon) {
         beacon.clampEnergyToCapacity();
-        boolean completedGateLink = beacon.updatePharaohGateLink();
+        var connection = ZenionitePortalFrameBlockEntity.getPharaohGateForBattery(level, pos.below());
+        Direction facing = connection == null ? Direction.UP
+                : ZenioniteBeaconBlock.chainDirectionToward(pos, connection.oppositeBattery());
+        boolean completedGateLink = beacon.updatePharaohGateLink(connection, facing);
         beacon.updateBeamPathClear();
-        beacon.syncRenderState();
+        beacon.syncRenderState(facing);
 
         if (completedGateLink) {
             return;
@@ -243,11 +248,16 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
     }
 
     public boolean isBeamActive() {
+        return isBeamActive(getBlockState().getValue(ZenioniteBeaconBlock.CHAIN_FACING));
+    }
+
+    private boolean isBeamActive(Direction facing) {
         if (!enabled || !isPowered() || !beamPathClear) return false;
         if (level == null) return true;
         if (level.isClientSide) {
             return getBlockState().getValue(ZenioniteBeaconBlock.BEAM_ACTIVE);
         }
+        if (facing != Direction.UP && !hasCustomBeamTarget) return false;
         return ZenionitePortalFrameBlockEntity.canActivateBeacon(level, worldPosition.below());
     }
 
@@ -260,7 +270,18 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
     }
 
     public Vec3 getBeamStart() {
-        return Vec3.atCenterOf(worldPosition);
+        Direction facing = getBlockState().getValue(ZenioniteBeaconBlock.CHAIN_FACING);
+        return facing == Direction.UP ? Vec3.atCenterOf(worldPosition) : sideChainTip(worldPosition, facing);
+    }
+
+    public long getChainStartTick() {
+        return chainStartTick;
+    }
+
+    private static Vec3 sideChainTip(BlockPos pos, Direction facing) {
+        // The horizontal core's tip is at (13.5, 8.5, 8) in the east-facing model.
+        return Vec3.atCenterOf(pos).add(facing.getStepX() * (5.5D / 16.0D),
+                0.5D / 16.0D, facing.getStepZ() * (5.5D / 16.0D));
     }
 
     public Vec3 getBeamTarget() {
@@ -356,7 +377,8 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
     }
 
     public boolean stillValid(Player player) {
-        return level != null && level.getBlockEntity(worldPosition) == this
+        return ZenioniteKnowledge.canUse(player)
+                && level != null && level.getBlockEntity(worldPosition) == this
                 && player.distanceToSqr(worldPosition.getX() + 0.5D,
                 worldPosition.getY() + 0.5D, worldPosition.getZ() + 0.5D) <= 64.0D;
     }
@@ -446,6 +468,7 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
         }
         tag.putInt(IMPRISONMENT_DRAIN_TICKS_TAG, imprisonmentDrainTicks);
         tag.putBoolean(PHARAOH_GATE_LINK_TAG, pharaohGateLink);
+        tag.putLong(CHAIN_START_TAG, chainStartTick);
     }
 
     @Override
@@ -482,6 +505,7 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
         imprisonmentDrainTicks = Math.max(0, Math.min(IMPRISONMENT_DRAIN_DURATION_TICKS,
                 tag.getInt(IMPRISONMENT_DRAIN_TICKS_TAG)));
         pharaohGateLink = tag.getBoolean(PHARAOH_GATE_LINK_TAG);
+        chainStartTick = tag.getLong(CHAIN_START_TAG);
     }
 
     @Override
@@ -843,37 +867,28 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
         beamTargetZ = 0.0D;
     }
 
-    private boolean updatePharaohGateLink() {
-        if (level == null || level.isClientSide
-                || imprisonmentPhase != ImprisonmentPhase.NONE
+    private boolean updatePharaohGateLink(@Nullable ZenionitePortalFrameBlockEntity.PortalConnection connection,
+                                          Direction facing) {
+        if (connection == null || imprisonmentPhase != ImprisonmentPhase.NONE
                 || trappedEntityUuid != null || linkedSourceBeaconPos != null) {
             setPharaohGateLink(false, null);
             return false;
         }
 
-        ZenionitePortalFrameBlockEntity.PortalConnection connection =
-                ZenionitePortalFrameBlockEntity.getPharaohGateForBattery(
-                        level, worldPosition.below());
-        if (connection == null) {
-            setPharaohGateLink(false, null);
-            return false;
-        }
-
-        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
-                && (DragonEggSacrificeEvents.isInProgress(serverLevel, connection.center())
-                || ZenionitePortalFrameBlockEntity.isSacrificeComplete(level, connection.center()))) {
+        if (ZenionitePortalFrameBlockEntity.isSacrificeComplete(level, connection.center())) {
             setPharaohGateLink(false, null);
             return false;
         }
 
         BlockPos oppositeBeaconPos = connection.oppositeBattery().above();
-        if (!(level.getBlockEntity(oppositeBeaconPos)
-                instanceof ZenioniteBeaconBlockEntity oppositeBeacon)) {
+        if (!(level.getBlockEntity(oppositeBeaconPos) instanceof ZenioniteBeaconBlockEntity)) {
             setPharaohGateLink(false, null);
             return false;
         }
 
-        setPharaohGateLink(true, oppositeBeacon.getBeamStart());
+        var center = connection.center().above();
+        setPharaohGateLink(true, Vec3.atCenterOf(center)
+                .add(-facing.getStepX() * 0.25D, 0.5D / 16.0D, -facing.getStepZ() * 0.25D));
         return true;
     }
 
@@ -1080,13 +1095,24 @@ public class ZenioniteBeaconBlockEntity extends BlockEntity implements MenuProvi
     }
 
     private void syncRenderState() {
+        syncRenderState(getBlockState().getValue(ZenioniteBeaconBlock.CHAIN_FACING));
+    }
+
+    private void syncRenderState(Direction facing) {
         if (level == null || level.isClientSide || isRemoved()) return;
         BlockState state = level.getBlockState(worldPosition);
         if (!state.hasProperty(ZenioniteBeaconBlock.POWERED)
                 || !state.hasProperty(ZenioniteBeaconBlock.BEAM_ACTIVE)) return;
         BlockState updated = state.setValue(ZenioniteBeaconBlock.POWERED, isPowered())
-                .setValue(ZenioniteBeaconBlock.BEAM_ACTIVE, isBeamActive());
-        if (!updated.equals(state)) level.setBlock(worldPosition, updated, Block.UPDATE_ALL);
+                .setValue(ZenioniteBeaconBlock.CHAIN_FACING, facing)
+                .setValue(ZenioniteBeaconBlock.BEAM_ACTIVE, isBeamActive(facing));
+        if (!updated.equals(state)) {
+            boolean started = facing != Direction.UP && updated.getValue(ZenioniteBeaconBlock.BEAM_ACTIVE)
+                    && !state.getValue(ZenioniteBeaconBlock.BEAM_ACTIVE);
+            if (started) chainStartTick = level.getGameTime();
+            level.setBlock(worldPosition, updated, Block.UPDATE_ALL);
+            if (started) notifyClients();
+        }
     }
 
     private void notifyClients() {

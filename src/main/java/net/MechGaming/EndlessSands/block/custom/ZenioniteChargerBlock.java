@@ -2,6 +2,7 @@ package net.MechGaming.EndlessSands.block.custom;
 
 import net.MechGaming.EndlessSands.block.entity.ModBlockEntities;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteChargerBlockEntity;
+import net.MechGaming.EndlessSands.glyph.ZenioniteKnowledge;
 import net.MechGaming.EndlessSands.util.ExpandedInventoryHelper;
 import net.MechGaming.EndlessSands.item.ModItems;
 import net.minecraft.core.BlockPos;
@@ -91,6 +92,7 @@ public class ZenioniteChargerBlock extends BaseEntityBlock {
             InteractionHand hand,
             BlockHitResult hit
     ) {
+        if (!ZenioniteKnowledge.canUse(player)) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
         boolean filledBucket = isSupportedBucket(held);
         if (filledBucket) {

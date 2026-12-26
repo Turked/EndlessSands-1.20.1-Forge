@@ -1,17 +1,7 @@
 package net.MechGaming.EndlessSands.network;
 
 import net.MechGaming.EndlessSands.EndlessSands;
-import net.MechGaming.EndlessSands.network.packet.BeginBuriedInSandS2CPacket;
-import net.MechGaming.EndlessSands.network.packet.EndBuriedInSandS2CPacket;
-import net.MechGaming.EndlessSands.network.packet.EscapeBuriedInSandC2SPacket;
-import net.MechGaming.EndlessSands.network.packet.HeatstrokeWarningS2CPacket;
-import net.MechGaming.EndlessSands.network.packet.ArmGuardCommandC2SPacket;
-import net.MechGaming.EndlessSands.network.packet.OpenArmGuardMenuC2SPacket;
-import net.MechGaming.EndlessSands.network.packet.OpenArmGuardMenuS2CPacket;
-import net.MechGaming.EndlessSands.network.packet.ZenioniteBeaconControlC2SPacket;
-import net.MechGaming.EndlessSands.network.packet.OpenDragonEggSacrificeS2CPacket;
-import net.MechGaming.EndlessSands.network.packet.ConfirmDragonEggSacrificeC2SPacket;
-import net.MechGaming.EndlessSands.network.packet.DragonEggRitualS2CPacket;
+import net.MechGaming.EndlessSands.network.packet.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkDirection;
@@ -22,12 +12,12 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.Optional;
 
 public final class ModMessages {
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "10";
     private static int packetId;
 
     public static final SimpleChannel CHANNEL =
             NetworkRegistry.newSimpleChannel(
-                    new ResourceLocation(
+                    ResourceLocation.fromNamespaceAndPath(
                             EndlessSands.MOD_ID,
                             "messages"
                     ),
@@ -39,6 +29,12 @@ public final class ModMessages {
     private ModMessages() {}
 
     public static void register() {
+        CHANNEL.registerMessage(packetId++, MorseTranslationC2SPacket.class,
+                MorseTranslationC2SPacket::encode, MorseTranslationC2SPacket::decode,
+                MorseTranslationC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(packetId++, RuinsCoordinatesS2CPacket.class,
+                RuinsCoordinatesS2CPacket::encode, RuinsCoordinatesS2CPacket::decode,
+                RuinsCoordinatesS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(
                 packetId++,
                 BeginBuriedInSandS2CPacket.class,
@@ -137,6 +133,24 @@ public final class ModMessages {
                 DragonEggRitualS2CPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         );
+
+        CHANNEL.registerMessage(
+                packetId++,
+                RuinsHighlightsS2CPacket.class,
+                RuinsHighlightsS2CPacket::encode,
+                RuinsHighlightsS2CPacket::decode,
+                RuinsHighlightsS2CPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        );
+        CHANNEL.registerMessage(packetId++, CursedSandstormS2CPacket.class,
+                CursedSandstormS2CPacket::encode, CursedSandstormS2CPacket::decode,
+                CursedSandstormS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(packetId++, ZenioniteKnowledgeS2CPacket.class,
+                ZenioniteKnowledgeS2CPacket::encode, ZenioniteKnowledgeS2CPacket::decode,
+                ZenioniteKnowledgeS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(packetId++, BattlegroundBarrierS2CPacket.class,
+                BattlegroundBarrierS2CPacket::encode, BattlegroundBarrierS2CPacket::decode,
+                BattlegroundBarrierS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void sendToPlayer(

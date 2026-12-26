@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -371,6 +372,9 @@ public final class ZenioniteBeaconGameTests {
         tickBeacon(helper, sourcePos, source, 24);
         helper.assertTrue(source.hasTrappedEntity() && source.canStartImprisonment(),
                 "The powered gate did not capture and center the Pharaoh");
+        helper.assertTrue(helper.getBlockState(sourcePos).getValue(ZenioniteBeaconBlock.CHAIN_FACING) == Direction.UP
+                        && helper.getBlockState(partnerPos).getValue(ZenioniteBeaconBlock.CHAIN_FACING) == Direction.UP,
+                "The beacons turned sideways before the portal captured the Pharaoh");
         source.toggleEntombed();
         tickBeacon(helper, sourcePos, source, 125);
 
@@ -388,6 +392,9 @@ public final class ZenioniteBeaconGameTests {
                 "A completed Pharaoh gate still allowed another imprisonment");
         tickBeacon(helper, sourcePos, source, 1);
         tickBeacon(helper, partnerPos, partner, 1);
+        helper.assertTrue(helper.getBlockState(sourcePos).getValue(ZenioniteBeaconBlock.CHAIN_FACING) == Direction.SOUTH
+                        && helper.getBlockState(partnerPos).getValue(ZenioniteBeaconBlock.CHAIN_FACING) == Direction.NORTH,
+                "The captured gate did not turn the drained beacons toward each other");
         helper.assertTrue(source.getEnergyStored() == 0 && partner.getEnergyStored() == 0
                         && !source.isPharaohGateLinkActive()
                         && !partner.isPharaohGateLinkActive()
@@ -438,19 +445,13 @@ public final class ZenioniteBeaconGameTests {
                         && helper.getBlockState(partnerPos)
                         .getValue(ZenioniteBeaconBlock.BEAM_ACTIVE),
                 "The completed Pharaoh gate links were not rendered as active chains");
-        helper.assertTrue(Math.abs(source.getBeamTarget().x
-                        - (helper.absolutePos(partnerPos).getX() + 0.5D)) < 0.000001D
-                        && Math.abs(source.getBeamTarget().y
-                        - (helper.absolutePos(partnerPos).getY() + 0.5D)) < 0.000001D
-                        && Math.abs(source.getBeamTarget().z
-                        - (helper.absolutePos(partnerPos).getZ() + 0.5D)) < 0.000001D
-                        && Math.abs(partner.getBeamTarget().x
-                        - (helper.absolutePos(sourcePos).getX() + 0.5D)) < 0.000001D
-                        && Math.abs(partner.getBeamTarget().y
-                        - (helper.absolutePos(sourcePos).getY() + 0.5D)) < 0.000001D
-                        && Math.abs(partner.getBeamTarget().z
-                        - (helper.absolutePos(sourcePos).getZ() + 0.5D)) < 0.000001D,
-                "The completed Pharaoh gate chains did not meet inside the opposite beacons");
+        Vec3 sourceTip = Vec3.atLowerCornerOf(helper.absolutePos(sourcePos)).add(0.5D, 8.5D / 16.0D, 13.5D / 16.0D);
+        Vec3 partnerTip = Vec3.atLowerCornerOf(helper.absolutePos(partnerPos)).add(0.5D, 8.5D / 16.0D, 2.5D / 16.0D);
+        Vec3 eggCenter = Vec3.atCenterOf(helper.absolutePos(center.above())).add(0, 0.5D / 16.0D, 0);
+        helper.assertTrue(sourceTip.equals(source.getBeamStart()) && partnerTip.equals(partner.getBeamStart())
+                        && eggCenter.add(0, 0, -0.25D).equals(source.getBeamTarget())
+                        && eggCenter.add(0, 0, 0.25D).equals(partner.getBeamTarget()),
+                "The sideways chains did not leave a half-block gap for the egg");
         source.setEnabled(false);
         helper.assertTrue(source.isPowered() && !source.isPharaohGateLinkActive()
                         && !helper.getBlockState(sourcePos)
@@ -492,12 +493,12 @@ public final class ZenioniteBeaconGameTests {
                     helper.absolutePos(chargerPositions[0]),
                     helper.getBlockState(chargerPositions[0]), fueledCharger);
         }
-        helper.assertTrue(fueledCharger.getEnergyStored() == 1
+        helper.assertTrue(fueledCharger.getEnergyStored() == 4
                         && fueledCharger.getWaterAmount() == 0
                         && fueledCharger.getLavaAmount() == 0
                         && helper.getBlockState(chargerPositions[0])
                         .getValue(net.MechGaming.EndlessSands.block.custom.ZenioniteChargerBlock.PHARAOH_GATE),
-                "Mystical post-Pharaoh fuel did not produce the normal one RF cycle or texture state");
+                "Mystical post-Pharaoh fuel did not produce four RF or the correct texture state");
         westFrame.fillEnergyToCapacity();
         northBattery.fillEnergyToCapacity();
         helper.assertTrue(westFrame.getEnergyStored() == westFrame.getEnergyCapacity()

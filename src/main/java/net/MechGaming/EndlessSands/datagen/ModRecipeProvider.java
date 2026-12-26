@@ -98,6 +98,20 @@ public class ModRecipeProvider extends RecipeProvider implements IConditionBuild
                 RecipeCategory.BUILDING_BLOCKS, ModBlocks.CURSED_SAPROLITE.get(),
                 0.1F, 200, "cursed_saprolite");
 
+        var saprolite = ModBlocks.CURSED_COBBLED_SAPROLITE.get();
+        var stairs = ModBlocks.CURSED_COBBLED_SAPROLITE_STAIRS.get();
+        var wall = ModBlocks.CURSED_COBBLED_SAPROLITE_WALL.get();
+        var slab = ModBlocks.CURSED_COBBLED_SAPROLITE_SLAB.get();
+        stairBuilder(stairs, Ingredient.of(saprolite)).unlockedBy(getHasName(saprolite), has(saprolite)).save(pWriter);
+        slab(pWriter, RecipeCategory.BUILDING_BLOCKS, slab, saprolite);
+        wall(pWriter, RecipeCategory.BUILDING_BLOCKS, wall, saprolite);
+        for (var shape : List.of(stairs, wall, slab)) {
+            SingleItemRecipeBuilder.stonecutting(Ingredient.of(saprolite), RecipeCategory.BUILDING_BLOCKS,
+                            shape, shape == slab ? 2 : 1)
+                    .unlockedBy(getHasName(saprolite), has(saprolite))
+                    .save(pWriter, EndlessSands.MOD_ID + ":" + getItemName(shape) + "_from_stonecutting");
+        }
+
         SpecialRecipeBuilder.special(ModRecipeSerializers.TWIG_VISOR_ATTACHMENT.get())
                 .save(pWriter, EndlessSands.MOD_ID + ":twig_visor_attachment");
 

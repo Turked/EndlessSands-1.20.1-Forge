@@ -7,6 +7,7 @@ import net.MechGaming.EndlessSands.block.custom.CursedSandLayerBlock;
 import net.MechGaming.EndlessSands.block.custom.TwigBlock;
 import net.MechGaming.EndlessSands.block.custom.VultureNestBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenioniteBatteryBlock;
+import net.MechGaming.EndlessSands.block.custom.ZenioniteBeaconBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenioniteChargerBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenionitePortalFrameBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenionitePortalBlock;
@@ -31,8 +32,13 @@ public class ModBlockStateProvider extends BlockStateProvider {
     @Override
     protected void registerStatesAndModels() {
         blockWithRandomYRotation(ModBlocks.CURSED_SAND);
+        blockWithItem(ModBlocks.CURSED_QUICKSAND, blockTexture(ModBlocks.CURSED_SAND.get()));
         blockWithRandomYRotation(ModBlocks.CURSED_SAPROLITE);
         blockWithRandomYRotation(ModBlocks.CURSED_COBBLED_SAPROLITE);
+        var saproliteTexture = blockTexture(ModBlocks.CURSED_COBBLED_SAPROLITE.get());
+        stairsBlock((StairBlock) ModBlocks.CURSED_COBBLED_SAPROLITE_STAIRS.get(), saproliteTexture);
+        wallBlock((WallBlock) ModBlocks.CURSED_COBBLED_SAPROLITE_WALL.get(), saproliteTexture);
+        slabBlock((SlabBlock) ModBlocks.CURSED_COBBLED_SAPROLITE_SLAB.get(), saproliteTexture, saproliteTexture);
         blockWithRandomYRotation(ModBlocks.CORE_ROCK);
         blockWithRandomYRotation(ModBlocks.DEEP_CRYSTAL_ROCK);
         blockWithRandomYRotation(ModBlocks.LOWER_CRUST_ROCK);
@@ -44,11 +50,10 @@ public class ModBlockStateProvider extends BlockStateProvider {
         zenionitePortalFrame();
         zenionitePortal();
         zenioniteSacrificeHolder();
-        simpleBlock(ModBlocks.ZENIONITE_BEACON.get(),
-                models().getExistingFile(modLoc("block/zenionite_beacon")));
+        zenioniteBeacon();
         // Lined stairs replace this fallback model with the selected stair's appearance at runtime.
         simpleBlock(ModBlocks.LINED_STAIRS.get(), models().stairs("lined_stairs",
-                modLoc("block/missing_texture"), modLoc("block/missing_texture"), modLoc("block/missing_texture")));
+                mcLoc("block/sandstone"), mcLoc("block/sandstone_bottom"), mcLoc("block/sandstone_top")));
         simpleBlock(ModBlocks.ANCIENT_OCEAN_WATER.get(), models().getBuilder("ancient_ocean_water")
                 .texture("particle", modLoc("block/ancient_ocean_water_still")));
         simpleBlock(ModBlocks.STAR_TOUCHED_LAVA.get(), models().getBuilder("star_touched_lava")
@@ -86,6 +91,22 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     }
 
+    private void zenioniteBeacon() {
+        var upright = models().getExistingFile(modLoc("block/zenionite_beacon"));
+        var sideways = models().getExistingFile(modLoc("block/zenionite_beacon_side"));
+        getVariantBuilder(ModBlocks.ZENIONITE_BEACON.get()).forAllStatesExcept(state -> {
+            Direction facing = state.getValue(ZenioniteBeaconBlock.CHAIN_FACING);
+            int rotation = switch (facing) {
+                case SOUTH -> 90;
+                case WEST -> 180;
+                case NORTH -> 270;
+                default -> 0;
+            };
+            return ConfiguredModel.builder().modelFile(facing == Direction.UP ? upright : sideways)
+                    .rotationY(rotation).build();
+        }, ZenioniteBeaconBlock.POWERED, ZenioniteBeaconBlock.BEAM_ACTIVE);
+    }
+
     private void oldworldSapling() {
         Block block = ModBlocks.OLDWORLD_SAPLING.get();
         ModelFile model = models().getExistingFile(modLoc("block/oldworld_sapling"));
@@ -108,18 +129,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
         for (int level = 1; level <= 8; level++) {
             multipart.part()
-                    .modelFile(zenioniteChargerBarModel("water", level))
-                    .addModel()
-                    .condition(ZenioniteChargerBlock.WATER, level)
-                    .condition(ZenioniteChargerBlock.PHARAOH_GATE, false)
-                    .end();
-            multipart.part()
-                    .modelFile(zenioniteChargerBarModel("lava", level))
-                    .addModel()
-                    .condition(ZenioniteChargerBlock.LAVA, level)
-                    .condition(ZenioniteChargerBlock.PHARAOH_GATE, false)
-                    .end();
-            multipart.part()
                     .modelFile(zenioniteChargerBarModel("power", level, false))
                     .addModel()
                     .condition(ZenioniteChargerBlock.POWER, level)
@@ -132,20 +141,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
                     .condition(ZenioniteChargerBlock.POWER, level)
                     .condition(ZenioniteChargerBlock.POWER_DRAINING, true)
                     .condition(ZenioniteChargerBlock.PHARAOH_GATE, false)
-                    .end();
-            multipart.part()
-                    .modelFile(zenioniteChargerBarModel(
-                            "ritual_water", "ancient_ocean_water", level, false))
-                    .addModel()
-                    .condition(ZenioniteChargerBlock.WATER, level)
-                    .condition(ZenioniteChargerBlock.PHARAOH_GATE, true)
-                    .end();
-            multipart.part()
-                    .modelFile(zenioniteChargerBarModel(
-                            "ritual_lava", "star_touched_lava", level, false))
-                    .addModel()
-                    .condition(ZenioniteChargerBlock.LAVA, level)
-                    .condition(ZenioniteChargerBlock.PHARAOH_GATE, true)
                     .end();
             multipart.part()
                     .modelFile(zenioniteChargerBarModel(
@@ -294,10 +289,6 @@ public class ModBlockStateProvider extends BlockStateProvider {
                     .texture("#" + texture)
                     .cullface(direction);
         }
-    }
-
-    private ModelFile zenioniteChargerBarModel(String bar, int level) {
-        return zenioniteChargerBarModel(bar, level, false);
     }
 
     private ModelFile zenioniteChargerBarModel(String bar, int level, boolean topAnchored) {

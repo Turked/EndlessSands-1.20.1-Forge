@@ -46,6 +46,11 @@ public class ModBlockEntities {
                     BlockEntityType.Builder.of(ZenioniteBeaconBlockEntity::new,
                             ModBlocks.ZENIONITE_BEACON.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<ZenioniteSacrificeHolderBlockEntity>> ZENIONITE_SACRIFICE_HOLDER =
+            BLOCK_ENTITIES.register("zenionite_sacrifice_holder", () ->
+                    BlockEntityType.Builder.of(ZenioniteSacrificeHolderBlockEntity::new,
+                            ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get()).build(null));
+
     public static void register(IEventBus eventBus) {
         BLOCK_ENTITIES.register(eventBus);
     }

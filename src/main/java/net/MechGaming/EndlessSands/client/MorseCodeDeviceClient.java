@@ -2,11 +2,15 @@ package net.MechGaming.EndlessSands.client;
 
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.item.ModItems;
+import net.MechGaming.EndlessSands.network.ModMessages;
+import net.MechGaming.EndlessSands.network.packet.MorseTranslationC2SPacket;
 import net.MechGaming.EndlessSands.sound.ModSounds;
 import net.MechGaming.EndlessSands.util.MorseCodeDecoder;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
@@ -26,6 +30,7 @@ public final class MorseCodeDeviceClient {
     private static final MorseCodeDecoder DECODER = new MorseCodeDecoder();
     private static Player owner;
     private static Tone tone;
+    private static String reportedTranslation = "";
 
     private MorseCodeDeviceClient() {
     }
@@ -53,7 +58,7 @@ public final class MorseCodeDeviceClient {
         if (event.phase != TickEvent.Phase.END || owner == null) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != owner || minecraft.level == null || !owner.isAlive()
-                || minecraft.screen != null && !(minecraft.screen instanceof ChatScreen)
+                || minecraft.screen != null && !keepsTranslation(minecraft.screen)
                 || !(owner.getMainHandItem().is(ModItems.MORSE_CODE_DEVICE.get())
                 || owner.getOffhandItem().is(ModItems.MORSE_CODE_DEVICE.get()))) {
             clear();
@@ -68,13 +73,16 @@ public final class MorseCodeDeviceClient {
     public static void opening(ScreenEvent.Opening event) {
         if (owner == null || event.getNewScreen() == null) return;
         Minecraft minecraft = Minecraft.getInstance();
-        // Chat releases the keyed tone and lets the current letter finish. Keep refreshing
-        // the translation above the hotbar while the player reads or answers the voice.
+        // Release the keyed tone and let the current letter finish while reading or answering.
         if (owner == minecraft.player && owner.isUsingItem() && minecraft.gameMode != null) {
             minecraft.gameMode.releaseUsingItem(owner);
         }
         release(owner);
-        if (!(event.getNewScreen() instanceof ChatScreen)) clear();
+        if (!keepsTranslation(event.getNewScreen())) clear();
+    }
+
+    private static boolean keepsTranslation(Screen screen) {
+        return screen instanceof ChatScreen || screen instanceof AdvancementsScreen;
     }
 
     @SubscribeEvent
@@ -83,7 +91,16 @@ public final class MorseCodeDeviceClient {
     }
 
     private static void show() {
-        if (owner != null) owner.displayClientMessage(Component.literal(DECODER.display(Util.getMillis())), true);
+        if (owner == null) return;
+        owner.displayClientMessage(Component.literal(DECODER.display(Util.getMillis())), true);
+        String text = DECODER.translatedText();
+        if (!text.equals(reportedTranslation)) {
+            reportedTranslation = text;
+            if (MorseCodeDecoder.endsWithWord(text, "KILL") || MorseCodeDecoder.endsWithWord(text, "THE")
+                    || MorseCodeDecoder.endsWithWord(text, "BOSS")) {
+                ModMessages.sendToServer(new MorseTranslationC2SPacket(text));
+            }
+        }
     }
 
     private static void clear() {
@@ -91,6 +108,7 @@ public final class MorseCodeDeviceClient {
         if (owner != null) owner.displayClientMessage(Component.empty(), true);
         tone = null;
         owner = null;
+        reportedTranslation = "";
         DECODER.clear();
     }
 

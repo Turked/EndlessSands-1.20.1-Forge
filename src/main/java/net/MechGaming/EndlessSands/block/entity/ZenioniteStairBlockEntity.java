@@ -227,6 +227,10 @@ public class ZenioniteStairBlockEntity extends BlockEntity {
         return decode(lane == Lane.LEFT ? leftFluid : rightFluid);
     }
 
+    public static FluidState getSavedFluid(CompoundTag data, Lane lane) {
+        return decode(data.getInt(lane == Lane.LEFT ? LEFT_FLUID_TAG : RIGHT_FLUID_TAG));
+    }
+
     public boolean setFluid(Lane lane, FluidState incoming) {
         if (!incoming.isEmpty() && !ZenioniteStairBlock.isSupportedFluid(incoming.getType())) {
             return false;

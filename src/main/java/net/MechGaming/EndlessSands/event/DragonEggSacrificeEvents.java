@@ -1,272 +1,442 @@
 package net.MechGaming.EndlessSands.event;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.block.ModBlocks;
-import net.MechGaming.EndlessSands.block.custom.CursedSandLayerBlock;
-import net.MechGaming.EndlessSands.block.custom.LinedStairBlock;
+import net.MechGaming.EndlessSands.block.custom.DragonEggHalfBlock;
 import net.MechGaming.EndlessSands.block.custom.ZenioniteSacrificeHolderBlock;
 import net.MechGaming.EndlessSands.block.entity.ZenionitePortalFrameBlockEntity;
-import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity;
-import net.MechGaming.EndlessSands.mixin.BattlegroundChunkMapAccessor;
 import net.MechGaming.EndlessSands.network.ModMessages;
-import net.MechGaming.EndlessSands.network.packet.BeginBuriedInSandS2CPacket;
 import net.MechGaming.EndlessSands.network.packet.DragonEggRitualS2CPacket;
-import net.MechGaming.EndlessSands.worldgen.dimension.ModDimensions;
+import net.MechGaming.EndlessSands.network.packet.DragonEggRitualS2CPacket.Scene;
+import net.MechGaming.EndlessSands.network.packet.OpenDragonEggSacrificeS2CPacket;
+import net.MechGaming.EndlessSands.util.DragonEggRitualAnimation;
+import net.MechGaming.EndlessSands.util.FarOffVoiceQuest;
+import net.MechGaming.EndlessSands.worldgen.BattlegroundBlueprints;
 import net.MechGaming.EndlessSands.worldgen.BattlegroundJourneyData;
+import net.MechGaming.EndlessSands.worldgen.SacrificeWorldBackup;
+import net.MechGaming.EndlessSands.worldgen.dimension.ModDimensions;
 import net.MechGaming.EndlessSands.worldgen.structure.BattlegroundRuinsStructure;
 import net.MechGaming.EndlessSands.worldgen.structure.ModStructures;
-import net.MechGaming.EndlessSands.util.AncientWaterlogging;
-import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.ChunkHolder;
-import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.util.Mth;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 @Mod.EventBusSubscriber(modid = EndlessSands.MOD_ID)
 public final class DragonEggSacrificeEvents {
-    public static final int DURATION_TICKS = 30 * 20;
-    private static final int COVER_RADIUS = 24;
-    private static final List<BlockPos> COVER_COLUMNS = coverColumns();
-    private static final List<BlockPos> RAIN_COLUMNS = COVER_COLUMNS.stream()
-            .filter(pos -> Math.abs(pos.getX()) <= 8 && Math.abs(pos.getZ()) <= 8).toList();
-    private static final int COLUMNS_PER_TICK = 32;
-    public static final int CAMERA_PAN_TICKS = 80;
-    private static final int FINAL_FALL_TICK = DURATION_TICKS - 40;
-    private static final TicketType<UUID> ARRIVAL_TICKET = TicketType.create(
-            "endlesssands_ritual_arrival", UUID::compareTo, 40);
-    private static final TicketType<UUID> EVAPORATION_TICKET = TicketType.create(
-            "endlesssands_ritual_evaporation", UUID::compareTo, 40);
+    public static final String KEEP_ITEMS_ON_RITUAL_DEATH = "endlesssands_ritual_keep_items";
+    private static final String RITUAL_HALF_PORTAL = "endlesssands_ritual_half_portal";
+    private static final TicketType<BlockPos> RITUAL_TICKET =
+            TicketType.create("endlesssands_dragon_egg_ritual", BlockPos::compareTo);
     private static final ResourceLocation FREE_ME =
             ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "free_me");
-    private static final String FREED_PHARAOH_CRITERION = "freed_pharaoh";
-    private static final Map<UUID, Ritual> ACTIVE = new HashMap<>();
+    private static Ballot ballot;
+    private static Ritual ritual;
 
     private DragonEggSacrificeEvents() { }
 
-    public static void tryBegin(ServerPlayer player, BlockPos holderPos, InteractionHand hand) {
-        if (!(player.level() instanceof ServerLevel level)
-                || player.distanceToSqr(holderPos.getX() + 0.5D, holderPos.getY() + 0.5D,
-                holderPos.getZ() + 0.5D) > 64.0D
-                || ACTIVE.containsKey(player.getUUID())
-                || !ZenionitePortalFrameBlockEntity.canAcceptDragonEgg(level, holderPos)) {
-            return;
-        }
-        BlockState holder = level.getBlockState(holderPos);
-        ItemStack sacrifice = player.getItemInHand(hand);
-        if (!holder.is(ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get())
-                || holder.getValue(ZenioniteSacrificeHolderBlock.OCCUPIED)
-                || !sacrifice.is(Items.DRAGON_EGG)) {
-            return;
-        }
+    public static void tryBegin(ServerPlayer player, BlockPos holder, InteractionHand hand) {
+        if (ritual != null || ballot != null || player.distanceToSqr(Vec3.atCenterOf(holder)) > 64
+                || !canOfferEgg(player, player.serverLevel(), holder, hand)) return;
+        var pending = new Ballot(player, holder, hand);
+        pending.votes.put(player.getUUID(), true);
+        ballot = pending;
+        resolveVote(player.getServer());
+    }
 
-        // The sacrifice is intentionally consumed even in creative mode: this action is irreversible.
-        sacrifice.shrink(1);
-        level.setBlock(holderPos, holder.setValue(ZenioniteSacrificeHolderBlock.OCCUPIED, true),
+    public static void vote(ServerPlayer player, UUID id, boolean yes) {
+        if (isVotePending(player.getServer()) && ballot.id.equals(id)
+                && player.getServer().getPlayerList().getPlayer(player.getUUID()) == player
+                && ballot.votes.putIfAbsent(player.getUUID(), yes) == null) {
+            resolveVote(player.getServer());
+        }
+    }
+
+    public static boolean isVotePending(MinecraftServer server) {
+        return ballot != null && ballot.level.getServer() == server;
+    }
+
+    private static boolean canOfferEgg(ServerPlayer player, ServerLevel level, BlockPos holder, InteractionHand hand) {
+        if (!player.isAlive() || !player.getItemInHand(hand).is(Items.DRAGON_EGG) || !level.hasChunkAt(holder)) return false;
+        var state = level.getBlockState(holder);
+        return state.is(ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get())
+                && !state.getValue(ZenioniteSacrificeHolderBlock.OCCUPIED)
+                && ZenionitePortalFrameBlockEntity.canAcceptDragonEgg(level, holder);
+    }
+
+    private static List<ServerPlayer> online(MinecraftServer server) {
+        return server.getPlayerList().getPlayers();
+    }
+
+    private static void sendBallot(ServerPlayer player, Ballot pending, VoteCount count) {
+        if (count.total > 0 && player.containerMenu != player.inventoryMenu) player.closeContainer();
+        ModMessages.sendToPlayer(new OpenDragonEggSacrificeS2CPacket(pending.holder, pending.hand, pending.id,
+                count.yes, count.cast, count.total, pending.votes.containsKey(player.getUUID())), player);
+    }
+
+    private static VoteCount countVotes(Ballot pending, List<ServerPlayer> voters) {
+        int yes = 0;
+        int cast = 0;
+        for (ServerPlayer voter : voters) {
+            Boolean choice = pending.votes.get(voter.getUUID());
+            if (choice == null) continue;
+            cast++;
+            if (choice) yes++;
+        }
+        return new VoteCount(yes, cast, voters.size());
+    }
+
+    private static void closeBallot(List<ServerPlayer> voters, boolean accepted) {
+        var pending = ballot;
+        ballot = null;
+        for (ServerPlayer player : voters) {
+            sendBallot(player, pending, VoteCount.CLOSED);
+            if (!accepted) {
+                player.displayClientMessage(Component.translatable("screen.endlesssands.sacrifice.vote_cancelled"), true);
+            }
+        }
+    }
+
+    private static void resolveVote(MinecraftServer server) {
+        if (!isVotePending(server)) return;
+        var pending = ballot;
+        var voters = online(server);
+        var owner = server.getPlayerList().getPlayer(pending.owner);
+        if (owner == null || owner.serverLevel() != pending.level
+                || !canOfferEgg(owner, pending.level, pending.holder, pending.hand)) {
+            closeBallot(voters, false);
+            return;
+        }
+        VoteCount count = countVotes(pending, voters);
+        if (count.cast == count.total) {
+            boolean unanimous = count.yes == count.total;
+            if (!unanimous) {
+                closeBallot(voters, false);
+                return;
+            }
+            try {
+                var backup = SacrificeWorldBackup.save(server);
+                LogUtils.getLogger().info("Saved pre-sacrifice world backup to {}", backup);
+            } catch (IOException | UncheckedIOException exception) {
+                LogUtils.getLogger().error("Could not save the pre-sacrifice world backup", exception);
+                closeBallot(voters, false);
+                voters.forEach(player -> player.sendSystemMessage(
+                        Component.translatable("screen.endlesssands.sacrifice.backup_failed")));
+                return;
+            }
+            closeBallot(voters, true);
+            begin(owner, pending.level, pending.holder, pending.hand, voters);
+        } else if (!count.equals(pending.lastCount)) {
+            pending.lastCount = count;
+            for (ServerPlayer voter : voters) sendBallot(voter, pending, count);
+        }
+    }
+
+    private static void begin(ServerPlayer owner, ServerLevel level, BlockPos holder, InteractionHand hand,
+                              List<ServerPlayer> voters) {
+        BlockPos center = holder.below();
+        var gate = ZenionitePortalFrameBlockEntity.sacrificeGate(level, center);
+        if (gate == null) return;
+        var halves = eggHalves(gate);
+        var ruins = battlegroundBounds(level, center);
+        var bounds = ruins == null ? BoundingBox.fromCorners(center.offset(-8, -4, -8), center.offset(8, 12, 8)) : ruins;
+        var scene = new Scene(level.dimension().location(), center, halves.left, halves.right, bounds, level.getGameTime());
+        var participants = new HashSet<UUID>();
+        for (ServerPlayer voter : voters) {
+            if (voter.isAlive() && !voter.isSpectator()) participants.add(voter.getUUID());
+        }
+        var porch = findGatheringSpot(level, center, halves.axis.getClockWise(), owner.position(), bounds);
+        ritual = new Ritual(level, scene, porch, gate.frames(), participants);
+
+        FarOffVoiceQuest.updateCollectedFragments(owner);
+        owner.getItemInHand(hand).shrink(1);
+        level.setBlock(holder, level.getBlockState(holder).setValue(ZenioniteSacrificeHolderBlock.OCCUPIED, true),
                 Block.UPDATE_ALL);
-        ACTIVE.put(player.getUUID(), new Ritual(player, holderPos.below()));
-        ModMessages.sendToPlayer(new DragonEggRitualS2CPacket(true, player.getYRot(), player.getXRot()), player);
+        level.getChunkSource().addRegionTicket(RITUAL_TICKET, new ChunkPos(center), 2, center);
+        if (ruins != null) BattlegroundBlueprints.retireRepairs(level, center, ruins);
+        for (ServerPlayer player : voters) {
+            if (participants.contains(player.getUUID()) && !isInside(player, ritual)) gather(player, ritual);
+        }
+        var eggSound = Blocks.DRAGON_EGG.defaultBlockState().getSoundType(level, holder, owner);
+        level.playSound(null, holder, eggSound.getPlaceSound(), SoundSource.BLOCKS,
+                (eggSound.getVolume() + 1.0F) / 2.0F, eggSound.getPitch() * 0.8F);
+        broadcastScene(level, scene);
     }
 
-    public static boolean isInProgress(ServerLevel level, BlockPos portalCenter) {
-        return ACTIVE.values().stream().anyMatch(ritual -> ritual.portalCenter.equals(portalCenter)
-                && level.dimension().equals(ritual.dimension));
+    private static EggHalves eggHalves(ZenionitePortalFrameBlockEntity.SacrificeGate gate) {
+        BlockPos first = gate.sourceBattery().above();
+        BlockPos second = gate.oppositeBattery().above();
+        Direction towardSecond = Direction.getNearest(second.getX() - first.getX(), 0, second.getZ() - first.getZ());
+        if (towardSecond == Direction.WEST || towardSecond == Direction.NORTH) {
+            var swap = first;
+            first = second;
+            second = swap;
+            towardSecond = towardSecond.getOpposite();
+        }
+        return new EggHalves(first.relative(towardSecond), second.relative(towardSecond.getOpposite()), towardSecond);
     }
 
-    /** Keep granular sand from spilling sideways into the player before the final fall. */
-    public static boolean keepsSandColumnClear(ServerLevel level, BlockPos position) {
-        for (Ritual ritual : ACTIVE.values()) {
-            if (!ritual.finalBlockSpawned && ritual.dimension.equals(level.dimension())
-                    && Mth.floor(ritual.x) == position.getX() && Mth.floor(ritual.z) == position.getZ()) {
-                return true;
+    public static boolean resetBattleground(ServerLevel level, BlockPos center, ServerPlayer recipient) {
+        var gate = ZenionitePortalFrameBlockEntity.sacrificeGate(level, center);
+        if (gate == null) return false;
+        var holder = level.getBlockState(center.above());
+        boolean consumed = ZenionitePortalFrameBlockEntity.isSacrificeComplete(level, center)
+                || (holder.is(ModBlocks.ZENIONITE_SACRIFICE_HOLDER.get())
+                    && holder.getValue(ZenioniteSacrificeHolderBlock.OCCUPIED));
+        if (ballot != null && ballot.level == level && ballot.holder.equals(center.above())) {
+            closeBallot(online(level.getServer()), false);
+        }
+        if (ritual != null && ritual.level == level && ritual.scene.center().equals(center)) {
+            broadcastScene(level, null);
+            ritual = null;
+            consumed = true;
+            level.getChunkSource().removeRegionTicket(RITUAL_TICKET, new ChunkPos(center), 2, center);
+        }
+
+        CursedSandstormEvents.resetBattleground(level, center);
+        if (consumed) {
+            var halves = eggHalves(gate);
+            if (level.getBlockState(halves.left).is(ModBlocks.DRAGON_EGG_LEFT_HALF.get())) level.removeBlock(halves.left, false);
+            if (level.getBlockState(halves.right).is(ModBlocks.DRAGON_EGG_RIGHT_HALF.get())) level.removeBlock(halves.right, false);
+            var area = new AABB(halves.left).minmax(new AABB(halves.right)).inflate(4);
+            level.getEntitiesOfClass(ItemEntity.class, area, item -> item.getPersistentData().contains(RITUAL_HALF_PORTAL)
+                    && item.getPersistentData().getLong(RITUAL_HALF_PORTAL) == center.asLong()).forEach(ItemEntity::discard);
+        }
+        ZenionitePortalFrameBlockEntity.resetDragonEggSacrifice(level, center, consumed);
+        BattlegroundBlueprints.resumeRepairs(level, center);
+        if (consumed) {
+            ItemStack egg = new ItemStack(Items.DRAGON_EGG);
+            if (recipient != null) recipient.getInventory().placeItemBackInInventory(egg);
+            else level.addFreshEntity(new ItemEntity(level, center.getX() + 0.5, center.getY() + 2, center.getZ() + 0.5, egg));
+        }
+        return true;
+    }
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() % 10 == 0) resolveVote(server);
+        var active = ritual;
+        if (active == null) return;
+        for (ServerPlayer player : online(server)) {
+            if (!active.players.contains(player.getUUID()) || !player.isAlive()) continue;
+            if (isInside(player, active)) {
+                active.insidePositions.put(player.getUUID(), player.position());
+            } else if (player.level() == active.level && active.insidePositions.containsKey(player.getUUID())) {
+                Vec3 inside = active.insidePositions.get(player.getUUID());
+                player.connection.teleport(inside.x, inside.y, inside.z, player.getYRot(), player.getXRot());
+                player.setDeltaMovement(Vec3.ZERO);
+            } else {
+                gather(player, active);
             }
         }
-        return false;
+        long elapsed = active.level.getGameTime() - active.scene.startTick();
+        if (elapsed >= DragonEggRitualAnimation.LAND_TICK) landHalves(active);
+        if (elapsed >= DragonEggRitualAnimation.END_TICK) finish(active, true);
+        else if (elapsed >= DragonEggRitualAnimation.SPLIT_END) spillMist(active);
     }
 
-    /** Remember only sand produced by an active storm, so ordinary sand retains its drops. */
-    public static void rememberStormSand(Level level, BlockPos position) {
-        if (level.isClientSide()) return;
-        for (Ritual ritual : ACTIVE.values()) {
-            if (ritual.dimension.equals(level.dimension())
-                    && Math.abs(position.getX() - Mth.floor(ritual.x)) <= COVER_RADIUS + 2
-                    && Math.abs(position.getZ() - Mth.floor(ritual.z)) <= COVER_RADIUS + 2) {
-                ritual.stormSand.add(position.asLong());
-            }
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (isVotePending(player.getServer())) {
+            sendBallot(player, ballot, countVotes(ballot, online(player.getServer())));
         }
-    }
-
-    public static boolean isStormSand(Level level, BlockPos position) {
-        return ACTIVE.values().stream().anyMatch(ritual -> ritual.dimension.equals(level.dimension())
-                && ritual.stormSand.contains(position.asLong()));
-    }
-
-    public static void forgetStormSand(Level level, BlockPos position) {
-        if (level.isClientSide()) return;
-        for (Ritual ritual : ACTIVE.values()) {
-            if (ritual.dimension.equals(level.dimension())) ritual.stormSand.remove(position.asLong());
+        if (ritual != null && ritual.players.contains(player.getUUID())) {
+            if (!isInside(player, ritual)) gather(player, ritual);
+        }
+        if (ritual != null && player.serverLevel() == ritual.level) {
+            ModMessages.sendToPlayer(new DragonEggRitualS2CPacket(ritual.scene), player);
         }
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
-            return;
+    public static void onDimensionChanged(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (ritual == null || !(event.getEntity() instanceof ServerPlayer player)) return;
+        if (player.serverLevel() == ritual.level) {
+            ModMessages.sendToPlayer(new DragonEggRitualS2CPacket(ritual.scene), player);
+        } else if (event.getFrom().equals(ritual.level.dimension())) {
+            ModMessages.sendToPlayer(new DragonEggRitualS2CPacket(null), player);
         }
-        Ritual ritual = ACTIVE.get(player.getUUID());
-        if (ritual == null || !(player.level() instanceof ServerLevel level)) {
-            return;
-        }
-        if (!level.dimension().equals(ritual.dimension)) {
-            ACTIVE.remove(player.getUUID());
-            ritual.releaseArrival(player);
-            ModMessages.sendToPlayer(new DragonEggRitualS2CPacket(false, 0, 0), player);
-            return;
-        }
+    }
 
-        ritual.ticks++;
-        ritual.prepareArrival(player);
-        if (ritual.evaporation != null) {
-            if (ritual.ticks >= FINAL_FALL_TICK) ritual.evaporation.finish();
-            ritual.evaporation.tick(level);
+    private static void broadcastScene(ServerLevel level, Scene scene) {
+        var packet = new DragonEggRitualS2CPacket(scene);
+        for (ServerPlayer player : level.players()) ModMessages.sendToPlayer(packet, player);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRitualDeath(LivingDeathEvent event) {
+        if (ritual == null || !(event.getEntity() instanceof ServerPlayer player)
+                || player.level() != ritual.level || !ritual.players.contains(player.getUUID())) return;
+        prepareRitualRespawn(player);
+    }
+
+    static void playerArrivedInEndlessSands(ServerPlayer player) {
+        if (ritual != null && ritual.players.remove(player.getUUID())) {
+            ritual.insidePositions.remove(player.getUUID());
         }
+        CursedSandstormEvents.playerArrivedInEndlessSands(player);
+    }
+
+    static boolean isRitualParticipant(ServerPlayer player) {
+        return ritual != null && player.level() == ritual.level && ritual.players.contains(player.getUUID());
+    }
+
+    static boolean prepareRitualRespawn(ServerPlayer player) {
+        if (!ModEvents.prepareRandomEndlessRespawn(player)) return false;
+        player.getPersistentData().putBoolean(KEEP_ITEMS_ON_RITUAL_DEATH, true);
+        return true;
+    }
+
+    @SubscribeEvent
+    public static void preventLeaving(EntityTravelToDimensionEvent event) {
+        if (ritual != null && event.getEntity() instanceof ServerPlayer player
+                && ritual.players.contains(player.getUUID()) && player.level() == ritual.level
+                && !(event.getDimension().equals(ModDimensions.ENDLESS_SANDS_LEVEL)
+                    && ModEvents.hasPendingEndlessRespawn(player))) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onStopping(ServerStoppingEvent event) {
+        if (ritual != null) finish(ritual, false);
+        ballot = null;
+    }
+
+    private static boolean isInside(ServerPlayer player, Ritual active) {
+        return player.level() == active.level && isInside(player, active.scene.bounds());
+    }
+
+    static boolean isInside(ServerPlayer player, BoundingBox box) {
+        var playerBox = player.getBoundingBox();
+        return playerBox.minX >= box.minX() && playerBox.maxX <= box.maxX() + 1
+                && playerBox.minZ >= box.minZ() && playerBox.maxZ <= box.maxZ() + 1;
+    }
+
+    private static void gather(ServerPlayer player, Ritual active) {
+        Vec3 destination = Vec3.atBottomCenterOf(active.porch);
+        Vec3 towardCenter = Vec3.atCenterOf(active.scene.center()).subtract(destination);
+        float yaw = (float) (Math.toDegrees(Math.atan2(towardCenter.z, towardCenter.x)) - 90);
+        player.stopRiding();
+        player.teleportTo(active.level, destination.x, destination.y, destination.z, yaw, 0);
         player.setDeltaMovement(Vec3.ZERO);
-        player.fallDistance = 0.0F;
-        player.clearFire();
-        float pitch = ritual.initialPitch;
-        int panStart = DURATION_TICKS - CAMERA_PAN_TICKS;
-        if (ritual.ticks >= panStart) {
-            float progress = Mth.clamp((ritual.ticks - panStart) / (float) CAMERA_PAN_TICKS, 0.0F, 1.0F);
-            float eased = progress * progress * (3.0F - 2.0F * progress);
-            pitch = Mth.lerp(eased, ritual.initialPitch, -90.0F);
-        }
-        player.connection.teleport(ritual.x, ritual.y, ritual.z, ritual.yaw, pitch);
+        player.fallDistance = 0;
+        active.insidePositions.put(player.getUUID(), destination);
+    }
 
-        if (!ritual.buried) {
-            coverVisibleGround(level, ritual);
-            spawnSandstorm(level, ritual);
+    private static BlockPos findGatheringSpot(ServerLevel level, BlockPos center, Direction front, Vec3 voter,
+                                               BoundingBox bounds) {
+        if (voter.subtract(Vec3.atCenterOf(center)).dot(Vec3.atLowerCornerOf(front.getNormal())) < 0) {
+            front = front.getOpposite();
         }
-        if (!ritual.finalBlockSpawned && ritual.ticks >= FINAL_FALL_TICK) {
-            ritual.finalBlockSpawned = true;
-            spawnFinalSand(level, BlockPos.containing(ritual.x, ritual.y, ritual.z));
-        }
-
-        if (!ritual.buried && ritual.ticks >= DURATION_TICKS && !isHeadBuried(player)) {
-            // A roof, a grid-edge position, or newly placed obstruction must not strand the ritual.
-            finishObstructedFall(player);
-        }
-
-        if (!ritual.buried && isHeadBuried(player)) {
-            ritual.buried = true;
-            // Cover the view before any dimension/chunk work. There is no extra end timer.
-            ModMessages.sendToPlayer(new BeginBuriedInSandS2CPacket(player.getId(), true), player);
-        }
-        if (ritual.buried && ritual.arrival != null
-                && (ritual.evaporation == null || ritual.evaporation.isFinished())) {
-            if (ModEvents.enterEndlessSands(player, ritual.arrival)) {
-                ACTIVE.remove(player.getUUID());
-                ritual.releaseArrival(player);
-                ModMessages.sendToPlayer(new DragonEggRitualS2CPacket(false, 0, 0), player);
-                ZenionitePortalFrameBlockEntity.completeDragonEggSacrifice(level, ritual.portalCenter);
-                Advancement advancement = player.getServer().getAdvancements().getAdvancement(FREE_ME);
-                if (advancement != null) {
-                    player.getAdvancements().award(advancement, FREED_PHARAOH_CRITERION);
+        for (Direction side : new Direction[]{front, front.getOpposite()}) {
+            for (int distance = 4; distance <= 7; distance++) {
+                for (int y = -1; y <= 4; y++) {
+                    BlockPos pos = center.relative(side, distance).above(y);
+                    Vec3 feet = Vec3.atBottomCenterOf(pos);
+                    if (bounds.isInside(pos) && level.getFluidState(pos).isEmpty()
+                            && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
+                            && level.noCollision(new AABB(feet.x - 0.3D, feet.y, feet.z - 0.3D,
+                                    feet.x + 0.3D, feet.y + 1.8D, feet.z + 0.3D))) return pos;
                 }
             }
         }
+        return center.relative(front, 3).above();
     }
 
-    /** Both the moving block and its settled form count at the exact height of the eyes. */
-    public static boolean isHeadBuried(Player player) {
-        Vec3 eye = player.getEyePosition();
-        BlockPos pos = BlockPos.containing(eye);
-        BlockState state = player.level().getBlockState(pos);
-        if (state.is(ModBlocks.CURSED_SAND.get())) return true;
-        if (state.is(ModBlocks.CURSED_SAND_LAYER.get())
-                && eye.y - pos.getY() < state.getValue(CursedSandLayerBlock.LAYERS) / 4D) return true;
-        return !player.level().getEntitiesOfClass(FallingBlockEntity.class,
-                new AABB(eye, eye).inflate(0.01D), falling -> falling.getBlockState().is(ModBlocks.CURSED_SAND.get())
-                        && falling.getBoundingBox().contains(eye)).isEmpty();
+    private static void landHalves(Ritual active) {
+        if (active.landed) return;
+        active.landed = true;
+        placeHalf(active, active.scene.leftHalf(), ModBlocks.DRAGON_EGG_LEFT_HALF.get());
+        placeHalf(active, active.scene.rightHalf(), ModBlocks.DRAGON_EGG_RIGHT_HALF.get());
     }
 
-    @SubscribeEvent
-    public static void protectDuringRitual(LivingAttackEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && ACTIVE.containsKey(player.getUUID())) {
-            event.setCanceled(true);
+    private static void placeHalf(Ritual active, BlockPos pos, DragonEggHalfBlock half) {
+        if (active.level.getBlockState(pos).canBeReplaced()) {
+            active.level.setBlockAndUpdate(pos, half.defaultBlockState()
+                    .setValue(DragonEggHalfBlock.ALONG_Z, active.scene.alongZ()));
+        } else {
+            var dropped = new ItemEntity(active.level, pos.getX() + 0.5D,
+                    pos.getY() + 1D, pos.getZ() + 0.5D, new ItemStack(half));
+            dropped.getPersistentData().putLong(RITUAL_HALF_PORTAL, active.scene.center().asLong());
+            active.level.addFreshEntity(dropped);
         }
     }
 
-    @SubscribeEvent
-    public static void preventRitualInteraction(PlayerInteractEvent event) {
-        if (ACTIVE.containsKey(event.getEntity().getUUID()) && event.isCancelable()) {
-            event.setCanceled(true);
+    private static void spillMist(Ritual active) {
+        var level = active.level;
+        Vec3 origin = Vec3.atCenterOf(active.scene.center().above());
+        for (BlockPos frame : active.frames) {
+            Vec3 target = Vec3.atCenterOf(frame).add(0, 0.49D, 0);
+            double travel = level.random.nextDouble();
+            Vec3 mist = origin.lerp(target, travel).add(0, 0.09D * Math.sin(travel * Math.PI), 0);
+            level.sendParticles(ParticleTypes.DRAGON_BREATH, mist.x, mist.y, mist.z,
+                    2, 0.13D, 0.06D, 0.13D, 0.003D);
         }
     }
 
-    @SubscribeEvent
-    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            Ritual ritual = ACTIVE.remove(player.getUUID());
-            if (ritual != null) ritual.releaseArrival(player);
+    private static void finish(Ritual active, boolean announce) {
+        landHalves(active);
+        ritual = null;
+        var level = active.level;
+        BlockPos center = active.scene.center();
+        ZenionitePortalFrameBlockEntity.completeDragonEggSacrifice(level, center, active.frames);
+        level.getChunkSource().removeRegionTicket(RITUAL_TICKET, new ChunkPos(center), 2, center);
+        if (announce) {
+            for (BlockPos frame : active.frames) {
+                level.playSound(null, frame, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.25F, 0.85F);
+            }
         }
-    }
-
-    @SubscribeEvent
-    public static void stopped(ServerStoppedEvent event) {
-        for (Ritual ritual : ACTIVE.values()) {
-            ServerLevel level = event.getServer().getLevel(ritual.dimension);
-            if (level != null && ritual.evaporation != null) ritual.evaporation.release(level);
+        CursedSandstormEvents.startAtBattleground(level, center, active.scene.bounds(), active.players);
+        if (!announce) return;
+        broadcastScene(level, null);
+        var advancement = level.getServer().getAdvancements().getAdvancement(FREE_ME);
+        for (ServerPlayer player : online(level.getServer())) {
+            if (!active.players.contains(player.getUUID())) continue;
+            if (advancement != null) player.getAdvancements().award(advancement, "freed_pharaoh");
         }
-        ACTIVE.clear();
     }
 
     /** Resolve the actual ruin, rather than drying an arbitrary radius around player-built portals. */
@@ -316,268 +486,43 @@ public final class DragonEggSacrificeEvents {
                 .filter(info -> level.hasChunkAt(info.pos()) && level.getBlockState(info.pos()).is(block)).count();
     }
 
-    /** A bounded top-down sweep repeated during the storm, including block-entity fluid lanes. */
-    public static final class RuinEvaporation {
-        private static final int BLOCKS_PER_TICK = 8192;
-        private static final int CHUNK_WAIT_TICKS = 20 * 10;
-        private final BoundingBox bounds;
-        private final List<ChunkPos> chunks = new ArrayList<>();
-        private final UUID ticketId = UUID.randomUUID();
-        private final long area;
-        private final long volume;
-        private long cursor;
-        private int loadingTicks;
-        private boolean changed;
-        private boolean lastPassClean;
-        private boolean finishing;
-        private boolean finished;
-        private int finalPasses = 2;
+    private static final class Ballot {
+        private final UUID id = UUID.randomUUID();
+        private final UUID owner;
+        private final ServerLevel level;
+        private final BlockPos holder;
+        private final InteractionHand hand;
+        private final Map<UUID, Boolean> votes = new HashMap<>();
+        private VoteCount lastCount = VoteCount.CLOSED;
 
-        public RuinEvaporation(BoundingBox bounds) {
-            this.bounds = new BoundingBox(bounds.minX(), bounds.minY(), bounds.minZ(),
-                    bounds.maxX(), bounds.maxY(), bounds.maxZ());
-            area = (long) bounds.getXSpan() * bounds.getZSpan();
-            volume = area * bounds.getYSpan();
-            for (int x = bounds.minX() >> 4; x <= bounds.maxX() >> 4; x++) {
-                for (int z = bounds.minZ() >> 4; z <= bounds.maxZ() >> 4; z++) chunks.add(new ChunkPos(x, z));
-            }
-        }
-
-        public void tick(ServerLevel level) {
-            if (finished) return;
-            boolean loaded = true;
-            for (ChunkPos chunk : chunks) {
-                // Tickets request only confirmed structure chunks; no synchronous getChunk/join.
-                level.getChunkSource().addRegionTicket(EVAPORATION_TICKET, chunk, 0, ticketId);
-                loaded &= level.getChunkSource().getChunkNow(chunk.x, chunk.z) != null;
-            }
-            if (!loaded && ++loadingTicks < CHUNK_WAIT_TICKS) return;
-            if (!loaded && loadingTicks == CHUNK_WAIT_TICKS) {
-                LogUtils.getLogger().warn("Some battleground chunks could not load for evaporation at {}; continuing with available terrain",
-                        bounds);
-            }
-
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-            for (int scanned = 0; scanned < BLOCKS_PER_TICK && cursor < volume; scanned++, cursor++) {
-                long column = cursor % area;
-                pos.set(bounds.minX() + (int) (column % bounds.getXSpan()),
-                        bounds.maxY() - (int) (cursor / area),
-                        bounds.minZ() + (int) (column / bounds.getXSpan()));
-                if (!level.isOutsideBuildHeight(pos) && level.hasChunkAt(pos)) changed |= evaporate(level, pos);
-            }
-            if (cursor == volume) {
-                // Revisit cells that scheduled liquid ticks may have refilled before
-                // upstream sources were removed. Outside rivers must not hold the ritual forever.
-                lastPassClean = !changed;
-                finished = finishing && (lastPassClean || --finalPasses == 0);
-                changed = false;
-                cursor = 0;
-            }
-        }
-
-        public void finish() {
-            finishing = true;
-        }
-
-        public boolean isFinished() {
-            return finished;
-        }
-
-        public void release(ServerLevel level) {
-            for (ChunkPos chunk : chunks) {
-                level.getChunkSource().removeRegionTicket(EVAPORATION_TICKET, chunk, 0, ticketId);
-            }
-        }
-
-        private static boolean evaporate(ServerLevel level, BlockPos pos) {
-            BlockState state = level.getBlockState(pos);
-            if (level.getBlockEntity(pos) instanceof ZenioniteStairBlockEntity stair) {
-                boolean left = stair.setFluid(ZenioniteStairBlockEntity.Lane.LEFT, Fluids.EMPTY.defaultFluidState());
-                boolean right = stair.setFluid(ZenioniteStairBlockEntity.Lane.RIGHT, Fluids.EMPTY.defaultFluidState());
-                return left || right;
-            }
-            if (state.getFluidState().isEmpty()) return false;
-
-            BlockState dry;
-            if (state.getBlock() instanceof LinedStairBlock) {
-                dry = LinedStairBlock.withFluidState(state, Fluids.EMPTY.defaultFluidState());
-            } else if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
-                dry = state.setValue(BlockStateProperties.WATERLOGGED, false);
-                if (dry.hasProperty(AncientWaterlogging.ANCIENT_OCEAN_LOGGED)) {
-                    dry = dry.setValue(AncientWaterlogging.ANCIENT_OCEAN_LOGGED, false);
-                }
-            } else if (state.getBlock() instanceof LiquidBlock) {
-                dry = Blocks.AIR.defaultBlockState();
-            } else if (state.getBlock() instanceof BucketPickup pickup) {
-                return !pickup.pickupBlock(level, pos, state).isEmpty();
-            } else {
-                // Aquatic plants have water as their intrinsic fluid state and cannot survive dry.
-                dry = state.canBeReplaced() ? Blocks.AIR.defaultBlockState() : state;
-            }
-            return dry != state && level.setBlock(pos, dry, Block.UPDATE_ALL);
+        private Ballot(ServerPlayer owner, BlockPos holder, InteractionHand hand) {
+            this.owner = owner.getUUID();
+            this.level = owner.serverLevel();
+            this.holder = holder.immutable();
+            this.hand = hand;
         }
     }
 
-    private static List<BlockPos> coverColumns() {
-        List<BlockPos> columns = new ArrayList<>();
-        for (int x = -COVER_RADIUS; x <= COVER_RADIUS; x++) {
-            for (int z = -COVER_RADIUS; z <= COVER_RADIUS; z++) {
-                if (x != 0 || z != 0) columns.add(new BlockPos(x, 0, z));
-            }
-        }
-        columns.sort(Comparator.comparingInt(pos -> pos.getX() * pos.getX() + pos.getZ() * pos.getZ()));
-        return List.copyOf(columns);
+    private record VoteCount(int yes, int cast, int total) {
+        private static final VoteCount CLOSED = new VoteCount(0, 0, 0);
     }
-
-    private static void coverVisibleGround(ServerLevel level, Ritual ritual) {
-        int start = Math.floorMod((ritual.ticks - 1) * COLUMNS_PER_TICK, COVER_COLUMNS.size());
-        for (int offset = 0; offset < COLUMNS_PER_TICK; offset++) {
-            BlockPos column = COVER_COLUMNS.get((start + offset) % COVER_COLUMNS.size());
-            int x = Mth.floor(ritual.x) + column.getX();
-            int z = Mth.floor(ritual.z) + column.getZ();
-            if (!level.hasChunkAt(new BlockPos(x, 0, z))) continue;
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos target = new BlockPos(x, y, z);
-            if (level.getBlockState(target.below()).is(ModBlocks.CURSED_SAND_LAYER.get())) target = target.below();
-            if (level.getBlockState(target.below()).is(ModBlocks.CURSED_SAND.get())) continue;
-            BlockState current = level.getBlockState(target);
-            if (current.is(ModBlocks.CURSED_SAND_LAYER.get())) {
-                int layers = Math.min(3, current.getValue(CursedSandLayerBlock.LAYERS) + 1);
-                level.setBlock(target, current.setValue(CursedSandLayerBlock.LAYERS, layers),
-                        Block.UPDATE_CLIENTS);
-                rememberStormSand(level, target);
-            } else if (current.isAir() || current.canBeReplaced()) {
-                level.setBlock(target, ModBlocks.CURSED_SAND_LAYER.get().defaultBlockState(),
-                        Block.UPDATE_CLIENTS);
-                rememberStormSand(level, target);
-            }
-        }
-    }
-
-    private static void spawnSandstorm(ServerLevel level, Ritual ritual) {
-        if ((ritual.ticks & 1) != 0) return;
-        BlockParticleOption particle = new BlockParticleOption(
-                ParticleTypes.FALLING_DUST, ModBlocks.CURSED_SAND.get().defaultBlockState());
-        level.sendParticles(particle, ritual.x, ritual.y + 3.0D, ritual.z,
-                180, 5.0D, 4.0D, 5.0D, 0.18D);
-
-        if (ritual.ticks < FINAL_FALL_TICK) for (int count = 0; count < 3; count++) {
-            // A coprime stride scatters the visible rain while visiting every nearby column.
-            // Three drops per two ticks keep the active entity count bounded.
-            int rainIndex = ((ritual.ticks / 2 - 1) * 3 + count) * 109;
-            BlockPos column = RAIN_COLUMNS.get(Math.floorMod(rainIndex, RAIN_COLUMNS.size()));
-            int x = Mth.floor(ritual.x) + column.getX();
-            int z = Mth.floor(ritual.z) + column.getZ();
-            BlockPos spawn = new BlockPos(x, Mth.floor(ritual.y) + 10 + level.random.nextInt(4), z);
-            if (level.getBlockState(spawn).isAir()) {
-                FallingBlockEntity falling = FallingBlockEntity.fall(level, spawn,
-                        ModBlocks.CURSED_SAND_LAYER.get().defaultBlockState());
-                falling.dropItem = false;
-            }
-        }
-    }
-
-    /** A single five-block-wide sheet, lowered beneath any roof over the player. */
-    public static void spawnFinalSand(ServerLevel level, BlockPos playerFeet) {
-        int fallHeight = Math.min(playerFeet.getY() + 9, level.getMaxBuildHeight() - 1);
-        for (int y = playerFeet.getY() + 2; y <= fallHeight; y++) {
-            if (!level.getBlockState(new BlockPos(playerFeet.getX(), y, playerFeet.getZ())).isAir()) {
-                fallHeight = y - 1;
-                break;
-            }
-        }
-        BlockPos center = new BlockPos(playerFeet.getX(), fallHeight, playerFeet.getZ());
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -2; z <= 2; z++) {
-                BlockPos pos = center.offset(x, 0, z);
-                if (!level.getBlockState(pos).isAir()) continue;
-                BlockState sand = ModBlocks.CURSED_SAND.get().defaultBlockState();
-                FallingBlockEntity falling = FallingBlockEntity.fall(level, pos, sand);
-                falling.dropItem = false;
-            }
-        }
-    }
-
-    public static void finishObstructedFall(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        Vec3 eye = player.getEyePosition();
-        BlockPos source = BlockPos.containing(eye);
-        while (!level.getBlockState(source).isAir() && source.getY() < level.getMaxBuildHeight()) {
-            source = source.above();
-        }
-        FallingBlockEntity falling = FallingBlockEntity.fall(level, source,
-                ModBlocks.CURSED_SAND.get().defaultBlockState());
-        falling.dropItem = false;
-        // Entity overlap supplies the last falling block without replacing the obstruction.
-        falling.setPos(eye.x, eye.y - 0.25D, eye.z);
-        falling.setStartPos(BlockPos.containing(eye));
-    }
+    private record EggHalves(BlockPos left, BlockPos right, Direction axis) { }
 
     private static final class Ritual {
-        private final BlockPos portalCenter;
-        private final double x;
-        private final double y;
-        private final double z;
-        private final ResourceKey<Level> dimension;
-        private int ticks;
-        private final float initialPitch;
-        private final float yaw;
-        private boolean finalBlockSpawned;
-        private boolean buried;
-        private final ChunkPos arrivalChunk;
-        private BlockPos arrival;
-        private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> pendingArrival;
-        private final RuinEvaporation evaporation;
-        private final Set<Long> stormSand = new HashSet<>();
+        private final ServerLevel level;
+        private final Scene scene;
+        private final BlockPos porch;
+        private final List<BlockPos> frames;
+        private final Set<UUID> players;
+        private final Map<UUID, Vec3> insidePositions = new HashMap<>();
+        private boolean landed;
 
-        private Ritual(ServerPlayer player, BlockPos portalCenter) {
-            this.dimension = player.level().dimension();
-            this.portalCenter = portalCenter.immutable();
-            this.x = player.getX();
-            this.y = player.getY();
-            this.z = player.getZ();
-            this.initialPitch = player.getXRot();
-            this.yaw = player.getYRot();
-            BoundingBox bounds = battlegroundBounds(player.serverLevel(), portalCenter);
-            this.evaporation = bounds == null ? null : new RuinEvaporation(bounds);
-            BlockPos origin = player.getServer().overworld().getSharedSpawnPos();
-            this.arrivalChunk = new ChunkPos(new BlockPos(
-                    origin.getX() + player.getRandom().nextInt(2_000_001) - 1_000_000, 0,
-                    origin.getZ() + player.getRandom().nextInt(2_000_001) - 1_000_000));
-        }
-
-        private void prepareArrival(ServerPlayer player) {
-            ServerLevel target = player.getServer().getLevel(ModDimensions.ENDLESS_SANDS_LEVEL);
-            if (target == null) return;
-            var source = target.getChunkSource();
-            source.addRegionTicket(ARRIVAL_TICKET, arrivalChunk, 1, player.getUUID());
-            if (arrival != null) return;
-            if (pendingArrival == null) {
-                ChunkHolder holder = ((BattlegroundChunkMapAccessor) source.chunkMap)
-                        .endlessSands$updatingChunk(arrivalChunk.toLong());
-                if (holder == null || holder.getTicketLevel() > ChunkLevel.byStatus(ChunkStatus.FULL)) return;
-                pendingArrival = holder.getOrScheduleFuture(ChunkStatus.FULL, source.chunkMap);
-                return;
-            }
-            if (!pendingArrival.isDone()) return;
-            try {
-                ChunkAccess chunk = pendingArrival.join().left().orElse(null);
-                if (chunk != null) {
-                    int x = arrivalChunk.getMiddleBlockX();
-                    int z = arrivalChunk.getMiddleBlockZ();
-                    arrival = new BlockPos(x, target.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-                }
-            } catch (RuntimeException error) {
-                LogUtils.getLogger().error("Could not prepare ritual arrival; retrying", error);
-            }
-            pendingArrival = null;
-        }
-
-        private void releaseArrival(ServerPlayer player) {
-            ServerLevel source = player.getServer().getLevel(dimension);
-            if (source != null && evaporation != null) evaporation.release(source);
-            ServerLevel target = player.getServer().getLevel(ModDimensions.ENDLESS_SANDS_LEVEL);
-            if (target != null) target.getChunkSource().removeRegionTicket(ARRIVAL_TICKET, arrivalChunk, 1, player.getUUID());
+        private Ritual(ServerLevel level, Scene scene, BlockPos porch, List<BlockPos> frames, Set<UUID> players) {
+            this.level = level;
+            this.scene = scene;
+            this.porch = porch;
+            this.frames = frames;
+            this.players = players;
         }
     }
 }

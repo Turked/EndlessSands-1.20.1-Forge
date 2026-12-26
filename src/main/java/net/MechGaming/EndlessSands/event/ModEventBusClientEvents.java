@@ -8,6 +8,8 @@ import net.MechGaming.EndlessSands.client.screen.ZenioniteBeaconScreen;
 import net.MechGaming.EndlessSands.client.screen.ZenioniteChargerScreen;
 import net.MechGaming.EndlessSands.client.render.ZenioniteBatteryRenderer;
 import net.MechGaming.EndlessSands.client.render.ZenioniteBeaconRenderer;
+import net.MechGaming.EndlessSands.client.render.ZenioniteChargerRenderer;
+import net.MechGaming.EndlessSands.client.render.SacrificeHologramRenderer;
 import net.MechGaming.EndlessSands.client.render.ZenioniteStairRenderer;
 import net.MechGaming.EndlessSands.client.render.BlueprintRenderer;
 import net.MechGaming.EndlessSands.block.entity.ModBlockEntities;
@@ -70,6 +72,10 @@ public class ModEventBusClientEvents {
                 ModBlockEntities.ZENIONITE_BATTERY.get(), ZenioniteBatteryRenderer::new);
         event.registerBlockEntityRenderer(
                 ModBlockEntities.ZENIONITE_BEACON.get(), ZenioniteBeaconRenderer::new);
+        event.registerBlockEntityRenderer(
+                ModBlockEntities.ZENIONITE_CHARGER.get(), ZenioniteChargerRenderer::new);
+        event.registerBlockEntityRenderer(
+                ModBlockEntities.ZENIONITE_SACRIFICE_HOLDER.get(), SacrificeHologramRenderer::new);
         event.registerBlockEntityRenderer(
                 ModBlockEntities.ZENIONITE_STAIRS.get(), ZenioniteStairRenderer::new);
         event.registerEntityRenderer(ModEntities.POCKET_SAND_PROJECTILE.get(), ThrownItemRenderer::new);

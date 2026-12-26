@@ -46,12 +46,18 @@ public class ModItemTagGenerator extends ItemTagsProvider {
                 ModItems.RAW_VULTURE_MEAT.get()
         );
 
+        this.tag(ModTags.Items.IS_FRAGMENT)
+                .add(Items.DRAGON_EGG, Items.NETHER_STAR)
+                .addTag(ModTags.Items.ELDER_EYES
+        );
+
         this.tag(ModTags.Items.IS_SUN_GEAR).add(ModItems.TWIG_HAT.get());
         this.tag(ModTags.Items.DOES_GIVE_SHADE).add(ModItems.TWIG_HAT.get());
         this.tag(ModTags.Items.IS_SHADE).add(ModItems.TWIG_HAT.get());
 
         this.tag(ModTags.Items.ELDER_EYES)
                 .addOptional(ModItems.ELDER_EYE.getId())
-                .addOptional(ResourceLocation.fromNamespaceAndPath("upgrade_aquatic", "elder_eye"));
+                .addOptional(ResourceLocation.fromNamespaceAndPath("upgrade_aquatic", "elder_eye")
+        );
     }
 }

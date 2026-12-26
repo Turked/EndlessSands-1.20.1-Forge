@@ -18,9 +18,10 @@ import javax.annotation.Nullable;
 
 public final class LinedStairData {
     public static final String ORIGINAL_STAIR_TAG = "OriginalStair";
-    public static final ResourceLocation FALLBACK_STAIR_ID = new ResourceLocation("minecraft", "sandstone_stairs");
+    public static final String NO_BLUEPRINT_TAG = "NoBattletowerBlueprint";
+    public static final ResourceLocation FALLBACK_STAIR_ID = ResourceLocation.fromNamespaceAndPath("minecraft", "sandstone_stairs");
     private static final ResourceLocation LINED_STAIR_ID =
-            new ResourceLocation(EndlessSands.MOD_ID, "lined_stairs");
+            ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "lined_stairs");
 
     private LinedStairData() {
     }

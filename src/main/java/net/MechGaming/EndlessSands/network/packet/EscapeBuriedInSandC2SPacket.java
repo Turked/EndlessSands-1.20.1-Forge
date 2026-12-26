@@ -39,11 +39,10 @@ public final class EscapeBuriedInSandC2SPacket {
         context.enqueueWork(() -> {
             ServerPlayer player = context.getSender();
 
-            if (player == null
-                    || !BuriedInSandState.isActive(player)
-                    || !player.level().dimension().equals(
-                    ModDimensions.ENDLESS_SANDS_LEVEL
-            )) {
+            if (player == null) return;
+            if (!BuriedInSandState.isActive(player)
+                    || !player.level().dimension().equals(ModDimensions.ENDLESS_SANDS_LEVEL)) {
+                ModMessages.sendToPlayer(new EndBuriedInSandS2CPacket(player.getId()), player);
                 return;
             }
 

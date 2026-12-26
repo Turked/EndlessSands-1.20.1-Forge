@@ -4,8 +4,13 @@ import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.config.EndlessSandsConfig;
 import net.MechGaming.EndlessSands.effect.BuriedInSandState;
 import net.MechGaming.EndlessSands.entity.custom.VultureEntity;
+import net.MechGaming.EndlessSands.glyph.CraftingKnowledge;
+import net.MechGaming.EndlessSands.glyph.Glyph;
+import net.MechGaming.EndlessSands.glyph.GlyphUnlocks;
+import net.MechGaming.EndlessSands.glyph.ZenioniteKnowledge;
 import net.MechGaming.EndlessSands.network.ModMessages;
 import net.MechGaming.EndlessSands.network.packet.BeginBuriedInSandS2CPacket;
+import net.MechGaming.EndlessSands.network.packet.EndBuriedInSandS2CPacket;
 import net.MechGaming.EndlessSands.util.ExpandedInventoryHelper;
 import net.MechGaming.EndlessSands.util.FarOffVoiceQuest;
 import net.MechGaming.EndlessSands.worldgen.dimension.ModDimensions;
@@ -14,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -71,14 +77,14 @@ public class ModEvents {
             float questX = voiceRoot.getDisplay().getX() + 1.0F;
             float voiceY = voiceRoot.getDisplay().getY();
             float questY = voiceY - 1.0F;
-            setAdvancementLocation(advancementManager.getAdvancement(advancementId("craft_a_translator")),
-                    questX, voiceY);
-            setAdvancementLocation(advancementManager.getAdvancement(advancementId("a_far_off_voice_ii")),
-                    questX + 1.0F, voiceY);
-            setAdvancementLocation(advancementManager.getAdvancement(advancementId("a_far_off_voice_iii")),
-                    questX + 2.0F, voiceY);
-            setAdvancementLocation(advancementManager.getAdvancement(advancementId("a_far_off_voice_iv")),
-                    questX + 3.0F, voiceY);
+            String[] conversation = {"craft_a_translator", "translate_the_message", "a_far_off_voice_ii",
+                    "translate_the_message_ii", "a_far_off_voice_iii", "translate_the_message_iii",
+                    "a_far_off_voice_iv"};
+            for (int i = 0; i < conversation.length; i++) {
+                setAdvancementLocation(advancementManager.getAdvancement(advancementId(conversation[i])),
+                        questX + i, voiceY);
+            }
+            questX = voiceRoot.getDisplay().getX();
             setAdvancementLocation(advancementManager.getAdvancement(advancementId("slay_the_champion")),
                     questX, questY);
             setAdvancementLocation(advancementManager.getAdvancement(advancementId("collect_that_fragment")),
@@ -91,10 +97,12 @@ public class ModEvents {
                     questX + 1.0F, questY);
             setAdvancementLocation(advancementManager.getAdvancement(advancementId("discover_ruins")),
                     questX + 2.0F, questY);
-            setAdvancementLocation(advancementManager.getAdvancement(advancementId("free_me")),
-                    questX + 4.0F, questY);
             setAdvancementLocation(advancementManager.getAdvancement(advancementId("restore_the_battlegrounds")),
+                    questX + 4.0F, questY);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("go_to_ruins")),
                     questX + 3.0F, questY);
+            setAdvancementLocation(advancementManager.getAdvancement(advancementId("free_me")),
+                    questX + 5.0F, questY);
         }
 
         Advancement root = advancementManager.getAdvancement(
@@ -191,9 +199,19 @@ public class ModEvents {
 
         FarOffVoiceQuest.queueGreeting(serverPlayer);
 
+        if (serverPlayer.isAlive() && hasPendingEndlessRespawn(serverPlayer)) {
+            finishEndlessRespawn(serverPlayer);
+            return;
+        }
+
         if (serverPlayer.level().dimension().equals(ModDimensions.ENDLESS_SANDS_LEVEL)) {
-            ExpandedInventoryHelper.unlock(serverPlayer);
+            grantEntryGlyphs(serverPlayer);
             awardEndlessSandsRoot(serverPlayer);
+        } else if (ExpandedInventoryHelper.isUnlocked(serverPlayer)) {
+            grantEntryGlyphs(serverPlayer);
+        } else {
+            CraftingKnowledge.removeLockedRecipes(serverPlayer);
+            ZenioniteKnowledge.sync(serverPlayer);
         }
 
         if (!EndlessSandsConfig.BORN_OF_THE_SAND.get()){
@@ -258,12 +276,19 @@ public class ModEvents {
 
     @SubscribeEvent
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer serverPlayer)
-                || !event.getTo().equals(ModDimensions.ENDLESS_SANDS_LEVEL)) {
-            return;
-        }
+        if (!(event.getEntity() instanceof ServerPlayer serverPlayer)) return;
+        if (event.getTo().equals(ModDimensions.ENDLESS_SANDS_LEVEL)) grantEntryGlyphs(serverPlayer);
+        else ZenioniteKnowledge.sync(serverPlayer);
+    }
 
-        ExpandedInventoryHelper.unlock(serverPlayer);
+    private static void grantEntryGlyphs(ServerPlayer player){
+        ExpandedInventoryHelper.unlock(player);
+        GlyphUnlocks.grant(player, Glyph.EXPANDED_INVENTORY);
+        GlyphUnlocks.grant(player, Glyph.EXPANDED_CRAFTING_GRID);
+        GlyphUnlocks.grant(player, Glyph.CRAFTING_KNOWLEDGE);
+        GlyphUnlocks.grant(player, Glyph.ZENIONITE_KNOWLEDGE);
+        ZenioniteKnowledge.sync(player);
+        CraftingKnowledge.awardRecipes(player);
     }
 
     @SubscribeEvent
@@ -272,6 +297,7 @@ public class ModEvents {
             return;
         }
 
+        ZenioniteKnowledge.sync(serverPlayer);
         boolean shouldRandomRespawn = serverPlayer.level().dimension().equals(ModDimensions.ENDLESS_SANDS_LEVEL)
                 || serverPlayer.getPersistentData().getBoolean(RESPAWN_IN_ENDLESS_SANDS);
 
@@ -279,16 +305,28 @@ public class ModEvents {
             return;
         }
 
-        CompoundTag data = serverPlayer.getPersistentData();
-        boolean teleported = data.contains(ENDLESS_SANDS_RESPAWN_POS)
-                ? teleportToEndlessSpawn(serverPlayer, BlockPos.of(data.getLong(ENDLESS_SANDS_RESPAWN_POS)))
-                : teleportToRandomEndlessSpawn(serverPlayer);
-        if (teleported) {
-            serverPlayer.getPersistentData().remove(
-                    RESPAWN_IN_ENDLESS_SANDS
-            );
-            serverPlayer.getPersistentData().remove(ENDLESS_SANDS_RESPAWN_POS);
+        // PlayerList fires the event before the connection starts referring to the replacement player.
+        // An immediate connection teleport would move the discarded player and leave the client waiting.
+        MinecraftServer server = serverPlayer.serverLevel().getServer();
+        server.tell(new TickTask(server.getTickCount(), () -> {
+            if (serverPlayer.connection.player == serverPlayer && serverPlayer.isAlive()) {
+                finishEndlessRespawn(serverPlayer);
+            }
+        }));
+    }
+
+    static boolean finishEndlessRespawn(ServerPlayer player) {
+        CompoundTag data = player.getPersistentData();
+        boolean arrived = data.contains(ENDLESS_SANDS_RESPAWN_POS)
+                ? teleportToEndlessSpawn(player, BlockPos.of(data.getLong(ENDLESS_SANDS_RESPAWN_POS)))
+                : teleportToRandomEndlessSpawn(player);
+        if (arrived) {
+            data.remove(RESPAWN_IN_ENDLESS_SANDS);
+            data.remove(ENDLESS_SANDS_RESPAWN_POS);
+        } else {
+            ModMessages.sendToPlayer(new EndBuriedInSandS2CPacket(player.getId()), player);
         }
+        return arrived;
     }
 
     @SubscribeEvent
@@ -372,7 +410,11 @@ public class ModEvents {
         return teleportToEndlessSpawn(player, spawnPos);
     }
 
-    private static boolean prepareRandomEndlessRespawn(ServerPlayer player) {
+    static boolean hasPendingEndlessRespawn(ServerPlayer player) {
+        return player.getPersistentData().getBoolean(RESPAWN_IN_ENDLESS_SANDS);
+    }
+
+    public static boolean prepareRandomEndlessRespawn(ServerPlayer player) {
         MinecraftServer server = player.getServer();
         ServerLevel endlessLevel = server.getLevel(ModDimensions.ENDLESS_SANDS_LEVEL);
         if (endlessLevel == null) {
@@ -399,19 +441,21 @@ public class ModEvents {
             return false;
         }
 
-        player.teleportTo(
-                endlessLevel,
-                spawnPos.getX() + 0.5D,
-                spawnPos.getY(),
-                spawnPos.getZ() + 0.5D,
-                player.getYRot(),
-                player.getXRot()
-        );
-
-        if (player.level() != endlessLevel
-                || player.distanceToSqr(Vec3.atBottomCenterOf(spawnPos)) > 1.0E-6D) {
-            return false;
+        if (player.level() != endlessLevel || !player.blockPosition().equals(spawnPos)) {
+            player.teleportTo(
+                    endlessLevel,
+                    spawnPos.getX() + 0.5D,
+                    spawnPos.getY(),
+                    spawnPos.getZ() + 0.5D,
+                    player.getYRot(),
+                    player.getXRot()
+            );
+            if (player.level() != endlessLevel
+                    || player.distanceToSqr(Vec3.atBottomCenterOf(spawnPos)) > 1.0E-6D) {
+                return false;
+            }
         }
+        DragonEggSacrificeEvents.playerArrivedInEndlessSands(player);
 
         player.setRespawnPosition(
                 ModDimensions.ENDLESS_SANDS_LEVEL,
@@ -421,7 +465,7 @@ public class ModEvents {
                 false
         );
 
-        ExpandedInventoryHelper.unlock(player);
+        grantEntryGlyphs(player);
         awardEndlessSandsRoot(player);
         BuriedInSandState.activate(player);
         ModMessages.sendToPlayer(

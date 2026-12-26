@@ -32,5 +32,8 @@ public class ModSoundDefinitionsProvider extends SoundDefinitionsProvider {
         add(ModSounds.MORSE_CODE_TONE, definition().with(sound(
                 ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "item/morse_code_tone")
         )));
+        add(ModSounds.PHARAOH_PRISON_RECHARGED, definition().with(sound(
+                ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "block/pharaoh_prison_recharged")
+        )));
     }
 }

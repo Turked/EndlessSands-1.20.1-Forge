@@ -1,6 +1,6 @@
 package net.MechGaming.EndlessSands.mixin;
 
-import net.MechGaming.EndlessSands.util.FarOffVoiceQuest;
+import net.MechGaming.EndlessSands.advancement.QuestAdvancementVisibility;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.server.advancements.AdvancementVisibilityEvaluator;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,8 +18,8 @@ public abstract class QuestAdvancementVisibilityMixin {
                                                               Predicate<Advancement> completed,
                                                               AdvancementVisibilityEvaluator.Output output,
                                                               CallbackInfo callback) {
-        if (FarOffVoiceQuest.evaluateVisibility(advancement.getRoot(), completed, output)) {
-            callback.cancel();
-        }
+        if (!QuestAdvancementVisibility.manages(advancement)) return;
+        QuestAdvancementVisibility.evaluate(advancement.getRoot(), completed, output);
+        callback.cancel();
     }
 }

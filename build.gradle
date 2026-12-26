@@ -112,6 +112,14 @@ minecraft {
             property 'forge.enabledGameTestNamespaces', mod_id
         }
 
+        editBattleTower {
+            parent minecraft.runs.getByName('client')
+            workingDirectory project.file('run-battletower')
+            property 'endlesssands.battletowerEditor', 'true'
+            property 'endlesssands.battletowerExport', project.file(
+                    'src/main/resources/data/endless_sands/structures/battleground_ruins.nbt').absolutePath
+        }
+
         server {
             property 'forge.enabledGameTestNamespaces', mod_id
             args '--nogui'
@@ -132,6 +140,11 @@ minecraft {
             args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
         }
     }
+}
+
+tasks.register('editBattleTower') {
+    group = 'forge runs'
+    dependsOn 'runEditBattleTower'
 }
 
 mixin {
@@ -183,6 +196,12 @@ dependencies {
 // When "copyIdeResources" is enabled, this will also run before the game launches in IDE environments.
 // See https://docs.gradle.org/current/dsl/org.gradle.language.jvm.tasks.ProcessResources.html
 tasks.named('processResources', ProcessResources).configure {
+    exclude('.cache/**')
+    // Dev launches load resources directly rather than reading the reobfuscated jar.
+    dependsOn tasks.named('compileJava')
+    from(layout.buildDirectory.file('tmp/compileJava/compileJava-refmap.json')) {
+        rename { "${mod_id}.refmap.json" }
+    }
     var replaceProperties = [
             minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
             forge_version: forge_version, forge_version_range: forge_version_range,
@@ -199,6 +218,14 @@ tasks.named('processResources', ProcessResources).configure {
 
 // Example for how to get properties into the manifest for reading at runtime.
 tasks.named('jar', Jar).configure {
+    exclude('.cache/**')
+    from('License.md')
+    from('docs/third-party') {
+        into('META-INF/third-party')
+    }
+    filesMatching("${mod_id}.refmap.json") {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
     manifest {
         attributes([
                 'Specification-Title'     : mod_id,

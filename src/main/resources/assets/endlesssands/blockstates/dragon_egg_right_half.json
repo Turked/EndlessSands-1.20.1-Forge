@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "along_z=false": {
+      "model": "endlesssands:block/dragon_egg_right_half"
+    },
+    "along_z=true": {
+      "model": "endlesssands:block/dragon_egg_right_half",
+      "y": 90
+    }
+  }
+}

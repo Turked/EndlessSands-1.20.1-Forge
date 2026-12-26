@@ -1,5 +1,7 @@
 package net.MechGaming.EndlessSands.block.custom;
 
+import net.MechGaming.EndlessSands.fluid.RestrictedFluidBuckets;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.MechGaming.EndlessSands.block.entity.ModBlockEntities;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity;
@@ -149,6 +151,7 @@ public class ZenioniteStairBlock extends StairBlock implements EntityBlock {
         for (Lane lane : Lane.values()) {
             FluidState fluid = stair.getFluid(lane);
             if (fluid.isSource()) {
+                if (RestrictedFluidBuckets.shattersBucket(fluid)) return ItemStack.EMPTY;
                 stair.setFluid(lane, Fluids.EMPTY.defaultFluidState());
                 return new ItemStack(fluid.getType().getBucket());
             }
@@ -224,6 +227,10 @@ public class ZenioniteStairBlock extends StairBlock implements EntityBlock {
             FluidState stored = stair.getFluid(lane);
             if (!stored.isSource()) {
                 return InteractionResult.FAIL;
+            }
+            if (RestrictedFluidBuckets.shattersBucket(stored)) {
+                RestrictedFluidBuckets.shatter(level, pos, held);
+                return InteractionResult.sidedSuccess(level.isClientSide);
             }
             if (!level.isClientSide) {
                 ItemStack filled = new ItemStack(stored.getType().getBucket());

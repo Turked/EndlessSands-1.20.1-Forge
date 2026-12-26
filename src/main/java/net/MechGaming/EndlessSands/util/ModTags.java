@@ -72,6 +72,9 @@ public class ModTags {
                     )
             );
         }
+
+        // Items that are fragments aka boss drops
+        public static final TagKey<Item> IS_FRAGMENT = tag("is_fragment");
     }
 
     public static class Structures {

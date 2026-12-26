@@ -38,6 +38,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.common.data.ForgeAdvancementProvider;
+import net.minecraftforge.event.entity.player.AdvancementEvent;
 import net.minecraftforge.registries.RegistryObject;
 
 import java.util.List;
@@ -116,36 +117,41 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                     saver,
                     existingFileHelper
             );
-            // Parents place the nodes on the tree; the conversation still awards each word
-            // directly, so owning a translator is never required to decode a clue.
+
+            Advancement translatedKill = translation(craftTranslator, "translate_the_message",
+                    ModItems.TRANSLATE_MESSAGE_ADVANCEMENT_ICON.get(), saver, existingFileHelper);
             Advancement secondWord = simpleAdvancement(
-                    craftTranslator,
+                    translatedKill,
                     "a_far_off_voice_ii",
                     Items.PAPER,
                     Component.translatable("advancements.endlesssands.a_far_off_voice_ii.title"),
-                    translatedDescription("a_far_off_voice_ii", COOL_BLUE),
+                    replyDescription("a_far_off_voice_ii", COOL_BLUE),
                     "decoded_kill",
                     new ImpossibleTrigger.TriggerInstance(),
                     saver,
                     existingFileHelper
             );
+            Advancement translatedThe = translation(secondWord, "translate_the_message_ii",
+                    ModItems.TRANSLATE_MESSAGE_II_ADVANCEMENT_ICON.get(), saver, existingFileHelper);
             Advancement thirdWord = simpleAdvancement(
-                    secondWord,
+                    translatedThe,
                     "a_far_off_voice_iii",
                     Items.PAPER,
                     Component.translatable("advancements.endlesssands.a_far_off_voice_iii.title"),
-                    translatedDescription("a_far_off_voice_iii", COOL_BLUE),
+                    replyDescription("a_far_off_voice_iii", COOL_BLUE),
                     "decoded_the",
                     new ImpossibleTrigger.TriggerInstance(),
                     saver,
                     existingFileHelper
             );
-            simpleAdvancement(
-                    thirdWord,
+            Advancement translatedBoss = translation(thirdWord, "translate_the_message_iii",
+                    ModItems.TRANSLATE_MESSAGE_III_ADVANCEMENT_ICON.get(), saver, existingFileHelper);
+            Advancement fourthWord = simpleAdvancement(
+                    translatedBoss,
                     "a_far_off_voice_iv",
                     Items.PAPER,
                     Component.translatable("advancements.endlesssands.a_far_off_voice_iv.title"),
-                    translatedDescription("a_far_off_voice_iv", PURPLE),
+                    replyDescription("a_far_off_voice_iv", PURPLE),
                     "decoded_boss",
                     new ImpossibleTrigger.TriggerInstance(),
                     saver,
@@ -153,7 +159,7 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
             );
 
             Advancement slayChampion = Advancement.Builder.advancement()
-                    .parent(farOffVoiceRoot)
+                    .parent(fourthWord)
                     .display(
                             Items.DIAMOND_SWORD,
                             Component.translatable("advancements.endlesssands.slay_the_champion.title"),
@@ -164,7 +170,7 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                                             COOL_BLUE
                                     )),
                             null,
-                            FrameType.CHALLENGE,
+                            FrameType.TASK,
                             true,
                             true,
                             false
@@ -199,7 +205,7 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                     .display(Items.NETHERITE_SWORD,
                             Component.translatable("advancements.endlesssands.defeat_the_big_three.title"),
                             translatedDescription("defeat_the_big_three", ORANGE),
-                            null, FrameType.CHALLENGE, true, true, false)
+                            null, FrameType.TASK, true, true, false)
                     .addCriterion("elder_guardian", bossKill(EntityType.ELDER_GUARDIAN))
                     .addCriterion("wither", bossKill(EntityType.WITHER))
                     .addCriterion("ender_dragon", bossKill(EntityType.ENDER_DRAGON))
@@ -251,17 +257,21 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                             .append(Component.translatable("advancements.endlesssands.discover_ruins.instructions")
                                     .withStyle(style -> style.withColor(ORANGE))),
                     "located_battleground_ruins",
-                    PlayerTrigger.TriggerInstance.located(
-                            LocationPredicate.Builder.location()
-                                    .setStructure(ModStructures.BATTLEGROUND_RUINS)
-                                    .build()
-                    ),
+                    new ImpossibleTrigger.TriggerInstance(),
                     saver,
                     existingFileHelper
             );
 
+            Advancement goToRuins = simpleAdvancement(
+                    discoverRuins, "go_to_ruins", ModBlocks.ZENIONITE_PORTAL_FRAME.get(),
+                    Component.translatable("advancements.endlesssands.go_to_ruins.title"),
+                    Component.translatable("advancements.endlesssands.go_to_ruins.description", "x", "z")
+                            .withStyle(style -> style.withColor(ORANGE)),
+                    "reached_ruins", new ImpossibleTrigger.TriggerInstance(), saver, existingFileHelper
+            );
+
             Advancement restoreBattlegrounds = Advancement.Builder.advancement()
-                    .parent(discoverRuins)
+                    .parent(goToRuins)
                     .display(Items.SANDSTONE_STAIRS,
                             Component.translatable("advancements.endlesssands.restore_the_battlegrounds.title"),
                             translatedDescription("restore_the_battlegrounds", PURPLE)
@@ -270,7 +280,7 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                                                     Component.translatable("advancements.endlesssands.restore_the_battlegrounds.liquid_lines_stairs")
                                                             .withStyle(style -> style.withItalic(true)))
                                             .withStyle(style -> style.withColor(ORANGE))),
-                            null, FrameType.TASK, false, false, false)
+                            null, FrameType.TASK, true, true, false)
                     .addCriterion("discovered_ruins", new ImpossibleTrigger.TriggerInstance())
                     .save(saver, modLoc("restore_the_battlegrounds"), existingFileHelper);
 
@@ -279,7 +289,7 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                     "free_me",
                     ModItems.PHARAOH_ADVANCEMENT_ICON.get(),
                     // Vanilla tooltip width follows title width; invisible padding gives the ritual instructions more room.
-                    Component.translatable("advancements.endlesssands.free_me.title").append(" ".repeat(24)),
+                    Component.translatable("advancements.endlesssands.free_me.title"),
                     Component.translatable("advancements.endlesssands.free_me.description",
                             colored("(an Elder Eye)", ORANGE), colored("(a Nether Star)", ORANGE))
                             .withStyle(style -> style.withColor(PURPLE)),
@@ -456,6 +466,20 @@ public class ModAdvancementProvider extends ForgeAdvancementProvider {
                     saver,
                     existingFileHelper
             );
+        }
+
+        private static Advancement translation(Advancement parent, String path, Item icon,
+                                               Consumer<Advancement> saver, ExistingFileHelper files) {
+            return simpleAdvancement(parent, path, icon,
+                    Component.translatable("advancements.endlesssands." + path + ".title"),
+                    translatedDescription(path, ORANGE),
+                    "translated_message", new ImpossibleTrigger.TriggerInstance(), saver, files);
+        }
+
+        private static Component replyDescription(String path, TextColor color) {
+            return translatedDescription(path, color).append("\n")
+                    .append(Component.translatable("advancements.endlesssands." + path + ".instructions")
+                            .withStyle(style -> style.withColor(ORANGE)));
         }
 
         private static Advancement simpleAdvancement(

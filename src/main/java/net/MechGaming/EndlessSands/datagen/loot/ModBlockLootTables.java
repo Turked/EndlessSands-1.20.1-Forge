@@ -35,8 +35,6 @@ public class ModBlockLootTables extends BlockLootSubProvider {
 
         this.dropSelf(ModBlocks.ROTTED_STAIRS.get());
         this.dropSelf(ModBlocks.ZENIONITE.get());
-        this.dropSelf(ModBlocks.ZENIONITE_BEACON.get());
-        this.dropSelf(ModBlocks.ZENIONITE_STAIRS.get());
         this.dropSelf(ModBlocks.ROTTED_BUTTON.get());
         this.dropSelf(ModBlocks.ROTTED_PRESSURE_PLATE.get());
         this.dropSelf(ModBlocks.ROTTED_TRAPDOOR.get());
@@ -45,10 +43,14 @@ public class ModBlockLootTables extends BlockLootSubProvider {
         this.dropSelf(ModBlocks.ROTTED_WALL.get());
 
         this.dropSelf(ModBlocks.CURSED_COBBLED_SAPROLITE.get());
+        this.dropSelf(ModBlocks.CURSED_COBBLED_SAPROLITE_STAIRS.get());
+        this.dropSelf(ModBlocks.CURSED_COBBLED_SAPROLITE_WALL.get());
+        this.add(ModBlocks.CURSED_COBBLED_SAPROLITE_SLAB.get(), this::createSlabItemTable);
         this.dropSelf(ModBlocks.DEEP_CRYSTAL_ROCK.get());
         this.dropSelf(ModBlocks.LOWER_CRUST_ROCK.get());
         this.dropSelf(ModBlocks.CRYSTAL_ROCK.get());
         this.dropSelf(ModBlocks.CURSED_BEDROCK.get());
+        this.dropSelf(ModBlocks.CURSED_QUICKSAND.get());
 
         this.add(ModBlocks.ROTTED_SLAB.get(),
                 block -> createSlabItemTable(ModBlocks.ROTTED_SLAB.get()));

@@ -11,6 +11,7 @@ import net.MechGaming.EndlessSands.fluid.FluidConversion;
 import net.MechGaming.EndlessSands.fluid.ModFluids;
 import net.MechGaming.EndlessSands.item.ModItems;
 import net.MechGaming.EndlessSands.util.AncientWaterlogging;
+import net.MechGaming.EndlessSands.worldgen.BattlegroundJourneyData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -37,6 +38,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FlowingFluid;
@@ -217,9 +220,9 @@ public final class FluidGameTests {
                     "Waterlogged source did not convert its connected waterfall");
             helper.assertTrue(eye.getItem().getCount() == 1, "Logged conversion consumed the wrong item count");
             ItemStack bucket = ((BucketPickup) block).pickupBlock(helper.getLevel(), helper.absolutePos(pos), converted);
-            helper.assertTrue(bucket.is(ModItems.ANCIENT_OCEAN_WATER_BUCKET.get())
-                            && helper.getBlockState(pos).is(block) && helper.getBlockState(pos).getFluidState().isEmpty(),
-                    "Picking up converted logged water lost the fluid identity or host block");
+            helper.assertTrue(bucket.isEmpty() && helper.getBlockState(pos).equals(converted),
+                    "Converted logged water could be collected");
+            place(helper, pos, host.setValue(BlockStateProperties.WATERLOGGED, false));
             FluidConversion.tryConvert(eye);
             helper.assertTrue(!eye.isRemoved() && eye.getItem().getCount() == 1,
                     "A dry host block consumed an Elder Eye");
@@ -253,7 +256,7 @@ public final class FluidGameTests {
         place(helper, falling, original.getFlowing(8, true).createLegacyBlock());
         place(helper, otherSource, LinedStairBlock.withFluidState(stairState, original.getSource(false)));
         LinedStairBlockEntity host = (LinedStairBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(source));
-        ResourceLocation stairId = new ResourceLocation("minecraft", "stone_brick_stairs");
+        ResourceLocation stairId = ResourceLocation.fromNamespaceAndPath("minecraft", "stone_brick_stairs");
         host.setOriginalStairId(stairId);
         ItemEntity failed = drop(helper, flowing, new ItemStack(trigger));
         FluidConversion.tryConvert(failed);
@@ -278,8 +281,8 @@ public final class FluidGameTests {
         helper.assertTrue(helper.getBlockState(falling).getFluidState().getType() == converted.getFlowing()
                         && helper.getBlockState(falling).getValue(LiquidBlock.LEVEL) == 8,
                 "Conversion did not continue from a lined stair into its waterfall");
-        helper.assertTrue(helper.getBlockState(otherSource).getFluidState().getType() == (lava ? converted : original),
-                "Connected logged sources did not follow their fluid's conversion rule");
+        helper.assertTrue(helper.getBlockState(otherSource).getFluidState().getType() == converted,
+                "The adjacent logged source did not convert");
         helper.assertTrue(item.getItem().getCount() == 1, "Logged conversion did not consume exactly one item");
         helper.succeed();
     }
@@ -349,8 +352,8 @@ public final class FluidGameTests {
             helper.assertTrue(filled.getFluidState().getType() == ModFluids.ANCIENT_OCEAN_WATER.get(),
                     "Extinguishing " + block + " turned Ancient Ocean Water into ordinary water");
             helper.assertTrue(((BucketPickup) block).pickupBlock(helper.getLevel(), helper.absolutePos(target), filled)
-                            .is(ModItems.ANCIENT_OCEAN_WATER_BUCKET.get()),
-                    "Waterlogged " + block + " returned the wrong water bucket");
+                            .isEmpty(),
+                    "Waterlogged " + block + " yielded a creative-only bucket");
         }
         helper.succeed();
     }
@@ -364,11 +367,15 @@ public final class FluidGameTests {
         BlockPos falling = flowing.below();
         BlockPos otherSource = source.south();
         BlockPos disconnected = source.north().west();
+        BlockPos terminalSource = flowing.east();
+        BlockPos beyondTerminal = terminalSource.east();
         place(helper, source, vanilla.defaultBlockState());
         place(helper, flowing, vanilla.defaultBlockState().setValue(LiquidBlock.LEVEL, 4));
         place(helper, falling, vanilla.defaultBlockState().setValue(LiquidBlock.LEVEL, 8));
         place(helper, otherSource, vanilla.defaultBlockState());
         place(helper, disconnected, vanilla.defaultBlockState().setValue(LiquidBlock.LEVEL, 3));
+        place(helper, terminalSource, vanilla.defaultBlockState());
+        place(helper, beyondTerminal, vanilla.defaultBlockState());
         ItemEntity drop = drop(helper, source, new ItemStack(trigger, 2));
         drop.tick(); // Exercise the actual item-tick hook, not just the conversion helper.
         FluidConversion.advanceConversions(helper.getLevel());
@@ -377,8 +384,9 @@ public final class FluidGameTests {
                 && helper.getBlockState(flowing).getValue(LiquidBlock.LEVEL) == 4, "Flow depth was not preserved");
         helper.assertTrue(helper.getBlockState(falling).is(converted)
                 && helper.getBlockState(falling).getValue(LiquidBlock.LEVEL) == 8, "Falling flow did not convert");
-        helper.assertTrue(helper.getBlockState(otherSource).is(lava ? converted : vanilla),
-                "Connected sources did not follow their fluid's conversion rule");
+        helper.assertTrue(helper.getBlockState(otherSource).is(converted), "The adjacent source did not convert");
+        helper.assertTrue(helper.getBlockState(terminalSource).is(converted), "The source at the end of the flow did not convert");
+        helper.assertTrue(helper.getBlockState(beyondTerminal).is(vanilla), "Conversion spread beyond the extra source block");
         helper.assertTrue(helper.getBlockState(disconnected).is(vanilla), "Disconnected flow was converted");
         helper.assertTrue(drop.getItem().getCount() == 1, "Conversion must consume exactly one item");
         helper.succeed();
@@ -405,7 +413,7 @@ public final class FluidGameTests {
     }
 
     @GameTest(template = "empty", batch = "reskinned_fluids")
-    public static void bucketsRoundTripAndWaterlog(GameTestHelper helper) {
+    public static void creativeBucketsPlaceButCannotBeRefilled(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         for (Item bucket : new Item[]{ModItems.ANCIENT_OCEAN_WATER_BUCKET.get(), ModItems.STAR_TOUCHED_LAVA_BUCKET.get()}) {
             place(helper, pos, Blocks.AIR.defaultBlockState());
@@ -416,7 +424,8 @@ public final class FluidGameTests {
                     "Bucket failed to place its fluid");
             BlockState state = helper.getBlockState(pos);
             ItemStack result = ((BucketPickup) state.getBlock()).pickupBlock(helper.getLevel(), helper.absolutePos(pos), state);
-            helper.assertTrue(result.is(bucket), "Picking up the source returned the wrong bucket");
+            helper.assertTrue(result.isEmpty() && helper.getBlockState(pos).equals(state),
+                    "Attempted pickup yielded a creative-only bucket or removed its source");
             helper.assertTrue(stack.getCraftingRemainingItem().is(Items.BUCKET), "Empty bucket remainder missing");
         }
         BlockState slab = Blocks.OAK_SLAB.defaultBlockState();
@@ -428,8 +437,98 @@ public final class FluidGameTests {
         BlockState logged = helper.getBlockState(pos);
         helper.assertTrue(logged.getFluidState().getType() == ModFluids.ANCIENT_OCEAN_WATER.get()
                         && ((BucketPickup) logged.getBlock()).pickupBlock(helper.getLevel(), helper.absolutePos(pos), logged)
-                        .is(ModItems.ANCIENT_OCEAN_WATER_BUCKET.get()),
-                "Ancient water changed identity when bucketed through a waterlogged slab");
+                        .isEmpty(),
+                "A waterlogged slab yielded a creative-only bucket");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "battlegroundLiquidPlacement")
+    public static void battlegroundEvaporatesPlacedSourcesButAllowsBoundaryDispensersAndFlow(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos boundary = helper.absolutePos(new BlockPos(3, 2, 3));
+        BlockPos inside = boundary.west();
+        String dataName = "endlesssands_battleground_journey";
+        var original = BattlegroundJourneyData.get(level);
+        level.getDataStorage().set(dataName, new BattlegroundJourneyData());
+        var data = BattlegroundJourneyData.get(level);
+        data.unlock();
+        data.reserve(new BattlegroundJourneyData.Plan(boundary.getX() - 7, boundary.getZ() - 33,
+                level.getSeaLevel(), Direction.NORTH, true));
+        try {
+            for (int dy : new int[]{0, 80}) {
+                BlockPos pos = inside.above(dy);
+                level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                for (Item item : new Item[]{Items.WATER_BUCKET, Items.LAVA_BUCKET,
+                        ModItems.ANCIENT_OCEAN_WATER_BUCKET.get(), ModItems.STAR_TOUCHED_LAVA_BUCKET.get()}) {
+                    ItemStack bucket = new ItemStack(item);
+                    helper.assertTrue(((BucketItem) item).emptyContents(null, level, pos, null, bucket)
+                                    && level.getBlockState(pos).isAir(),
+                            "A placed source survived inside the cylinder at height " + pos.getY() + ": " + item);
+                }
+            }
+
+            BlockState slab = Blocks.OAK_SLAB.defaultBlockState();
+            level.setBlockAndUpdate(inside, slab);
+            helper.assertTrue(((BucketItem) Items.WATER_BUCKET).emptyContents(null, level, inside, null,
+                            new ItemStack(Items.WATER_BUCKET)) && level.getBlockState(inside).equals(slab),
+                    "The ward let a bucket bypass evaporation by waterlogging a block");
+
+            level.setBlockAndUpdate(inside, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(boundary, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(inside.below(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(boundary.below(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(boundary.north(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(boundary.south(), Blocks.STONE.defaultBlockState());
+
+            BlockPos dispenserPos = boundary.east();
+            BlockState dispenserState = Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.WEST);
+            level.setBlockAndUpdate(dispenserPos, dispenserState);
+            if (level.getBlockEntity(dispenserPos) instanceof DispenserBlockEntity dispenser) {
+                dispenser.setItem(0, new ItemStack(Items.WATER_BUCKET));
+                dispenserState.tick(level, dispenserPos, level.random);
+                helper.assertTrue(dispenser.getItem(0).is(Items.BUCKET) && level.getFluidState(boundary).isSource(),
+                        "A dispenser on the exact boundary could not release water");
+            } else {
+                throw new IllegalStateException("Could not create the test dispenser");
+            }
+            level.getFluidState(boundary).tick(level, boundary);
+            FluidState flow = level.getFluidState(inside);
+            helper.assertTrue(flow.is(FluidTags.WATER) && !flow.isSource(),
+                    "Ordinary water could not flow from the boundary into the radius");
+
+            level.setBlockAndUpdate(boundary, dispenserState);
+            if (level.getBlockEntity(boundary) instanceof DispenserBlockEntity insideDispenser) {
+                insideDispenser.setItem(0, new ItemStack(Items.WATER_BUCKET));
+                dispenserState.tick(level, boundary, level.random);
+                helper.assertTrue(insideDispenser.getItem(0).is(Items.BUCKET) && !level.getFluidState(inside).isSource(),
+                        "A dispenser inside the radius bypassed evaporation or lost its empty bucket");
+            } else {
+                throw new IllegalStateException("Could not move the test dispenser");
+            }
+        } finally {
+            level.getDataStorage().set(dataName, original);
+            BattlegroundJourneyData.get(level);
+            original.setDirty();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void emptyBucketShattersWithoutDrainingSource(GameTestHelper helper) {
+        BlockPos relative = new BlockPos(2, 2, 3);
+        BlockPos target = helper.absolutePos(relative);
+        var player = helper.makeMockSurvivalPlayer();
+        player.moveTo(target.getX() + 0.5D, target.getY() + 0.5D - player.getEyeHeight(),
+                target.getZ() - 1.5D, 0.0F, 0.0F);
+        for (var block : java.util.List.of(ModBlocks.ANCIENT_OCEAN_WATER.get(), ModBlocks.STAR_TOUCHED_LAVA.get())) {
+            place(helper, relative, block.defaultBlockState());
+            var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+            player.setItemInHand(hand, new ItemStack(Items.BUCKET, 2));
+            var result = Items.BUCKET.use(helper.getLevel(), player, hand);
+            helper.assertTrue(result.getObject().is(Items.BUCKET) && result.getObject().getCount() == 1,
+                    "Scooping a restricted source did not break exactly one bucket");
+            helper.assertTrue(helper.getBlockState(relative).is(block), "The broken bucket drained the source");
+        }
         helper.succeed();
     }
 

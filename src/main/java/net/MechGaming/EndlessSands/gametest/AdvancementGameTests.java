@@ -1,29 +1,40 @@
 package net.MechGaming.EndlessSands.gametest;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.Lifecycle;
+import io.netty.buffer.Unpooled;
 import net.MechGaming.EndlessSands.EndlessSands;
+import net.MechGaming.EndlessSands.advancement.AdvancementType;
+import net.MechGaming.EndlessSands.advancement.QuestAdvancementVisibility;
 import net.MechGaming.EndlessSands.entity.ModEntities;
 import net.MechGaming.EndlessSands.event.ModEvents;
 import net.MechGaming.EndlessSands.item.ModItems;
 import net.MechGaming.EndlessSands.util.ExpandedInventoryHelper;
 import net.MechGaming.EndlessSands.util.FarOffVoiceQuest;
 import net.MechGaming.EndlessSands.worldgen.dimension.ModDimensions;
-import net.MechGaming.EndlessSands.worldgen.structure.ModStructures;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementList;
+import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.ImpossibleTrigger;
 import net.minecraft.advancements.critereon.KilledTrigger;
-import net.minecraft.advancements.critereon.SerializationContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.advancements.AdvancementVisibilityEvaluator;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,14 +42,20 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -47,6 +64,24 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class AdvancementGameTests {
     private AdvancementGameTests() {
+    }
+
+    @GameTest(template = "empty")
+    public static void endlessSandsDimensionsAreStable(GameTestHelper helper) {
+        var dimensions = helper.getLevel().getServer().registryAccess().registryOrThrow(Registries.LEVEL_STEM);
+        helper.assertTrue(dimensions.containsKey(ModDimensions.ENDLESS_SANDS_LEVEL_STEM)
+                        && dimensions.containsKey(ModDimensions.PRISON_REALM_LEVEL_STEM),
+                "The stability check needs both custom dimensions");
+        helper.assertTrue(new WorldDimensions(dimensions).bake(dimensions).lifecycle() == Lifecycle.stable(),
+                "The base game and Endless Sands dimensions still caused the experimental lifecycle");
+        var foreign = new MappedRegistry<LevelStem>(Registries.LEVEL_STEM, Lifecycle.stable());
+        var overworld = dimensions.getOrThrow(LevelStem.OVERWORLD);
+        foreign.register(ResourceKey.create(Registries.LEVEL_STEM,
+                        ResourceLocation.fromNamespaceAndPath("other_mod", "test_dimension")),
+                new LevelStem(overworld.type(), overworld.generator()), Lifecycle.stable());
+        helper.assertTrue(new WorldDimensions(dimensions).bake(foreign.freeze()).lifecycle() == Lifecycle.experimental(),
+                "An unrelated custom dimension lost its experimental classification");
+        helper.succeed();
     }
 
     @GameTest(template = "empty")
@@ -61,9 +96,17 @@ public final class AdvancementGameTests {
         Advancement bigThree = advancement(helper, "defeat_the_big_three");
         Advancement heir = advancement(helper, "defeat_the_first_heir");
         Advancement ruins = advancement(helper, "discover_ruins");
+        Advancement goToRuins = advancement(helper, "go_to_ruins");
         Advancement freeMe = advancement(helper, "free_me");
         Advancement restore = advancement(helper, "restore_the_battlegrounds");
 
+        helper.assertTrue(AdvancementType.forId(root.getId()) == AdvancementType.COPPER
+                        && AdvancementType.forId(firstFragment.getId()) == AdvancementType.IRON
+                        && AdvancementType.forId(fragments.getId()) == AdvancementType.IRON
+                        && AdvancementType.forId(champion.getId()) == AdvancementType.GOLD
+                        && AdvancementType.forId(bigThree.getId()) == AdvancementType.DIAMOND
+                        && AdvancementType.forId(heir.getId()) == AdvancementType.DIAMOND,
+                "The champion branch did not use the assigned task ranks");
         helper.assertTrue(root.getDisplay().getIcon().is(Items.PAPER)
                         && root.getDisplay().shouldShowToast() && !root.getDisplay().isHidden(),
                 "The first voice quest must have a visible paper-icon advancement toast");
@@ -72,15 +115,17 @@ public final class AdvancementGameTests {
         helper.assertTrue(restore.getDisplay().getIcon().is(Items.SANDSTONE_STAIRS),
                 "Restore the battlegrounds did not use vanilla sandstone stairs");
 
-        helper.assertTrue(champion.getParent() == root && bigThree.getParent() == champion
+        helper.assertTrue(champion.getParent() == advancement(helper, "a_far_off_voice_iv") && bigThree.getParent() == champion
                         && firstFragment.getParent() == champion && fragments.getParent() == firstFragment
                         && heir.getParent() == champion && ruins.getParent() == heir
-                        && restore.getParent() == ruins && freeMe.getParent() == restore,
+                        && goToRuins.getParent() == ruins && restore.getParent() == goToRuins && freeMe.getParent() == restore,
                 "The generated quest parents did not preserve the main chain and fragment branch");
 
         float mainY = champion.getDisplay().getY();
+        helper.assertTrue(champion.getDisplay().getX() == root.getDisplay().getX(),
+                "Slay the Champion must start in the first column");
         float nextX = champion.getDisplay().getX();
-        for (Advancement quest : new Advancement[]{heir, ruins, restore, freeMe}) {
+        for (Advancement quest : new Advancement[]{heir, ruins, goToRuins, restore, freeMe}) {
             nextX += 1.0F;
             helper.assertTrue(quest.getDisplay().getX() == nextX && quest.getDisplay().getY() == mainY,
                     "Main quest " + quest.getId() + " was not in sequence on the champion's row");
@@ -94,17 +139,21 @@ public final class AdvancementGameTests {
                 "The fragment branch did not follow the champion on the row above the Big 3");
         helper.assertTrue(freeMe.getDisplay().getIcon().is(ModItems.PHARAOH_ADVANCEMENT_ICON.get()),
                 "Free Me did not use the Pharaoh character icon");
-        helper.assertTrue(freeMe.getDisplay().getTitle().getString().endsWith(" ".repeat(24)),
-                "Free Me lost the invisible title spacing that widens its tooltip");
+        helper.assertTrue(freeMe.getDisplay().getTitle().getSiblings().isEmpty(),
+                "Free Me has text appended to its translated title");
         Advancement secondWord = advancement(helper, "a_far_off_voice_ii");
         Advancement thirdWord = advancement(helper, "a_far_off_voice_iii");
         Advancement fourthWord = advancement(helper, "a_far_off_voice_iv");
         Advancement translator = advancement(helper, "craft_a_translator");
-        helper.assertTrue(translator.getParent() == root && secondWord.getParent() == translator
-                        && thirdWord.getParent() == secondWord && fourthWord.getParent() == thirdWord,
-                "The translator and Morse clues did not have a continuous display chain");
+        Advancement translateKill = advancement(helper, "translate_the_message");
+        Advancement translateThe = advancement(helper, "translate_the_message_ii");
+        Advancement translateBoss = advancement(helper, "translate_the_message_iii");
+        Advancement parent = root;
         float voiceX = root.getDisplay().getX();
-        for (Advancement quest : new Advancement[]{translator, secondWord, thirdWord, fourthWord}) {
+        for (Advancement quest : new Advancement[]{translator, translateKill, secondWord, translateThe,
+                thirdWord, translateBoss, fourthWord}) {
+            helper.assertTrue(quest.getParent() == parent, "Incorrect prerequisite for " + quest.getId());
+            parent = quest;
             voiceX += 1.0F;
             helper.assertTrue(quest.getDisplay().getX() == voiceX
                             && quest.getDisplay().getY() == root.getDisplay().getY()
@@ -146,11 +195,22 @@ public final class AdvancementGameTests {
             FarOffVoiceQuest.answer(player, "skill and killing");
             helper.assertTrue(!player.getAdvancements().getOrStartProgress(second).isDone(),
                     "Out-of-order chat or a word fragment incorrectly advanced the conversation");
+            FarOffVoiceQuest.answer(player, "KILL");
+            helper.assertTrue(!player.getAdvancements().getOrStartProgress(second).isDone(),
+                    "Chat bypassed the translator prerequisite");
+            equipTranslator(player);
+            Advancement translateKill = advancement(helper, "translate_the_message");
+            Advancement translateThe = advancement(helper, "translate_the_message_ii");
+            Advancement translateBoss = advancement(helper, "translate_the_message_iii");
+            FarOffVoiceQuest.translated(player, "K I L L");
+            helper.assertTrue(player.getAdvancements().getOrStartProgress(translateKill).isDone()
+                            && visibleQuests(root, player).contains(second),
+                    "Translating KILL with spaces did not reveal the second voice quest");
             FarOffVoiceQuest.answer(player, "I think it means KILL!");
             FarOffVoiceQuest.answer(player, "Kill");
             helper.assertTrue(player.getAdvancements().getOrStartProgress(second).isDone()
                             && !player.getAdvancements().getOrStartProgress(third).isDone()
-                            && visibleQuests(root, player).equals(Set.of(root, translator, second)),
+                            && visibleQuests(root, player).equals(Set.of(root, translator, translateKill, second, translateThe)),
                     "Decoding Kill did not reveal only the second conversation node");
             FarOffVoiceQuest.disconnected(player);
             FarOffVoiceQuest.queueGreeting(player);
@@ -163,25 +223,25 @@ public final class AdvancementGameTests {
             FarOffVoiceQuest.answer(player, "another");
             helper.assertTrue(!player.getAdvancements().getOrStartProgress(third).isDone(),
                     "The letters 'the' inside another word counted as an answer");
+            FarOffVoiceQuest.translated(player, "K I L L T H E");
             FarOffVoiceQuest.answer(player, "Is THE the next word?");
             FarOffVoiceQuest.answer(player, "the");
             helper.assertTrue(messages.equals(List.of("<A Far Off Voice> -.- .. .-.. .-..",
                             "<A Far Off Voice> - .... .", "<A Far Off Voice> - .... .",
                             "<A Far Off Voice> -... --- ... ...")),
                     "The conversation did not send exactly one clue for Kill, The, and Boss");
-            helper.assertTrue(visibleQuests(root, player).equals(Set.of(root, translator, second, third))
+            helper.assertTrue(visibleQuests(root, player).equals(Set.of(root, translator, translateKill, second, translateThe, third, translateBoss))
                             && !player.getAdvancements().getOrStartProgress(fourth).isDone(),
                     "Reading the Boss clue revealed the champion before actually decoding it");
             FarOffVoiceQuest.answer(player, "embossed and bosses");
             helper.assertTrue(!player.getAdvancements().getOrStartProgress(fourth).isDone(),
                     "A fragment of another word incorrectly counted as decoding Boss");
+            FarOffVoiceQuest.translated(player, "B O S S");
             FarOffVoiceQuest.answer(player, "It says kill the BOSS!");
             FarOffVoiceQuest.answer(player, "boss");
             helper.assertTrue(player.getAdvancements().getOrStartProgress(fourth).isDone()
-                            && visibleQuests(root, player).equals(Set.of(root, translator, second, third, fourth, champion)),
+                            && visibleQuests(root, player).equals(Set.of(root, translator, translateKill, second, translateThe, third, translateBoss, fourth, champion)),
                     "Decoding Boss did not finish the conversation and reveal the unearned champion quest");
-            helper.assertTrue(!player.getAdvancements().getOrStartProgress(translator).isDone(),
-                    "The conversation required or automatically awarded the optional translator advancement");
             helper.assertTrue(!player.getAdvancements().getOrStartProgress(champion).isDone()
                             && !champion.getDisplay().isHidden(),
                     "Decoding the clue either awarded a boss kill or left the revealed quest hidden on the client");
@@ -241,9 +301,10 @@ public final class AdvancementGameTests {
         ResourceLocation recipeId = ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "morse_code_device");
         try {
             FarOffVoiceQuest.greet(player);
-            FarOffVoiceQuest.answer(player, "kill");
-            FarOffVoiceQuest.answer(player, "the");
-            FarOffVoiceQuest.answer(player, "boss");
+            equipTranslator(player);
+            translateAndAnswer(player, "kill");
+            translateAndAnswer(player, "the");
+            translateAndAnswer(player, "boss");
             var recipe = player.server.getRecipeManager().byKey(recipeId).orElseThrow();
             player.resetRecipes(List.of(recipe));
             helper.assertTrue(!player.getRecipeBook().contains(recipeId),
@@ -264,7 +325,7 @@ public final class AdvancementGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void translatorInventoryQuestIsOptionalAndRequiresTheDevice(GameTestHelper helper) {
+    public static void translatorInventoryQuestRequiresTheDevice(GameTestHelper helper) {
         ServerPlayer player = conversationPlayer(helper, new ArrayList<>());
         try {
             FarOffVoiceQuest.greet(player);
@@ -284,8 +345,9 @@ public final class AdvancementGameTests {
                             advancement(helper, "a_far_off_voice_ii")).isDone(),
                     "Obtaining the translator incorrectly decoded the first clue");
             helper.assertTrue(visibleQuests(advancement(helper, "a_far_off_voice"), player)
-                            .equals(Set.of(advancement(helper, "a_far_off_voice"), translator)),
-                    "Crafting the optional translator exposed the champion or an undecoded clue");
+                            .equals(Set.of(advancement(helper, "a_far_off_voice"), translator,
+                                    advancement(helper, "translate_the_message"))),
+                    "Crafting a translator did not reveal just the first translation");
         } finally {
             FarOffVoiceQuest.disconnected(player);
             player.getAdvancements().stopListening();
@@ -346,23 +408,30 @@ public final class AdvancementGameTests {
                             EntityPredicate.createContext(player, zombie),
                             helper.getLevel().damageSources().playerAttack(player)),
                     "An ordinary mob incorrectly counted as a champion");
-            var wither = EntityType.WITHER.create(helper.getLevel());
-            helper.assertTrue(wither != null, "The boss criterion test could not create a Wither");
-            CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(player, wither,
+            var dragon = EntityType.ENDER_DRAGON.create(helper.getLevel());
+            helper.assertTrue(dragon != null, "The boss criterion test could not create an Ender Dragon");
+            CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(player, dragon,
                     helper.getLevel().damageSources().playerAttack(player));
+            Advancement root = advancement(helper, "a_far_off_voice");
             Advancement champion = advancement(helper, "slay_the_champion");
+            Advancement heir = advancement(helper, "defeat_the_first_heir");
+            Advancement lastMessage = advancement(helper, "a_far_off_voice_iv");
             helper.assertTrue(player.getAdvancements().getOrStartProgress(champion).isDone()
-                            && !player.getAdvancements().getOrStartProgress(
-                            advancement(helper, "a_far_off_voice_iv")).isDone(),
+                            && player.getAdvancements().getOrStartProgress(heir).isDone()
+                            && !player.getAdvancements().getOrStartProgress(lastMessage).isDone(),
                     "A real boss kill incorrectly depended on completing the Morse conversation");
-            Set<Advancement> visible = visibleQuests(advancement(helper, "a_far_off_voice"), player);
-            helper.assertTrue(visible.contains(champion)
-                            && visible.contains(advancement(helper, "defeat_the_first_heir"))
-                            && visible.contains(advancement(helper, "defeat_the_big_three"))
-                            && visible.contains(advancement(helper, "collect_that_fragment"))
-                            && !visible.contains(advancement(helper, "collect_fragments"))
-                            && !visible.contains(advancement(helper, "discover_ruins")),
-                    "A boss kill failed to reveal the next quests or exposed the later ruins quest too soon");
+            Set<Advancement> visible = visibleQuests(root, player);
+            helper.assertTrue(visible.equals(Set.of(root, advancement(helper, "craft_a_translator"), champion, heir,
+                            advancement(helper, "collect_that_fragment"), advancement(helper, "defeat_the_big_three"),
+                            advancement(helper, "discover_ruins"))),
+                    "Finishing the bosses did not reveal both completed tasks and exactly their next steps");
+
+            var update = roundTrip(new ClientboundUpdateAdvancementsPacket(
+                    false, syncedQuests(root, player), Set.of(), Map.of()));
+            var clientTree = new AdvancementList();
+            clientTree.add(update.getAdded());
+            helper.assertTrue(visible.stream().allMatch(quest -> clientTree.get(quest.getId()) != null),
+                    "An earned quest or its next step could not be built from the synced advancement tree");
         } finally {
             player.getAdvancements().stopListening();
         }
@@ -374,6 +443,8 @@ public final class AdvancementGameTests {
         List<String> messages = new ArrayList<>();
         ServerPlayer player = conversationPlayer(helper, messages);
         FarOffVoiceQuest.greet(player);
+        equipTranslator(player);
+        FarOffVoiceQuest.translated(player, "KILL");
         messages.add("<MorseQuestTest> The word is kill.");
         FarOffVoiceQuest.queueAnswer(player, "The word is kill.");
         FarOffVoiceQuest.tick(player);
@@ -393,6 +464,89 @@ public final class AdvancementGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void everySavedQuestRevealsItselfAndItsNextSteps(GameTestHelper helper) throws IOException {
+        var server = helper.getLevel().getServer();
+        var manager = server.getAdvancements();
+        var quests = manager.getAllAdvancements().stream()
+                .filter(quest -> EndlessSands.MOD_ID.equals(quest.getId().getNamespace()) && quest.getDisplay() != null)
+                .toList();
+        helper.assertTrue(quests.stream().map(quest -> quest.getRoot()).distinct().count() >= 2,
+                "The save regression did not load both quest trees");
+
+        var player = conversationPlayer(helper, new ArrayList<>());
+        List<ClientboundUpdateAdvancementsPacket> updates = new ArrayList<>();
+        player.connection = new ServerGamePacketListenerImpl(server, new Connection(PacketFlow.SERVERBOUND), player) {
+            @Override
+            public void send(Packet<?> packet) {
+                if (packet instanceof ClientboundUpdateAdvancementsPacket update) updates.add(update);
+            }
+        };
+        var file = server.getWorldPath(LevelResource.ROOT).resolve("quest-visibility-" + player.getUUID() + ".json");
+        var saved = new PlayerAdvancements(server.getFixerUpper(), server.getPlayerList(), manager, file, player);
+        try {
+            for (Advancement earned : quests) {
+                // Simulate an existing save in which this is the only quest the player earned.
+                Files.deleteIfExists(file);
+                saved.reload(manager);
+                AdvancementProgress earnedProgress = saved.getOrStartProgress(earned);
+                earned.getCriteria().keySet().forEach(earnedProgress::grantProgress);
+                saved.save();
+
+                updates.clear();
+                saved.reload(manager);
+                saved.flushDirty(player);
+                helper.assertTrue(updates.size() == 1 && updates.get(0).shouldReset(),
+                        "The initial sync was missing for saved quest " + earned.getId());
+                ClientboundUpdateAdvancementsPacket update = roundTrip(updates.get(0));
+                var clientTree = new AdvancementList();
+                clientTree.add(update.getAdded());
+                Map<ResourceLocation, AdvancementProgress> clientProgress = update.getProgress();
+                for (var entry : clientProgress.entrySet()) {
+                    Advancement quest = clientTree.get(entry.getKey());
+                    helper.assertTrue(quest != null, "The client could not build advancement " + entry.getKey());
+                    entry.getValue().update(quest.getCriteria(), quest.getRequirements());
+                }
+
+                Set<ResourceLocation> expected = new HashSet<>();
+                expected.add(earned.getId());
+                for (Advancement next : earned.getChildren()) {
+                    if (next.getDisplay() != null) expected.add(next.getId());
+                }
+                Advancement root = earned.getRoot();
+                if (root.getId().getPath().equals("a_far_off_voice")) expected.add(root.getId());
+
+                Set<ResourceLocation> revealed = new HashSet<>();
+                for (Advancement quest : clientTree.getAllAdvancements()) {
+                    if (QuestAdvancementVisibility.manages(quest)
+                            && QuestAdvancementVisibility.isRevealed(quest, prerequisite -> {
+                        AdvancementProgress progress = clientProgress.get(prerequisite.getId());
+                        return progress != null && progress.isDone();
+                    })) {
+                        revealed.add(quest.getId());
+                    }
+                }
+                helper.assertTrue(revealed.equals(expected),
+                        "Saved quest " + earned.getId() + " showed " + revealed + " instead of " + expected);
+            }
+        } finally {
+            saved.stopListening();
+            player.getAdvancements().stopListening();
+            Files.deleteIfExists(file);
+        }
+        helper.succeed();
+    }
+
+    private static ClientboundUpdateAdvancementsPacket roundTrip(ClientboundUpdateAdvancementsPacket update) {
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            update.write(buffer);
+            return new ClientboundUpdateAdvancementsPacket(buffer);
+        } finally {
+            buffer.release();
+        }
+    }
+
+    @GameTest(template = "empty")
     public static void firstFragmentAcceptsAnyOneRelicAndRevealsCollection(GameTestHelper helper) {
         for (var item : List.of(Items.NETHER_STAR, ModItems.ELDER_EYE.get(), Items.DRAGON_EGG)) {
             ServerPlayer player = conversationPlayer(helper, new ArrayList<>());
@@ -408,9 +562,11 @@ public final class AdvancementGameTests {
                 player.getInventory().setItem(1, relic);
                 CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), relic);
                 helper.assertTrue(progress.isDone(), "One " + relic.getDescriptionId() + " did not complete the fragment quest");
-                helper.assertTrue(visibleQuests(advancement(helper, "a_far_off_voice"), player)
-                                .contains(advancement(helper, "collect_fragments")),
-                        "Collecting a single fragment did not reveal Collect Fragments");
+                var visible = visibleQuests(advancement(helper, "a_far_off_voice"), player);
+                helper.assertTrue(visible.contains(firstFragment)
+                                && visible.contains(advancement(helper, "collect_fragments"))
+                                && !visible.contains(advancement(helper, "slay_the_champion")),
+                        "An early fragment did not reveal its own quest and next step while keeping the boss quest hidden");
                 helper.assertTrue(!player.getAdvancements().getOrStartProgress(
                                 advancement(helper, "defeat_the_big_three")).isDone(),
                         "Collecting a fragment incorrectly awarded boss kills");
@@ -444,25 +600,36 @@ public final class AdvancementGameTests {
             helper.assertTrue("0/5".equals(fragments.getProgressText()), "Fragments did not start at 0/5");
             player.getInventory().setItem(0, new ItemStack(ModItems.ELDER_EYE.get()));
             player.getInventory().setItem(1, new ItemStack(Items.NETHER_STAR));
-            FarOffVoiceQuest.updateCollectedFragments(player);
+            player.tickCount = 5;
+            FarOffVoiceQuest.tick(player);
             helper.assertTrue("2/5".equals(fragments.getProgressText()), "One eye and one star did not count as 2/5");
             player.getInventory().setItem(2, new ItemStack(ModItems.ELDER_EYE.get()));
             player.getInventory().setItem(3, new ItemStack(Items.NETHER_STAR));
-            FarOffVoiceQuest.updateCollectedFragments(player);
+            player.tickCount = 10;
+            FarOffVoiceQuest.tick(player);
             helper.assertTrue("4/5".equals(fragments.getProgressText()), "Split stacks did not count as four fragments");
             player.getInventory().setItem(4, new ItemStack(Items.DRAGON_EGG));
-            FarOffVoiceQuest.updateCollectedFragments(player);
+            player.tickCount = 15;
+            FarOffVoiceQuest.tick(player);
             helper.assertTrue(fragments.isDone(), "Two eyes, two stars, and an egg did not complete fragments");
 
             Advancement restore = advancement(helper, "restore_the_battlegrounds");
             helper.assertTrue(!player.getAdvancements().getOrStartProgress(restore).isDone(),
                     "Restore completed before discovering the ruins");
-            player.getAdvancements().award(advancement(helper, "discover_ruins"), "located_battleground_ruins");
+            FarOffVoiceQuest.ruinsHintDelivered(player);
             player.tickCount = 5;
             FarOffVoiceQuest.tick(player);
-            helper.assertTrue(player.getAdvancements().getOrStartProgress(restore).isDone()
-                            && !restore.getDisplay().shouldShowToast() && !restore.getDisplay().shouldAnnounceChat(),
-                    "The informational restoration quest did not complete silently after discovery");
+            helper.assertTrue(FarOffVoiceQuest.needsRuinsArrival(player)
+                            && !player.getAdvancements().getOrStartProgress(restore).isDone(),
+                    "Receiving the ruins coordinates prematurely completed the journey");
+            FarOffVoiceQuest.reachedRuins(player);
+            helper.assertTrue(!FarOffVoiceQuest.shouldSendRuinsHint(player),
+                    "The ruins chat reminder remained active after arrival");
+            player.tickCount = 20;
+            FarOffVoiceQuest.tick(player);
+            helper.assertTrue(!player.getAdvancements().getOrStartProgress(restore).isDone()
+                            && restore.getDisplay().shouldShowToast() && restore.getDisplay().shouldAnnounceChat(),
+                    "Restoration must have both notifications and wait for the channels to be repaired");
         } finally {
             FarOffVoiceQuest.disconnected(player);
             player.getAdvancements().stopListening();
@@ -490,6 +657,21 @@ public final class AdvancementGameTests {
                             .getStyle().getColor().getValue() == 0x55D6FF,
                     "A Morse quest's player thought was not cyan");
         }
+        for (String path : new String[]{"a_far_off_voice_ii", "a_far_off_voice_iii", "a_far_off_voice_iv"}) {
+            Component description = advancement(helper, path).getDisplay().getDescription();
+            helper.assertTrue(description.getSiblings().size() == 2
+                            && description.getSiblings().get(0).getString().equals("\n"),
+                    "The Morse reply hint was not placed on its own line");
+            Component hint = description.getSiblings().get(1);
+            helper.assertTrue(hint.getContents() instanceof TranslatableContents text
+                            && text.getKey().equals("advancements.endlesssands." + path + ".instructions")
+                            && hint.getStyle().getColor() != null && hint.getStyle().getColor().getValue() == 0xFFA500,
+                    "The Morse reply hint was missing or was not orange");
+        }
+        for (String path : new String[]{"translate_the_message", "translate_the_message_ii", "translate_the_message_iii"}) {
+            helper.assertTrue(advancement(helper, path).getDisplay().getDescription().getSiblings().isEmpty(),
+                    "A translation quest still showed a chat reply");
+        }
         helper.assertTrue(advancement(helper, "a_far_off_voice_iv").getDisplay().getDescription()
                         .getStyle().getColor().getValue() == 0xFF55FF,
                 "The final decoded command was not magenta");
@@ -507,6 +689,17 @@ public final class AdvancementGameTests {
         helper.succeed();
     }
 
+    private static void equipTranslator(ServerPlayer player) {
+        var device = new ItemStack(ModItems.MORSE_CODE_DEVICE.get());
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, device);
+        CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), device);
+    }
+
+    private static void translateAndAnswer(ServerPlayer player, String word) {
+        FarOffVoiceQuest.translated(player, word);
+        FarOffVoiceQuest.answer(player, word);
+    }
+
     private static ServerPlayer conversationPlayer(GameTestHelper helper, List<String> messages) {
         var server = helper.getLevel().getServer();
         ServerPlayer player = new ServerPlayer(server, helper.getLevel(),
@@ -522,16 +715,23 @@ public final class AdvancementGameTests {
     }
 
     private static Set<Advancement> visibleQuests(Advancement root, ServerPlayer player) {
-        Set<Advancement> visible = new HashSet<>();
+        Set<Advancement> visible = syncedQuests(root, player);
+        visible.removeIf(quest -> !QuestAdvancementVisibility.isRevealed(quest,
+                prerequisite -> player.getAdvancements().getOrStartProgress(prerequisite).isDone()));
+        return visible;
+    }
+
+    private static Set<Advancement> syncedQuests(Advancement root, ServerPlayer player) {
+        Set<Advancement> synced = new HashSet<>();
         // Exercise the actual server evaluator, including the registered visibility mixin.
         AdvancementVisibilityEvaluator.evaluateVisibility(root,
                 quest -> player.getAdvancements().getOrStartProgress(quest).isDone(),
                 (quest, shown) -> {
                     if (shown) {
-                        visible.add(quest);
+                        synced.add(quest);
                     }
                 });
-        return visible;
+        return synced;
     }
 
     @GameTest(template = "empty")
@@ -561,15 +761,11 @@ public final class AdvancementGameTests {
     @GameTest(template = "empty")
     public static void ruinsDiscoveryAndFreeMeUseTheirActualCompletionEvents(GameTestHelper helper) {
         var discovery = advancement(helper, "discover_ruins").getCriteria().get("located_battleground_ruins");
-        helper.assertTrue(discovery != null && discovery.getTrigger() != null
-                        && discovery.getTrigger().getCriterion().equals(CriteriaTriggers.LOCATION.getId()),
-                "Discover ruins did not listen for structure discovery");
-        var location = discovery.getTrigger().serializeToJson(SerializationContext.INSTANCE)
-                .getAsJsonArray("player").get(0).getAsJsonObject()
-                .getAsJsonObject("predicate").getAsJsonObject("location");
-        helper.assertTrue(location.get("structure").getAsString()
-                        .equals(ModStructures.BATTLEGROUND_RUINS.location().toString()),
-                "Discover ruins pointed to a different structure or namespace");
+        helper.assertTrue(discovery != null && discovery.getTrigger() instanceof ImpossibleTrigger.TriggerInstance,
+                "Discover ruins must be awarded when its coordinates are sent");
+        var arrival = advancement(helper, "go_to_ruins").getCriteria().get("reached_ruins");
+        helper.assertTrue(arrival != null && arrival.getTrigger() instanceof ImpossibleTrigger.TriggerInstance,
+                "Go to ruins must be awarded on arrival");
 
         var freeMe = advancement(helper, "free_me").getCriteria().get("freed_pharaoh");
         helper.assertTrue(freeMe != null && freeMe.getTrigger() instanceof ImpossibleTrigger.TriggerInstance,

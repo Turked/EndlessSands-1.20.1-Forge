@@ -7,7 +7,7 @@ public final class MorseCodeDecoder {
     public static final long DASH_MILLIS = 250;
     public static final long LETTER_GAP_MILLIS = 700;
     public static final long WORD_GAP_MILLIS = 1800;
-    private static final int MAX_TEXT_LENGTH = 48;
+    public static final int MAX_TEXT_LENGTH = 48;
     private static final Map<String, String> ALPHABET = Map.ofEntries(
             Map.entry(".-", "A"), Map.entry("-...", "B"), Map.entry("-.-.", "C"),
             Map.entry("-..", "D"), Map.entry(".", "E"), Map.entry("..-.", "F"),
@@ -62,6 +62,21 @@ public final class MorseCodeDecoder {
 
     public boolean isPressed() {
         return pressed;
+    }
+
+    public String translatedText() {
+        return text.toString().stripTrailing();
+    }
+
+    public static boolean endsWithWord(String text, String expected) {
+        String trimmed = text.stripTrailing();
+        for (int start = 0; start < trimmed.length(); ) {
+            if (trimmed.substring(start).replace(" ", "").equalsIgnoreCase(expected)) return true;
+            int nextSpace = trimmed.indexOf(' ', start);
+            if (nextSpace < 0) break;
+            start = nextSpace + 1;
+        }
+        return false;
     }
 
     public void clear() {

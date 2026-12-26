@@ -19,6 +19,11 @@ public class ModItems {
     private static final DeferredRegister<Item> OPTIONAL_ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, EndlessSands.MOD_ID);
 
+    public static final RegistryObject<Item> BLUEPRINT_TOOL = ITEMS.register("blueprint",
+            () -> new BattletowerMarkerItem(new Item.Properties().stacksTo(1), true));
+    public static final RegistryObject<Item> UN_BLUEPRINT_TOOL = ITEMS.register("un_blueprint",
+            () -> new BattletowerMarkerItem(new Item.Properties().stacksTo(1), false));
+
     public static final RegistryObject<Item> ELDER_EYE = OPTIONAL_ITEMS.register("elder_eye",
             () -> new Item(new Item.Properties()));
 
@@ -117,6 +122,12 @@ public class ModItems {
             advancementIcon("the_sun_is_a_deadly_laser_advancement_icon");
     public static final RegistryObject<Item> TOO_HOT_TO_HANDLE_ADVANCEMENT_ICON =
             advancementIcon("too_hot_to_handle_advancement_icon");
+    public static final RegistryObject<Item> TRANSLATE_MESSAGE_ADVANCEMENT_ICON =
+            advancementIcon("translate_message_advancement_icon");
+    public static final RegistryObject<Item> TRANSLATE_MESSAGE_II_ADVANCEMENT_ICON =
+            advancementIcon("translate_message_ii_advancement_icon");
+    public static final RegistryObject<Item> TRANSLATE_MESSAGE_III_ADVANCEMENT_ICON =
+            advancementIcon("translate_message_iii_advancement_icon");
     public static final RegistryObject<Item> FLOATING_ISLAND_ADVANCEMENT_ICON =
             advancementIcon("floating_island_advancement_icon");
     public static final RegistryObject<Item> VULTURE_ADVANCEMENT_ICON = ITEMS.register("vulture_advancement_icon",

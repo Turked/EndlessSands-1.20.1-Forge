@@ -1,8 +1,8 @@
 package net.MechGaming.EndlessSands.block.custom;
 
 import net.MechGaming.EndlessSands.block.ModBlocks;
-import net.MechGaming.EndlessSands.event.DragonEggSacrificeEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -10,6 +10,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,7 +39,6 @@ public class CursedSandLayerBlock extends FallingBlock {
         super.onRemove(state, level, pos, newState, isMoving);
 
         if (state.getBlock() != newState.getBlock()) {
-            DragonEggSacrificeEvents.forgetStormSand(level, pos);
             if (CursedSandPhysics.shouldReactToSupportRemoval()) {
                 CursedSandPhysics.collapseNearbyAfterSupportChanged(level, pos);
             }
@@ -82,9 +82,7 @@ public class CursedSandLayerBlock extends FallingBlock {
             return;
         }
 
-        if (!CursedSandPhysics.fallStormSandIfUnsupported(level, pos, state)) {
-            super.tick(state, level, pos, random);
-        }
+        super.tick(state, level, pos, random);
     }
 
     @Override
@@ -102,11 +100,36 @@ public class CursedSandLayerBlock extends FallingBlock {
     }
 
     static void setLayerCount(Level level, BlockPos pos, int totalLayers) {
-        if (totalLayers >= 4) {
-            level.setBlock(pos, ModBlocks.CURSED_SAND.get().defaultBlockState(), 3);
-        } else {
-            level.setBlock(pos, ModBlocks.CURSED_SAND_LAYER.get().defaultBlockState()
-                    .setValue(LAYERS, totalLayers), 3);
+        level.setBlock(pos, stateForLayers(totalLayers), Block.UPDATE_ALL);
+    }
+
+    private static BlockState stateForLayers(int totalLayers) {
+        return totalLayers >= 4 ? ModBlocks.CURSED_SAND.get().defaultBlockState()
+                : ModBlocks.CURSED_SAND_LAYER.get().defaultBlockState().setValue(LAYERS, totalLayers);
+    }
+
+    public static boolean depositLayer(ServerLevel level, BlockPos pos) {
+        var existing = level.getBlockState(pos);
+        var below = pos.below();
+        if (!existing.is(ModBlocks.CURSED_SAND_LAYER.get())
+                && (!existing.isAir() || !level.getBlockState(below).isFaceSturdy(level, below, Direction.UP))) {
+            return false;
+        }
+        int layers = existing.is(ModBlocks.CURSED_SAND_LAYER.get()) ? existing.getValue(LAYERS) + 1 : 1;
+        var next = stateForLayers(layers);
+        return level.setBlockAndUpdate(pos, Block.pushEntitiesUp(existing, next, level, pos));
+    }
+
+    public static int depositDepth(BlockState state) {
+        if (state.isAir()) return 0;
+        if (state.is(ModBlocks.CURSED_SAND_LAYER.get())) return state.getValue(LAYERS);
+        return state.is(ModBlocks.CURSED_SAND.get()) ? 4 : -1;
+    }
+
+    public static void rewindDeposit(ServerLevel level, BlockPos pos, int before, int after) {
+        if (depositDepth(level.getBlockState(pos)) == after) {
+            level.setBlock(pos, before == 0 ? Blocks.AIR.defaultBlockState() : stateForLayers(before),
+                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 
@@ -135,15 +158,11 @@ public class CursedSandLayerBlock extends FallingBlock {
         if (replacedState.is(this)) {
             int totalLayers = getLayerCount(replacedState) + fallingLayers;
             setLayerCount(level, pos, totalLayers);
-            if (!fallingEntity.dropItem) DragonEggSacrificeEvents.rememberStormSand(level, pos);
             return;
         }
 
         if (tryGrowLayer(level, pos.below(), fallingLayers)) {
             level.removeBlock(pos, false);
-            if (!fallingEntity.dropItem) DragonEggSacrificeEvents.rememberStormSand(level, pos.below());
-        } else if (!fallingEntity.dropItem) {
-            DragonEggSacrificeEvents.rememberStormSand(level, pos);
         }
     }
 
@@ -153,11 +172,6 @@ public class CursedSandLayerBlock extends FallingBlock {
         int fallingLayers = getLayerCount(fallingEntity.getBlockState());
 
         if (tryGrowLayer(level, pos, fallingLayers) || tryGrowLayer(level, pos.below(), fallingLayers)) {
-            if (!fallingEntity.dropItem) {
-                BlockPos mergedPos = level.getBlockState(pos).is(ModBlocks.CURSED_SAND_LAYER.get())
-                        || level.getBlockState(pos).is(ModBlocks.CURSED_SAND.get()) ? pos : pos.below();
-                DragonEggSacrificeEvents.rememberStormSand(level, mergedPos);
-            }
             return;
         }
 

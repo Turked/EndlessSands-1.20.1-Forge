@@ -1,5 +1,6 @@
 package net.MechGaming.EndlessSands.mixin;
 
+import net.MechGaming.EndlessSands.event.DragonEggSacrificeEvents;
 import net.MechGaming.EndlessSands.util.ExpandedInventoryHelper;
 import net.MechGaming.EndlessSands.util.FarOffVoiceQuest;
 import net.minecraft.network.chat.PlayerChatMessage;
@@ -14,12 +15,40 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerImplMixin {
     @Shadow
     public ServerPlayer player;
+
+    @Shadow
+    private boolean clientIsFloating;
+
+    @Shadow
+    private boolean clientVehicleIsFloating;
+
+    @Redirect(method = "tick", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/level/ServerPlayer;doTick()V"))
+    private void endlessSands$pausePlayerDuringVote(ServerPlayer player) {
+        if (DragonEggSacrificeEvents.isVotePending(player.serverLevel().getServer())) {
+            this.clientIsFloating = false;
+            this.clientVehicleIsFloating = false;
+            player.resetLastActionTime();
+        } else {
+            player.doTick();
+        }
+    }
+
+    @Inject(method = {"handleMovePlayer", "handleMoveVehicle", "handlePlayerInput", "handlePlayerAction",
+            "handleUseItemOn", "handleUseItem", "handleInteract", "handlePlayerCommand", "handleSetCarriedItem",
+            "handleContainerClick", "handleSetCreativeModeSlot"}, at = @At("HEAD"), cancellable = true)
+    private void endlessSands$pauseGameplayInputDuringVote(CallbackInfo callback) {
+        // Let Netty's call reach vanilla's thread handoff so the check runs on the server thread.
+        var server = player.getServer();
+        if (server != null && server.isSameThread() && DragonEggSacrificeEvents.isVotePending(server)) callback.cancel();
+    }
 
     @Inject(method = "handleAcceptTeleportPacket", at = @At(value = "FIELD",
             target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;awaitingPositionFromClient:Lnet/minecraft/world/phys/Vec3;",

@@ -2,7 +2,9 @@ package net.MechGaming.EndlessSands.block.entity;
 
 import net.MechGaming.EndlessSands.block.ModBlocks;
 import net.MechGaming.EndlessSands.block.custom.ZenioniteChargerBlock;
+import net.MechGaming.EndlessSands.glyph.ZenioniteKnowledge;
 import net.MechGaming.EndlessSands.block.custom.ZenioniteStairBlock;
+import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity.Lane;
 import net.MechGaming.EndlessSands.config.EndlessSandsConfig;
 import net.MechGaming.EndlessSands.inventory.ZenioniteChargerMenu;
 import net.MechGaming.EndlessSands.fluid.ModFluids;
@@ -12,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.TagKey;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
@@ -47,6 +50,7 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
     public static final int ZENIONITE_STAIR_COLLECTION_TICKS = 20;
     public static final int PRODUCTION_TICKS = 20;
     public static final int OUTPUT_PER_TRANSFER = 1;
+    private static final int MYSTICAL_RF_PER_CYCLE = 4;
     public static final int ENERGY_CAPACITY = 8;
 
     public static final int WATER_SLOT = 0;
@@ -168,6 +172,10 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
     private int syncedPowerLevel;
     private boolean powerDraining;
     private boolean pharaohGate;
+    private FluidIntake waterIntake = FluidIntake.NONE;
+    private FluidIntake lavaIntake = FluidIntake.NONE;
+    private boolean collectingWater;
+    private boolean collectingLava;
 
     private int transferCooldownTicks;
     private boolean loading;
@@ -220,6 +228,15 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
 
     private void collectNearbyFluids(Level level, BlockPos pos) {
         NearbyFluidInputs inputs = nearbyFluidInputs(level, pos);
+        FluidIntake water = inputs.waterSide();
+        FluidIntake lava = inputs.lavaSide();
+        if (level.getBlockEntity(pos.below()) instanceof ZenioniteChargerBlockEntity upstream) {
+            // Sideways spill around the upper charger can obscure the split channel feeding the stack.
+            if (upstream.collectingWater || !water.isPresent()) water = upstream.waterIntake;
+            if (upstream.collectingLava || !lava.isPresent()) lava = upstream.lavaIntake;
+        }
+        updateIntakes(level, pos, water, lava, inputs.waterEnvironmentalRate() > 0 || inputs.waterStairHalves() > 0,
+                inputs.lavaEnvironmentalRate() > 0 || inputs.lavaStairHalves() > 0);
 
         Fluid requiredWater = requiredWaterFluid();
         Fluid requiredLava = requiredLavaFluid();
@@ -233,6 +250,23 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
                 lavaTank, requiredLava, lavaStairCollectionProgress, inputs.lavaStairHalves());
     }
 
+    private void updateIntakes(Level level, BlockPos pos, FluidIntake water, FluidIntake lava,
+                               boolean waterActive, boolean lavaActive) {
+        if (!water.isPresent() && !lava.isPresent()) {
+            water = waterIntake;
+            lava = lavaIntake;
+        }
+        if (water.equals(waterIntake) && lava.equals(lavaIntake)
+                && collectingWater == waterActive && collectingLava == lavaActive) return;
+        waterIntake = water;
+        lavaIntake = lava;
+        collectingWater = waterActive;
+        collectingLava = lavaActive;
+        setChanged();
+        var state = getBlockState();
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+    }
+
     private int advanceCollection(FluidTank tank, Fluid fluid, int progress, int rate) {
         if (rate <= 0 || tank.getCapacity() - tank.getFluidAmount() < BUCKET_AMOUNT) {
             if (progress != 0) {
@@ -241,6 +275,12 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
             return 0;
         }
 
+        if (pharaohGate) {
+            // A full interval replenishes twenty RF per fed charger, with reserve for interruptions.
+            long collectionTicks = Math.max(PRODUCTION_TICKS, (long) EndlessSandsConfig.getRfTransferIntervalTicks()
+                    * ZenionitePortalFrameBlockEntity.LOSS_INTERVAL_MULTIPLIER / 5);
+            rate = Math.max(rate, (int) ((COLLECTION_TARGET + collectionTicks - 1) / collectionTicks));
+        }
         int nextProgress = Math.min(COLLECTION_TARGET, progress + rate);
         if (nextProgress >= COLLECTION_TARGET) {
             tank.fill(new FluidStack(fluid, BUCKET_AMOUNT), IFluidHandler.FluidAction.EXECUTE);
@@ -287,39 +327,122 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
         boolean lavaFlowing = false;
         int waterStairHalves = 0;
         int lavaStairHalves = 0;
+        int bestWater = 0;
+        int bestLava = 0;
+        FluidIntake waterSide = FluidIntake.NONE;
+        FluidIntake lavaSide = FluidIntake.NONE;
+        Fluid water = requiredWaterFluid();
+        Fluid lava = requiredLavaFluid();
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos neighborPos = pos.relative(direction);
             BlockState neighborState = level.getBlockState(neighborPos);
+            int waterScore = 0;
+            int lavaScore = 0;
+            FluidIntake waterCandidate = new FluidIntake(direction, Direction.UP);
+            FluidIntake lavaCandidate = waterCandidate;
             if (neighborState.getBlock() instanceof ZenioniteStairBlock
                     && level.getBlockEntity(neighborPos) instanceof ZenioniteStairBlockEntity stair) {
-                waterStairHalves += stair.countLoggedHalves(requiredWaterFluid());
-                lavaStairHalves += stair.countLoggedHalves(requiredLavaFluid());
-                continue;
+                int waterHalves = stair.countLoggedHalves(water);
+                int lavaHalves = stair.countLoggedHalves(lava);
+                waterStairHalves += waterHalves;
+                lavaStairHalves += lavaHalves;
+                waterScore = waterHalves > 0 ? waterHalves + 3 : stair.countLoggedHalves(FluidTags.WATER);
+                lavaScore = lavaHalves > 0 ? lavaHalves + 3 : stair.countLoggedHalves(FluidTags.LAVA);
+                if (waterScore > 0) {
+                    waterCandidate = stairIntake(direction, neighborState, stair, water, FluidTags.WATER, waterHalves);
+                }
+                if (lavaScore > 0) {
+                    lavaCandidate = stairIntake(direction, neighborState, stair, lava, FluidTags.LAVA, lavaHalves);
+                }
+            } else {
+                FluidState fluidState = neighborState.getFluidState();
+                if (fluidState.getType().isSame(water)) {
+                    waterSource |= fluidState.isSource();
+                    waterFlowing |= !fluidState.isSource();
+                    waterScore = fluidState.isSource() ? 10 : 3;
+                } else if (fluidState.getType().isSame(lava)) {
+                    lavaSource |= fluidState.isSource();
+                    lavaFlowing |= !fluidState.isSource();
+                    lavaScore = fluidState.isSource() ? 10 : 3;
+                } else if (fluidState.is(FluidTags.WATER)) {
+                    waterScore = 1;
+                } else if (fluidState.is(FluidTags.LAVA)) {
+                    lavaScore = 1;
+                }
             }
-
-            FluidState fluidState = neighborState.getFluidState();
-            if (fluidState.getType().isSame(requiredWaterFluid())) {
-                waterSource |= fluidState.isSource();
-                waterFlowing |= !fluidState.isSource();
-            } else if (fluidState.getType().isSame(requiredLavaFluid())) {
-                lavaSource |= fluidState.isSource();
-                lavaFlowing |= !fluidState.isSource();
+            if (waterScore > 0 && (waterScore > bestWater || waterScore == bestWater && waterCandidate.equals(waterIntake))) {
+                bestWater = waterScore;
+                waterSide = waterCandidate;
+            }
+            if (lavaScore > 0 && (lavaScore > bestLava || lavaScore == bestLava && lavaCandidate.equals(lavaIntake))) {
+                bestLava = lavaScore;
+                lavaSide = lavaCandidate;
             }
         }
         return new NearbyFluidInputs(
                 waterSource ? 10 : waterFlowing ? 1 : 0,
                 lavaSource ? 10 : lavaFlowing ? 1 : 0,
                 waterStairHalves,
-                lavaStairHalves
+                lavaStairHalves,
+                waterSide,
+                lavaSide
         );
+    }
+
+    private static FluidIntake stairIntake(Direction side, BlockState state, ZenioniteStairBlockEntity stair,
+                                           Fluid required, TagKey<Fluid> family, int matchingHalves) {
+        FluidState left = stair.getFluid(Lane.LEFT);
+        FluidState right = stair.getFluid(Lane.RIGHT);
+        boolean leftMatches = matchingHalves > 0 ? left.getType().isSame(required) : left.is(family);
+        boolean rightMatches = matchingHalves > 0 ? right.getType().isSame(required) : right.is(family);
+        Direction laneSide = leftMatches == rightMatches ? Direction.UP
+                : ZenioniteStairBlock.worldSideForLane(state, leftMatches ? Lane.LEFT : Lane.RIGHT);
+        return new FluidIntake(side, laneSide);
+    }
+
+    private record FluidIntake(Direction side, Direction laneSide) {
+        private static final FluidIntake NONE = new FluidIntake(Direction.UP, Direction.UP);
+
+        private boolean isPresent() {
+            return side.getAxis().isHorizontal();
+        }
+
+        private int projectOnto(Direction axis) {
+            // Quarter-block units locate a lane within its inlet block.
+            return (4 * side.getStepX() + laneSide.getStepX()) * axis.getStepX()
+                    + (4 * side.getStepZ() + laneSide.getStepZ()) * axis.getStepZ();
+        }
     }
 
     private record NearbyFluidInputs(
             int waterEnvironmentalRate,
             int lavaEnvironmentalRate,
             int waterStairHalves,
-            int lavaStairHalves
+            int lavaStairHalves,
+            FluidIntake waterSide,
+            FluidIntake lavaSide
     ) {
+    }
+
+    public Direction getWaterIntake() {
+        return waterIntake.side();
+    }
+
+    public Direction getLavaIntake() {
+        return lavaIntake.side();
+    }
+
+    public boolean usesSwappedTankTextures(Direction face) {
+        Direction right = face.getCounterClockWise();
+        return waterIntake.projectOnto(right) > lavaIntake.projectOnto(right);
+    }
+
+    public boolean isCollectingWater() {
+        return collectingWater;
+    }
+
+    public boolean isCollectingLava() {
+        return collectingLava;
     }
 
     private void runProductionCycle() {
@@ -345,7 +468,7 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
         lavaTank.drain(BUCKET_AMOUNT, IFluidHandler.FluidAction.EXECUTE);
         powerDraining = false;
         boolean wasEmpty = energyStored == 0;
-        energyStored++;
+        energyStored = Math.min(getEnergyCapacity(), energyStored + (pharaohGate ? MYSTICAL_RF_PER_CYCLE : 1));
         if (wasEmpty) {
             restartTransferCooldown();
         }
@@ -566,7 +689,7 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
     }
 
     public boolean stillValid(Player player) {
-        return level != null
+        return ZenioniteKnowledge.canUse(player) && level != null
                 && level.getBlockEntity(worldPosition) == this
                 && player.distanceToSqr(
                 worldPosition.getX() + 0.5D,
@@ -666,6 +789,10 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
         tag.putInt(LAVA_STAIR_COLLECTION_PROGRESS_TAG, lavaStairCollectionProgress);
         tag.putInt(TRANSFER_COOLDOWN_TAG, transferCooldownTicks);
         tag.putBoolean(PHARAOH_GATE_TAG, pharaohGate);
+        writeIntake(tag, "WaterIntake", waterIntake);
+        writeIntake(tag, "LavaIntake", lavaIntake);
+        tag.putBoolean("CollectingWater", collectingWater);
+        tag.putBoolean("CollectingLava", collectingLava);
     }
 
     @Override
@@ -674,6 +801,10 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
         loading = true;
         try {
             pharaohGate = tag.getBoolean(PHARAOH_GATE_TAG);
+            waterIntake = readIntake(tag, "WaterIntake");
+            lavaIntake = readIntake(tag, "LavaIntake");
+            collectingWater = tag.getBoolean("CollectingWater");
+            collectingLava = tag.getBoolean("CollectingLava");
             loadAndClampTank(waterTank, tag.getCompound(WATER_TANK_TAG), requiredWaterFluid());
             loadAndClampTank(lavaTank, tag.getCompound(LAVA_TANK_TAG), requiredLavaFluid());
             automationItems.deserializeNBT(tag.getCompound(INVENTORY_TAG));
@@ -711,6 +842,20 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
     @Override
     public CompoundTag getUpdateTag() {
         return saveWithoutMetadata();
+    }
+
+    private static void writeIntake(CompoundTag tag, String key, FluidIntake intake) {
+        tag.putByte(key, (byte) intake.side().get3DDataValue());
+        tag.putByte(key + "Lane", (byte) intake.laneSide().get3DDataValue());
+    }
+
+    private static FluidIntake readIntake(CompoundTag tag, String key) {
+        return new FluidIntake(readIntakeDirection(tag, key), readIntakeDirection(tag, key + "Lane"));
+    }
+
+    private static Direction readIntakeDirection(CompoundTag tag, String key) {
+        Direction direction = Direction.from3DDataValue(tag.getByte(key));
+        return direction.getAxis().isHorizontal() ? direction : Direction.UP;
     }
 
     @Override
@@ -752,7 +897,7 @@ public class ZenioniteChargerBlockEntity extends BlockEntity implements MenuProv
         if (level == null || level.isClientSide || transferCooldownTicks > 0) {
             return 0;
         }
-        return Math.min(getEnergyStored(), OUTPUT_PER_TRANSFER);
+        return Math.min(getEnergyStored(), pharaohGate ? MYSTICAL_RF_PER_CYCLE : OUTPUT_PER_TRANSFER);
     }
 
     private void restartTransferCooldown() {
