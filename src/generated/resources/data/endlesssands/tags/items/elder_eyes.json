@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "endlesssands:elder_eye",
+      "required": false
+    },
+    {
+      "id": "upgrade_aquatic:elder_eye",
+      "required": false
+    }
+  ]
+}

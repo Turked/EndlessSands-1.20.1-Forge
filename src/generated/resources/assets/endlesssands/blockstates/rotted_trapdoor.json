@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "endlesssands_ancient_ocean_logged=false,facing=east,half=bottom,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_bottom",
+      "y": 90
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=east,half=bottom,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "y": 90
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=east,half=top,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_top",
+      "y": 90
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=east,half=top,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "x": 180,
+      "y": 270
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=north,half=bottom,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_bottom"
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=north,half=bottom,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open"
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=north,half=top,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_top"
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=north,half=top,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "x": 180,
+      "y": 180
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=south,half=bottom,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_bottom",
+      "y": 180
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=south,half=bottom,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "y": 180
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=south,half=top,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_top",
+      "y": 180
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=south,half=top,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "x": 180
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=west,half=bottom,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_bottom",
+      "y": 270
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=west,half=bottom,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "y": 270
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=west,half=top,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_top",
+      "y": 270
+    },
+    "endlesssands_ancient_ocean_logged=false,facing=west,half=top,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "x": 180,
+      "y": 90
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=east,half=bottom,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_bottom",
+      "y": 90
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=east,half=bottom,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "y": 90
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=east,half=top,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_top",
+      "y": 90
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=east,half=top,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "x": 180,
+      "y": 270
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=north,half=bottom,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_bottom"
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=north,half=bottom,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open"
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=north,half=top,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_top"
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=north,half=top,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "x": 180,
+      "y": 180
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=south,half=bottom,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_bottom",
+      "y": 180
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=south,half=bottom,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "y": 180
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=south,half=top,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_top",
+      "y": 180
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=south,half=top,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "x": 180
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=west,half=bottom,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_bottom",
+      "y": 270
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=west,half=bottom,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "y": 270
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=west,half=top,open=false": {
+      "model": "endlesssands:block/rotted_trapdoor_top",
+      "y": 270
+    },
+    "endlesssands_ancient_ocean_logged=true,facing=west,half=top,open=true": {
+      "model": "endlesssands:block/rotted_trapdoor_open",
+      "x": 180,
+      "y": 90
+    }
+  }
+}

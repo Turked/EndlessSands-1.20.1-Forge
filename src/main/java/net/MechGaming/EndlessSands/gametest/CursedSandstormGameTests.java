@@ -5,6 +5,7 @@ import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.block.ModBlocks;
 import net.MechGaming.EndlessSands.block.custom.CursedSandLayerBlock;
 import net.MechGaming.EndlessSands.block.entity.LinedStairBlockEntity;
+import net.MechGaming.EndlessSands.item.ModItems;
 import net.MechGaming.EndlessSands.weather.BattlegroundStormTerrain;
 import net.MechGaming.EndlessSands.weather.CursedSandstorms;
 import net.minecraft.core.BlockPos;
@@ -15,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -32,6 +34,31 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class CursedSandstormGameTests {
     private CursedSandstormGameTests() { }
+
+    @GameTest(template = "empty")
+    public static void droppedPocketSandExpiresAfterThirtySeconds(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        var sand = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(),
+                new ItemStack(ModItems.CURSED_POCKET_SAND.get()));
+        var normal = new ItemEntity(level, pos.getX() + 2, pos.getY(), pos.getZ(), new ItemStack(Items.SAND));
+        helper.assertTrue(sand.lifespan == 600 && normal.lifespan == 6000,
+                "Dropped pocket sand should expire in 30 seconds while ordinary sand lasts five minutes");
+
+        // Recreate an older saved drop just before its new expiration time.
+        var saved = sand.saveWithoutId(new CompoundTag());
+        saved.putInt("Lifespan", 6000);
+        saved.putShort("Age", (short) 598);
+        sand.load(saved);
+        sand.setNoGravity(true);
+        level.addFreshEntity(sand);
+        helper.assertTrue(sand.lifespan == 600, "An old saved drop kept its former lifetime");
+        sand.tick();
+        helper.assertTrue(!sand.isRemoved() && sand.getAge() == 599, "Pocket sand expired too early");
+        sand.tick();
+        helper.assertTrue(sand.isRemoved(), "Pocket sand did not expire at 600 ticks");
+        helper.succeed();
+    }
 
     @GameTest(template = "empty")
     public static void sandstormRemembersItsBarrierUntilTheLastTransfer(GameTestHelper helper) {

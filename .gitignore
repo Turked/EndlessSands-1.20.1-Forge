@@ -22,7 +22,7 @@ build
 # other
 eclipse
 run
-/run-battletower/
+/run-battleground-ruins/
 /run-data/
 /src/generated/resources/.cache/
 !run/

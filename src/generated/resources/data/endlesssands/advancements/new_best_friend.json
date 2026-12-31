@@ -1,0 +1,50 @@
+{
+  "parent": "endlesssands:guard_up",
+  "criteria": {
+    "tamed_vulture": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "endlesssands:vulture"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FFA500",
+      "extra": [
+        {
+          "italic": true,
+          "text": "gear"
+        },
+        {
+          "text": " to do so first"
+        }
+      ],
+      "text": "Tame yourself a loyal avian companion... just make sure you've got the proper "
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:arm_guard"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.new_best_friend.title"
+    }
+  },
+  "requirements": [
+    [
+      "tamed_vulture"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

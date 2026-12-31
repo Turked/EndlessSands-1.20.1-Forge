@@ -1,0 +1,63 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "east": {
+          "cullface": "east",
+          "texture": "#bar",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            10.0
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#bar",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            10.0
+          ]
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#bar",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            10.0
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#bar",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            10.0
+          ]
+        }
+      },
+      "from": [
+        -0.002,
+        6,
+        -0.002
+      ],
+      "to": [
+        16.002,
+        16,
+        16.002
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bar": "endlesssands:block/zenionite_charger_side_power_mk2_iso",
+    "particle": "endlesssands:block/zenionite_charger_side_empty"
+  }
+}

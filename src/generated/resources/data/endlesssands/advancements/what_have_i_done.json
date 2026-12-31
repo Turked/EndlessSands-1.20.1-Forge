@@ -1,0 +1,43 @@
+{
+  "criteria": {
+    "entered_endless_sands": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "dimension": "endlesssands:endless_sands"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "endlesssands:textures/block/cursed_sand.png",
+    "description": {
+      "color": "#FFA500",
+      "translate": "advancements.endlesssands.what_have_i_done.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:cursed_sand"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.what_have_i_done.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered_endless_sands"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

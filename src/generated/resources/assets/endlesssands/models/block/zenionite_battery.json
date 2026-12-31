@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "endlesssands:block/zenionite_charger_bottom",
+    "side": "endlesssands:block/zenionite_battery_side_no_connections",
+    "top": "endlesssands:block/zenionite_charger_top"
+  }
+}

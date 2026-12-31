@@ -1,5 +1,6 @@
 package net.MechGaming.EndlessSands.util;
 
+import java.util.Locale;
 import java.util.Map;
 
 /** Timing and translation shared by the handheld decoder and its deterministic checks. */
@@ -68,15 +69,9 @@ public final class MorseCodeDecoder {
         return text.toString().stripTrailing();
     }
 
-    public static boolean endsWithWord(String text, String expected) {
-        String trimmed = text.stripTrailing();
-        for (int start = 0; start < trimmed.length(); ) {
-            if (trimmed.substring(start).replace(" ", "").equalsIgnoreCase(expected)) return true;
-            int nextSpace = trimmed.indexOf(' ', start);
-            if (nextSpace < 0) break;
-            start = nextSpace + 1;
-        }
-        return false;
+    public static boolean containsKeyword(String text, String expected) {
+        return !expected.isEmpty() && text.replaceAll("\\p{javaWhitespace}+", "")
+                .toUpperCase(Locale.ROOT).contains(expected.toUpperCase(Locale.ROOT));
     }
 
     public void clear() {

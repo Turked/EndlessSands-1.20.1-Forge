@@ -47,7 +47,7 @@ Open the project with a Java 17 JDK and import it as a Gradle project. Use `grad
 | `runServer` | Starts the development dedicated server. |
 | `runData` | Regenerates block models, recipes, tags, advancements and other game data. |
 | `runGameTestServer` | Runs the Forge gameplay tests. |
-| `editBattleTower` | Opens the dedicated battleground structure editing world. |
+| `editBattlegroundRuins` | Opens the dedicated battleground structure editing world. |
 
 The structure editor includes Creative-mode tools obtainable with `/give @s endlesssands:blueprint`, `/give @s endlesssands:un_blueprint` and `/give @s endlesssands:structure_void_marked_for_destruction`. These control repair blueprints and excavation markers.
 

@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -77,7 +78,7 @@ public final class BattlegroundBlueprints {
     @SubscribeEvent
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)
-                || BattletowerEditor.isEnabled() || level.getGameTime() % 20 != 0) return;
+                || BattlegroundRuinsEditor.isEnabled() || level.getGameTime() % 20 != 0) return;
         var journey = BattlegroundJourneyEvents.isSiteReady(level) ? BattlegroundJourneyData.currentPlan(level) : null;
         var nearby = new HashMap<BattlegroundJourneyData.Plan, List<ServerPlayer>>();
         for (ServerPlayer player : level.players()) {
@@ -139,7 +140,7 @@ public final class BattlegroundBlueprints {
     @SubscribeEvent
     public static void skipRetiredBlueprints(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof BlueprintEntity guide && event.getLevel() instanceof ServerLevel level
-                && !BattletowerEditor.isEnabled()
+                && !BattlegroundRuinsEditor.isEnabled()
                 && upgrades(level).retiredSites.values().stream().anyMatch(bounds -> bounds.isInside(guide.blockPosition()))) {
             event.setCanceled(true);
         }
@@ -158,7 +159,7 @@ public final class BattlegroundBlueprints {
     }
 
     public static void setStairExcluded(ServerLevel level, BlockPos pos, boolean excluded) {
-        if (BattletowerEditor.isEnabled()) return;
+        if (BattlegroundRuinsEditor.isEnabled()) return;
         UpgradeData data = upgrades(level);
         boolean changed = excluded ? data.excludedStairs.add(pos.asLong()) : data.excludedStairs.remove(pos.asLong());
         if (changed) {
@@ -260,40 +261,49 @@ public final class BattlegroundBlueprints {
         var site = site(level, plan);
         var liveExclusions = upgrades(level).excludedStairs;
         removeOldRepairBarrel(level, site);
-        if (restore) {
-            for (BlockPos local : template.excluded()) {
-                BlockPos pos = worldPos(local, origin, rotation);
-                if (level.getBlockState(pos).is(ModBlocks.LINED_STAIRS.get())
-                        && level.setBlock(pos, Blocks.AIR.defaultBlockState(), clearFlags)) changed++;
+        for (StairSlot local : template.stairs()) {
+            if (!template.explicitGaps().contains(local.pos())) continue;
+            StairSlot slot = local.at(origin, rotation);
+            if (liveExclusions.contains(slot.pos().asLong())) continue;
+            BlockState current = level.getBlockState(slot.pos());
+            if (!BlueprintEntity.matchesRequiredState(current, slot.required(), slot.properties())
+                    && !current.is(slot.required().getBlock())
+                    && clearExcavationBlock(level, slot.pos(), template.protectedSources().contains(local.pos()), clearFlags)) {
+                changed++;
             }
+        }
+        var bounds = level.getStructureManager().getOrCreate(BattlegroundRuinsStructure.TEMPLATE)
+                .getBoundingBox(new StructurePlaceSettings().setRotation(rotation), origin);
+        changed += clearAboveRuins(level, bounds, clearFlags);
+        changed += drainLoggedBlocks(level, template, origin, rotation, bounds, clearFlags);
+        if (!restore) return changed;
+
+        for (BlockPos local : template.excluded()) {
+            BlockPos pos = worldPos(local, origin, rotation);
+            if (level.getBlockState(pos).is(ModBlocks.LINED_STAIRS.get())
+                    && level.setBlock(pos, Blocks.AIR.defaultBlockState(), clearFlags)) changed++;
         }
         for (StairSlot local : template.stairs()) {
             StairSlot slot = local.at(origin, rotation);
             if (liveExclusions.contains(slot.pos().asLong())) {
-                if (restore && level.getBlockState(slot.pos()).is(ModBlocks.LINED_STAIRS.get())
+                if (level.getBlockState(slot.pos()).is(ModBlocks.LINED_STAIRS.get())
                         && level.setBlock(slot.pos(), Blocks.AIR.defaultBlockState(), clearFlags)) changed++;
                 continue;
             }
             BlockState current = level.getBlockState(slot.pos());
             boolean matches = BlueprintEntity.matchesRequiredState(current, slot.required(), slot.properties());
-            if (!matches && restore) {
-                if (level.setBlock(slot.pos(), slot.required(), Block.UPDATE_ALL)) changed++;
-            } else if (!matches && template.explicitGaps().contains(local.pos())
-                    && !current.is(slot.required().getBlock())
-                    && clearExcavationBlock(level, slot.pos(), template.protectedSources().contains(local.pos()), clearFlags)) {
-                changed++;
-            }
-            if (restore && level.getBlockEntity(slot.pos()) instanceof LinedStairBlockEntity stair) {
+            if (!matches && level.setBlock(slot.pos(), slot.required(), Block.UPDATE_ALL)) changed++;
+            if (level.getBlockEntity(slot.pos()) instanceof LinedStairBlockEntity stair) {
                 stair.setOriginalStairId(slot.material());
             }
-            if (restore && (!matches || template.explicitGaps().contains(local.pos()))) {
+            if (!matches || template.explicitGaps().contains(local.pos())) {
                 level.getEntitiesOfClass(BlueprintEntity.class, new AABB(slot.pos()),
                         guide -> guide.blockPosition().equals(slot.pos())
                                 && guide.isCompletedBy(level.getBlockState(slot.pos())))
                         .forEach(BlueprintEntity::discard);
             }
         }
-        return restore ? changed : changed + drainLoggedBlocks(level, template, origin, rotation, clearFlags);
+        return changed;
     }
 
     private static boolean clearExcavationBlock(ServerLevel level, BlockPos pos, boolean protectedSource, int flags) {
@@ -304,10 +314,25 @@ public final class BattlegroundBlueprints {
                 && level.setBlock(pos, Blocks.AIR.defaultBlockState(), flags);
     }
 
+    private static int clearAboveRuins(ServerLevel level, BoundingBox bounds, int flags) {
+        int changed = 0;
+        var pos = new BlockPos.MutableBlockPos();
+        // WORLD_SURFACE includes fluids and non-solid blocks, and skips empty sky.
+        for (int x = bounds.minX(); x <= bounds.maxX(); x++) {
+            for (int z = bounds.minZ(); z <= bounds.maxZ(); z++) {
+                var chunk = level.getChunk(x >> 4, z >> 4);
+                int top = Math.min(level.getMaxBuildHeight() - 1,
+                        chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15));
+                for (int y = top; y > bounds.maxY(); y--) {
+                    if (clearExcavationBlock(level, pos.set(x, y, z), false, flags)) changed++;
+                }
+            }
+        }
+        return changed;
+    }
+
     private static int drainLoggedBlocks(ServerLevel level, TemplateLayout template, BlockPos origin, Rotation rotation,
-                                         int flags) {
-        var bounds = level.getStructureManager().getOrCreate(BattlegroundRuinsStructure.TEMPLATE)
-                .getBoundingBox(new StructurePlaceSettings().setRotation(rotation), origin);
+                                         BoundingBox bounds, int flags) {
         var protectedSources = new HashSet<BlockPos>();
         template.protectedSources().forEach(local -> protectedSources.add(worldPos(local, origin, rotation)));
         var protectedLanes = new HashMap<BlockPos, Set<Lane>>();
@@ -344,7 +369,7 @@ public final class BattlegroundBlueprints {
             return LinedStairBlock.withFluidState(state, Fluids.EMPTY.defaultFluidState());
         }
         BlockState dry = state.setValue(BlockStateProperties.WATERLOGGED, false);
-        return AncientWaterlogging.canContain(state) ? dry.setValue(AncientWaterlogging.ANCIENT_OCEAN_LOGGED, false) : dry;
+        return AncientWaterlogging.canContain(state) ? AncientWaterlogging.withFluid(state, Fluids.EMPTY.defaultFluidState()) : dry;
     }
 
     private static void ensureHologram(ServerLevel level, StairSlot slot) {
@@ -427,7 +452,7 @@ public final class BattlegroundBlueprints {
             }
             if (state.is(ModBlocks.LINED_STAIRS.get())) {
                 BlockPos pos = readPos(block, "pos");
-                if (block.getCompound("nbt").getCompound("ForgeData").getBoolean(LinedStairData.NO_BLUEPRINT_TAG)) {
+                if (LinedStairData.isBlueprintExcluded(block.getCompound("nbt").getCompound("ForgeData"))) {
                     excluded.add(pos);
                     continue;
                 }

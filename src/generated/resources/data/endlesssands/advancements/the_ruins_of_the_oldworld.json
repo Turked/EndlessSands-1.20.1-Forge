@@ -1,0 +1,49 @@
+{
+  "parent": "endlesssands:new_best_friend",
+  "criteria": {
+    "located_remains_of_a_village": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "endlesssands:remains_of_a_village"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "color": "#FFA500",
+          "text": "\nFind the remains of an Oldworld village"
+        }
+      ],
+      "text": "Your loyal avian friend can lead you there... just don't get your hopes up on what you will find."
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:oldworld_scroll"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.the_ruins_of_the_oldworld.title"
+    }
+  },
+  "requirements": [
+    [
+      "located_remains_of_a_village"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

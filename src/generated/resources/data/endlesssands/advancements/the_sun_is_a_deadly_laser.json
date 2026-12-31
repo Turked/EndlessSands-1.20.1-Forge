@@ -1,0 +1,100 @@
+{
+  "parent": "endlesssands:what_have_i_done",
+  "criteria": {
+    "reach_heatstroke_tier_3": {
+      "conditions": {
+        "effects": {
+          "endlesssands:heatstroke": {
+            "amplifier": 2
+          }
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "bold": true,
+          "text": "worst"
+        },
+        {
+          "text": " ways to go out\n"
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#FFA500",
+              "text": "Cause"
+            },
+            {
+              "color": "#FFA500",
+              "text": ": "
+            },
+            {
+              "color": "#FFA500",
+              "text": "Being out in the sun for over 5 minutes without at least 2 pieces of sun gear on\n"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#FFA500",
+              "text": "Effect"
+            },
+            {
+              "color": "#FFA500",
+              "text": ": "
+            },
+            {
+              "color": "#FFA500",
+              "text": "Mining Fatigue I, Slowness I, & Hunger I\n"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#55D6FF",
+              "text": "Cure"
+            },
+            {
+              "color": "#55D6FF",
+              "text": ": "
+            },
+            {
+              "color": "#55D6FF",
+              "text": "Get yourself just 2 pieces of sun gear... not implemented yet"
+            }
+          ],
+          "text": ""
+        }
+      ],
+      "text": "They say heatstroke is one of the "
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:the_sun_is_a_deadly_laser_advancement_icon"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.the_sun_is_a_deadly_laser.title"
+    }
+  },
+  "requirements": [
+    [
+      "reach_heatstroke_tier_3"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

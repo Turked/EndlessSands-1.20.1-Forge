@@ -1,0 +1,1540 @@
+{
+  "variants": {
+    "offset_x=0,offset_z=0,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_0"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_1"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_10"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_11"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_12"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_13"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_14"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_15"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_2"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_3"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_4"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_5"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_6"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_7"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_8"
+    },
+    "offset_x=0,offset_z=0,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_9"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_0"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_1"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_10"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_11"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_12"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_13"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_14"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_15"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_2"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_3"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_4"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_5"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_6"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_7"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_8"
+    },
+    "offset_x=0,offset_z=0,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_0_0_rotation_9"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_0"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_1"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_10"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_11"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_12"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_13"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_14"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_15"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_2"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_3"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_4"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_5"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_6"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_7"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_8"
+    },
+    "offset_x=0,offset_z=1,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_9"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_0"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_1"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_10"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_11"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_12"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_13"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_14"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_15"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_2"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_3"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_4"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_5"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_6"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_7"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_8"
+    },
+    "offset_x=0,offset_z=1,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_0_1_rotation_9"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_0"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_1"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_10"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_11"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_12"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_13"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_14"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_15"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_2"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_3"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_4"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_5"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_6"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_7"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_8"
+    },
+    "offset_x=0,offset_z=2,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_9"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_0"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_1"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_10"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_11"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_12"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_13"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_14"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_15"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_2"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_3"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_4"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_5"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_6"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_7"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_8"
+    },
+    "offset_x=0,offset_z=2,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_0_2_rotation_9"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_0"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_1"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_10"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_11"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_12"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_13"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_14"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_15"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_2"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_3"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_4"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_5"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_6"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_7"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_8"
+    },
+    "offset_x=0,offset_z=3,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_9"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_0"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_1"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_10"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_11"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_12"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_13"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_14"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_15"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_2"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_3"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_4"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_5"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_6"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_7"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_8"
+    },
+    "offset_x=0,offset_z=3,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_0_3_rotation_9"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_0"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_1"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_10"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_11"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_12"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_13"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_14"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_15"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_2"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_3"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_4"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_5"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_6"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_7"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_8"
+    },
+    "offset_x=1,offset_z=0,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_9"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_0"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_1"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_10"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_11"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_12"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_13"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_14"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_15"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_2"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_3"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_4"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_5"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_6"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_7"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_8"
+    },
+    "offset_x=1,offset_z=0,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_1_0_rotation_9"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_0"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_1"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_10"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_11"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_12"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_13"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_14"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_15"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_2"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_3"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_4"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_5"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_6"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_7"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_8"
+    },
+    "offset_x=1,offset_z=1,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_9"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_0"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_1"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_10"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_11"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_12"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_13"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_14"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_15"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_2"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_3"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_4"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_5"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_6"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_7"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_8"
+    },
+    "offset_x=1,offset_z=1,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_1_1_rotation_9"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_0"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_1"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_10"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_11"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_12"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_13"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_14"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_15"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_2"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_3"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_4"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_5"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_6"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_7"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_8"
+    },
+    "offset_x=1,offset_z=2,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_9"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_0"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_1"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_10"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_11"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_12"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_13"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_14"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_15"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_2"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_3"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_4"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_5"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_6"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_7"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_8"
+    },
+    "offset_x=1,offset_z=2,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_1_2_rotation_9"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_0"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_1"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_10"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_11"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_12"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_13"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_14"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_15"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_2"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_3"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_4"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_5"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_6"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_7"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_8"
+    },
+    "offset_x=1,offset_z=3,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_9"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_0"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_1"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_10"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_11"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_12"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_13"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_14"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_15"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_2"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_3"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_4"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_5"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_6"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_7"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_8"
+    },
+    "offset_x=1,offset_z=3,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_1_3_rotation_9"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_0"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_1"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_10"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_11"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_12"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_13"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_14"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_15"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_2"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_3"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_4"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_5"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_6"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_7"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_8"
+    },
+    "offset_x=2,offset_z=0,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_9"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_0"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_1"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_10"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_11"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_12"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_13"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_14"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_15"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_2"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_3"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_4"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_5"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_6"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_7"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_8"
+    },
+    "offset_x=2,offset_z=0,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_2_0_rotation_9"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_0"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_1"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_10"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_11"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_12"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_13"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_14"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_15"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_2"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_3"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_4"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_5"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_6"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_7"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_8"
+    },
+    "offset_x=2,offset_z=1,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_9"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_0"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_1"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_10"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_11"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_12"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_13"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_14"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_15"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_2"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_3"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_4"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_5"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_6"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_7"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_8"
+    },
+    "offset_x=2,offset_z=1,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_2_1_rotation_9"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_0"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_1"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_10"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_11"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_12"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_13"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_14"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_15"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_2"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_3"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_4"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_5"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_6"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_7"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_8"
+    },
+    "offset_x=2,offset_z=2,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_9"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_0"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_1"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_10"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_11"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_12"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_13"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_14"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_15"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_2"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_3"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_4"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_5"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_6"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_7"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_8"
+    },
+    "offset_x=2,offset_z=2,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_2_2_rotation_9"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_0"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_1"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_10"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_11"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_12"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_13"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_14"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_15"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_2"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_3"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_4"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_5"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_6"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_7"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_8"
+    },
+    "offset_x=2,offset_z=3,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_9"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_0"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_1"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_10"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_11"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_12"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_13"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_14"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_15"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_2"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_3"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_4"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_5"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_6"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_7"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_8"
+    },
+    "offset_x=2,offset_z=3,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_2_3_rotation_9"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_0"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_1"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_10"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_11"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_12"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_13"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_14"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_15"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_2"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_3"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_4"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_5"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_6"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_7"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_8"
+    },
+    "offset_x=3,offset_z=0,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_9"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_0"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_1"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_10"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_11"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_12"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_13"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_14"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_15"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_2"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_3"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_4"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_5"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_6"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_7"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_8"
+    },
+    "offset_x=3,offset_z=0,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_3_0_rotation_9"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_0"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_1"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_10"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_11"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_12"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_13"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_14"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_15"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_2"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_3"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_4"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_5"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_6"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_7"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_8"
+    },
+    "offset_x=3,offset_z=1,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_9"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_0"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_1"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_10"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_11"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_12"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_13"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_14"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_15"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_2"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_3"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_4"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_5"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_6"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_7"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_8"
+    },
+    "offset_x=3,offset_z=1,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_3_1_rotation_9"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_0"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_1"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_10"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_11"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_12"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_13"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_14"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_15"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_2"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_3"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_4"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_5"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_6"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_7"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_8"
+    },
+    "offset_x=3,offset_z=2,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_9"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_0"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_1"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_10"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_11"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_12"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_13"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_14"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_15"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_2"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_3"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_4"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_5"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_6"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_7"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_8"
+    },
+    "offset_x=3,offset_z=2,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_3_2_rotation_9"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=0": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_0"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=1": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_1"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=10": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_10"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=11": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_11"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=12": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_12"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=13": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_13"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=14": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_14"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=15": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_15"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=2": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_2"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=3": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_3"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=4": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_4"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=5": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_5"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=6": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_6"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=7": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_7"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=8": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_8"
+    },
+    "offset_x=3,offset_z=3,randomized=false,rotation=9": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_9"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=0": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_0"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=1": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_1"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=10": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_10"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=11": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_11"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=12": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_12"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=13": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_13"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=14": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_14"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=15": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_15"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=2": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_2"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=3": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_3"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=4": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_4"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=5": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_5"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=6": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_6"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=7": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_7"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=8": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_8"
+    },
+    "offset_x=3,offset_z=3,randomized=true,rotation=9": {
+      "model": "endlesssands:block/twig_offset_3_3_rotation_9"
+    }
+  }
+}

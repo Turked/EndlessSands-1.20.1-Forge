@@ -1,0 +1,39 @@
+{
+  "parent": "endlesssands:translate_the_message_ii",
+  "criteria": {
+    "decoded_the": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#55D6FF",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "color": "#FFA500",
+          "translate": "advancements.endlesssands.a_far_off_voice_iii.instructions"
+        }
+      ],
+      "translate": "advancements.endlesssands.a_far_off_voice_iii.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:paper"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.a_far_off_voice_iii.title"
+    }
+  },
+  "requirements": [
+    [
+      "decoded_the"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

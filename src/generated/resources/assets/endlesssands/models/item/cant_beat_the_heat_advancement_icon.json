@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "endlesssands:item/advancements/cant_beat_the_heat"
+  }
+}

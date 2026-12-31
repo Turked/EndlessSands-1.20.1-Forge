@@ -111,11 +111,11 @@ public final class FarOffVoiceQuest {
     public static void translated(ServerPlayer player, String text) {
         if (!player.getMainHandItem().is(ModItems.MORSE_CODE_DEVICE.get())
                 && !player.getOffhandItem().is(ModItems.MORSE_CODE_DEVICE.get())) return;
-        if (done(player, THIRD) && MorseCodeDecoder.endsWithWord(text, "BOSS")) {
+        if (done(player, THIRD) && MorseCodeDecoder.containsKeyword(text, "BOSS")) {
             award(player, TRANSLATE_BOSS, TRANSLATED);
-        } else if (done(player, SECOND) && MorseCodeDecoder.endsWithWord(text, "THE")) {
+        } else if (done(player, SECOND) && MorseCodeDecoder.containsKeyword(text, "THE")) {
             award(player, TRANSLATE_THE, TRANSLATED);
-        } else if (done(player, CRAFT) && MorseCodeDecoder.endsWithWord(text, "KILL")) {
+        } else if (done(player, CRAFT) && MorseCodeDecoder.containsKeyword(text, "KILL")) {
             award(player, TRANSLATE_KILL, TRANSLATED);
         }
     }

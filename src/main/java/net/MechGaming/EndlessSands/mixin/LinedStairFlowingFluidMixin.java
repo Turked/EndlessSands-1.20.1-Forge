@@ -5,6 +5,7 @@ import net.MechGaming.EndlessSands.block.custom.ZenioniteStairBlock;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity.FlowContext;
 import net.MechGaming.EndlessSands.block.entity.ZenioniteStairBlockEntity.Lane;
+import net.MechGaming.EndlessSands.util.AncientWaterlogging;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -115,14 +116,15 @@ public abstract class LinedStairFlowingFluidMixin {
     }
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-    private void endlessSands$tickInsideLinedStair(
+    private void endlessSands$tickInsideLoggedBlock(
             Level level,
             BlockPos pos,
             FluidState scheduledState,
             CallbackInfo callback
     ) {
         BlockState hostState = level.getBlockState(pos);
-        if (!(hostState.getBlock() instanceof LinedStairBlock)) {
+        boolean lined = hostState.getBlock() instanceof LinedStairBlock;
+        if (!lined && !(AncientWaterlogging.canContain(hostState) && AncientWaterlogging.supports(scheduledState.getType()))) {
             return;
         }
 
@@ -133,10 +135,10 @@ public abstract class LinedStairFlowingFluidMixin {
 
             if (nextState.isEmpty()) {
                 currentState = nextState;
-                level.setBlock(pos, LinedStairBlock.withFluidState(hostState, nextState), 3);
+                level.setBlock(pos, withLoggedFluid(hostState, nextState, lined), 3);
             } else if (!nextState.equals(scheduledState)) {
                 currentState = nextState;
-                BlockState updatedHost = LinedStairBlock.withFluidState(hostState, nextState);
+                BlockState updatedHost = withLoggedFluid(hostState, nextState, lined);
                 level.setBlock(pos, updatedHost, 2);
                 level.scheduleTick(pos, nextState.getType(), delay);
                 level.updateNeighborsAt(pos, updatedHost.getBlock());
@@ -145,6 +147,10 @@ public abstract class LinedStairFlowingFluidMixin {
 
         spread(level, pos, currentState);
         callback.cancel();
+    }
+
+    private static BlockState withLoggedFluid(BlockState host, FluidState fluid, boolean lined) {
+        return lined ? LinedStairBlock.withFluidState(host, fluid) : AncientWaterlogging.withFluid(host, fluid);
     }
 
     private static int fluidStrength(FluidState state) {

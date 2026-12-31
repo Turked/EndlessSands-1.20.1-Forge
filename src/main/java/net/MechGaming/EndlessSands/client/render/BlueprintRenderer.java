@@ -38,10 +38,7 @@ public class BlueprintRenderer extends EntityRenderer<BlueprintEntity> {
         var model = blockRenderer.getBlockModel(state);
         var data = model.getModelData(level, pos, state, ModelData.EMPTY);
         var offset = state.getOffset(level, pos);
-        poses.pushPose();
-        poses.translate(offset.x - 0.5, offset.y, offset.z - 0.5);
-        BlueprintShell.render(state.getShape(level, pos), model.getParticleIcon(data), poses, buffers);
-        poses.popPose();
+        BlueprintShell.queue(pos, offset, state.getShape(level, pos), model.getParticleIcon(data));
     }
 
     @Override

@@ -1,11 +1,11 @@
 package net.MechGaming.EndlessSands.mixin;
 
-import net.MechGaming.EndlessSands.fluid.AncientOceanWaterFluid;
-import net.MechGaming.EndlessSands.item.ModItems;
 import net.MechGaming.EndlessSands.util.AncientWaterlogging;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
@@ -19,10 +19,28 @@ import net.minecraft.world.level.material.FlowingFluid;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(SimpleWaterloggedBlock.class)
 public interface AncientWaterloggingMixin {
+    @Mixin(BlockItem.class)
+    abstract class Placement {
+        @Inject(method = "getPlacementState", at = @At("RETURN"), cancellable = true)
+        private void endlessSands$preserveWaterWhenPlacingBlock(BlockPlaceContext context,
+                                                              CallbackInfoReturnable<BlockState> callback) {
+            BlockState placed = callback.getReturnValue();
+            if (placed == null || !AncientWaterlogging.canContain(placed)
+                    || !(placed.getBlock() instanceof SimpleWaterloggedBlock container)) return;
+            var fluid = context.getLevel().getFluidState(context.getClickedPos());
+            if (AncientWaterlogging.supports(fluid.getType()) && (placed.getValue(BlockStateProperties.WATERLOGGED)
+                    || container.canPlaceLiquid(context.getLevel(), context.getClickedPos(), placed, Fluids.WATER))) {
+                callback.setReturnValue(AncientWaterlogging.withFluid(placed, fluid));
+            }
+        }
+    }
+
     /** Respect host-specific placement behavior, including extinguishing candles and campfires. */
     @Mixin(FlowingFluid.class)
     abstract class Flowing {
@@ -32,7 +50,8 @@ public interface AncientWaterloggingMixin {
                 BlockPos pos, BlockState state, Fluid fluid) {
             return container.canPlaceLiquid(level, pos, state,
                     container instanceof SimpleWaterloggedBlock && AncientWaterlogging.canContain(state)
-                            && fluid instanceof AncientOceanWaterFluid ? Fluids.WATER : fluid);
+                            && state.getFluidState().isEmpty() && AncientWaterlogging.supports(fluid)
+                            ? Fluids.WATER : fluid);
         }
 
         @Redirect(method = "spreadTo", at = @At(value = "INVOKE",
@@ -40,15 +59,19 @@ public interface AncientWaterloggingMixin {
         private boolean endlessSands$preserveAncientWater(LiquidBlockContainer container, LevelAccessor level,
                 BlockPos pos, BlockState state, FluidState fluid) {
             if (!(container instanceof SimpleWaterloggedBlock) || !AncientWaterlogging.canContain(state)
-                    || !(fluid.getType() instanceof AncientOceanWaterFluid)) {
+                    || !AncientWaterlogging.supports(fluid.getType())) {
                 return container.placeLiquid(level, pos, state, fluid);
             }
-            boolean placed = container.placeLiquid(level, pos, state, Fluids.WATER.getSource(false));
+            if (!state.getFluidState().isEmpty()) return AncientWaterlogging.placeLiquid(level, pos, state, fluid);
+            // Some waterloggable blocks have their own placement actions (such as extinguishing
+            // candles). Let them run, then preserve the actual incoming flow rather than a source.
+            boolean placed = container.placeLiquid(level, pos, state, fluid);
+            if (!placed) placed = container.placeLiquid(level, pos, state, Fluids.WATER.getSource(false));
             BlockState filled = level.getBlockState(pos);
             if (placed && !level.isClientSide() && filled.is(state.getBlock())
                     && filled.getValue(BlockStateProperties.WATERLOGGED)) {
-                BlockState converted = AncientWaterlogging.withAncientWater(filled);
-                level.setBlock(pos, converted, 3);
+                BlockState converted = AncientWaterlogging.withFluid(filled, fluid);
+                if (!converted.equals(filled)) level.setBlock(pos, converted, 3);
                 Fluid stored = converted.getFluidState().getType();
                 level.scheduleTick(pos, stored, stored.getTickDelay(level));
             }
@@ -62,8 +85,7 @@ public interface AncientWaterloggingMixin {
      */
     @Overwrite
     default boolean canPlaceLiquid(BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
-        return fluid == Fluids.WATER
-                || AncientWaterlogging.canContain(state) && fluid instanceof AncientOceanWaterFluid;
+        return AncientWaterlogging.canContain(state) ? AncientWaterlogging.canAccept(state, fluid) : fluid == Fluids.WATER;
     }
 
     /**
@@ -72,13 +94,11 @@ public interface AncientWaterloggingMixin {
      */
     @Overwrite
     default boolean placeLiquid(LevelAccessor level, BlockPos pos, BlockState state, FluidState fluidState) {
-        boolean supportsIdentity = AncientWaterlogging.canContain(state);
-        boolean ancient = supportsIdentity && fluidState.getType() instanceof AncientOceanWaterFluid;
+        if (AncientWaterlogging.canContain(state)) return AncientWaterlogging.placeLiquid(level, pos, state, fluidState);
         if (state.getValue(BlockStateProperties.WATERLOGGED)
-                || !ancient && fluidState.getType() != Fluids.WATER) return false;
+                || fluidState.getType() != Fluids.WATER) return false;
         if (!level.isClientSide()) {
             BlockState filled = state.setValue(BlockStateProperties.WATERLOGGED, true);
-            if (supportsIdentity) filled = filled.setValue(AncientWaterlogging.ANCIENT_OCEAN_LOGGED, ancient);
             level.setBlock(pos, filled, 3);
             Fluid fluid = filled.getFluidState().getType();
             level.scheduleTick(pos, fluid, fluid.getTickDelay(level));
@@ -93,10 +113,10 @@ public interface AncientWaterloggingMixin {
     @Overwrite
     default ItemStack pickupBlock(LevelAccessor level, BlockPos pos, BlockState state) {
         if (state.getValue(BlockStateProperties.WATERLOGGED)) {
-            if (AncientWaterlogging.isAncient(state)) return ItemStack.EMPTY;
+            if (AncientWaterlogging.isAncient(state) || !state.getFluidState().isSource()) return ItemStack.EMPTY;
             BlockState dry = state.setValue(BlockStateProperties.WATERLOGGED, false);
             if (AncientWaterlogging.canContain(state)) {
-                dry = dry.setValue(AncientWaterlogging.ANCIENT_OCEAN_LOGGED, false);
+                dry = AncientWaterlogging.withFluid(state, Fluids.EMPTY.defaultFluidState());
             }
             level.setBlock(pos, dry, 3);
             if (!state.canSurvive(level, pos)) level.destroyBlock(pos, true);

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_wall_post",
+  "textures": {
+    "wall": "endlesssands:block/cursed_cobbled_saprolite"
+  }
+}

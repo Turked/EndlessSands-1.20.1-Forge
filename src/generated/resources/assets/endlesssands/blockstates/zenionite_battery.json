@@ -1,0 +1,113 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_top_bottom"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_port_north"
+      },
+      "when": {
+        "has_horizontal_connection": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_port_north"
+      },
+      "when": {
+        "has_horizontal_connection": "true",
+        "north_connected": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_smooth_north"
+      },
+      "when": {
+        "has_horizontal_connection": "true",
+        "north_connected": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_port_east"
+      },
+      "when": {
+        "has_horizontal_connection": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_port_east"
+      },
+      "when": {
+        "east_connected": "true",
+        "has_horizontal_connection": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_smooth_east"
+      },
+      "when": {
+        "east_connected": "false",
+        "has_horizontal_connection": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_port_south"
+      },
+      "when": {
+        "has_horizontal_connection": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_port_south"
+      },
+      "when": {
+        "has_horizontal_connection": "true",
+        "south_connected": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_smooth_south"
+      },
+      "when": {
+        "has_horizontal_connection": "true",
+        "south_connected": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_port_west"
+      },
+      "when": {
+        "has_horizontal_connection": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_port_west"
+      },
+      "when": {
+        "has_horizontal_connection": "true",
+        "west_connected": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_battery_smooth_west"
+      },
+      "when": {
+        "has_horizontal_connection": "true",
+        "west_connected": "false"
+      }
+    }
+  ]
+}

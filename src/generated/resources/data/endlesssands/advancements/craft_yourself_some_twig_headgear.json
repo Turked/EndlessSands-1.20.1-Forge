@@ -1,0 +1,41 @@
+{
+  "parent": "endlesssands:scorched_earth",
+  "criteria": {
+    "crafted_twig_hat": {
+      "conditions": {
+        "recipe_id": "endlesssands:twig_hat"
+      },
+      "trigger": "minecraft:recipe_crafted"
+    },
+    "crafted_twig_visor": {
+      "conditions": {
+        "recipe_id": "endlesssands:twig_visor"
+      },
+      "trigger": "minecraft:recipe_crafted"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FFA500",
+      "text": "Craft a twig hat or twig visor"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:twig_hat",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.craft_yourself_some_twig_headgear.title"
+    }
+  },
+  "requirements": [
+    [
+      "crafted_twig_hat",
+      "crafted_twig_visor"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

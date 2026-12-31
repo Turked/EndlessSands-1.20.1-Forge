@@ -1,0 +1,47 @@
+{
+  "parent": "endlesssands:slay_the_champion",
+  "criteria": {
+    "defeated_ender_dragon": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "minecraft:ender_dragon"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FFA500",
+      "translate": "advancements.endlesssands.defeat_the_first_heir.description",
+      "with": [
+        {
+          "color": "#FF55FF",
+          "text": "the 1st Heir of Herobrine"
+        }
+      ]
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:dragon_head"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.defeat_the_first_heir.title"
+    }
+  },
+  "requirements": [
+    [
+      "defeated_ender_dragon"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

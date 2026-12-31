@@ -1,0 +1,65 @@
+{
+  "parent": "endlesssands:what_a_cruddy_tree",
+  "criteria": {
+    "located_floating_island": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "endlesssands:floating_island"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "italic": true,
+          "text": "Pharaoh's grasp"
+        },
+        {
+          "text": "\n"
+        },
+        {
+          "color": "#FFA500",
+          "text": "Locate a floating island\n"
+        },
+        {
+          "color": "#55D6FF",
+          "text": "These twigs seem mighty useful. Alas, only half as useful as the stuff we could find "
+        },
+        {
+          "color": "#55D6FF",
+          "italic": true,
+          "text": "up there"
+        }
+      ],
+      "text": "Seems some of the land managed to escape the "
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:floating_island_advancement_icon"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.what_goes_up_mustnt_come_down.title"
+    }
+  },
+  "requirements": [
+    [
+      "located_floating_island"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

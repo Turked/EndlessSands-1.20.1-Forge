@@ -1,0 +1,116 @@
+{
+  "parent": "endlesssands:what_have_i_done",
+  "criteria": {
+    "reach_heatstroke_tier_1": {
+      "conditions": {
+        "effects": {
+          "endlesssands:heatstroke": {
+            "amplifier": 0
+          }
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "bold": true,
+          "text": "will"
+        },
+        {
+          "text": " lead to death:\n"
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#FFA500",
+              "text": "Cause"
+            },
+            {
+              "color": "#FFA500",
+              "text": ": "
+            },
+            {
+              "color": "#FFA500",
+              "text": "Being out in the sun for over a minute without a full set of sun gear\n"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#FFA500",
+              "text": "Effect"
+            },
+            {
+              "color": "#FFA500",
+              "text": ": "
+            },
+            {
+              "color": "#FFA500",
+              "text": "Mining Fatigue I\n"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#55D6FF",
+              "text": "Cure"
+            },
+            {
+              "color": "#55D6FF",
+              "text": ": "
+            },
+            {
+              "color": "#55D6FF",
+              "extra": [
+                {
+                  "color": "#55D6FF",
+                  "italic": true,
+                  "text": "not implemented yet don't seem to have too much trouble"
+                }
+              ],
+              "text": "Get yourself a full set of sun gear... the "
+            }
+          ],
+          "text": ""
+        }
+      ],
+      "text": "Heatstroke, if not treated "
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:cant_beat_the_heat_advancement_icon"
+    },
+    "show_toast": true,
+    "title": {
+      "extra": [
+        {
+          "text": "      "
+        },
+        {
+          "bold": true,
+          "text": "  "
+        }
+      ],
+      "translate": "advancements.endlesssands.cant_beat_the_heat.title"
+    }
+  },
+  "requirements": [
+    [
+      "reach_heatstroke_tier_1"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

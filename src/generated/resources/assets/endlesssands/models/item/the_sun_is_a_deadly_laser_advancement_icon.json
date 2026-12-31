@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "endlesssands:item/advancements/the_sun_is_a_deadly_laser"
+  }
+}

@@ -29,6 +29,7 @@ public abstract class AncientWaterloggedStateDefinitionMixin {
                 && properties.containsValue(BlockStateProperties.WATERLOGGED)) {
             properties.putIfAbsent(AncientWaterlogging.ANCIENT_OCEAN_LOGGED.getName(),
                     AncientWaterlogging.ANCIENT_OCEAN_LOGGED);
+            properties.putIfAbsent(AncientWaterlogging.WATER_LEVEL.getName(), AncientWaterlogging.WATER_LEVEL);
         }
     }
 }

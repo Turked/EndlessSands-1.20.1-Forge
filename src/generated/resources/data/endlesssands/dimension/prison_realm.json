@@ -1,0 +1,18 @@
+{
+  "type": "endlesssands:prison_realm",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "endlesssands:prison_realm",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "endlesssands:prison_concrete",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_base"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_1"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "1",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_draining_1"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "1",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_1"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "1",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_draining_1"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "1",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_2"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "2",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_draining_2"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "2",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_2"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "2",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_draining_2"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "2",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_3"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "3",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_draining_3"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "3",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_3"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "3",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_draining_3"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "3",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_4"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "4",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_draining_4"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "4",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_4"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "4",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_draining_4"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "4",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_5"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "5",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_draining_5"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "5",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_5"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "5",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_draining_5"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "5",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_6"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "6",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_draining_6"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "6",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_6"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "6",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_draining_6"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "6",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_7"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "7",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_draining_7"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "7",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_7"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "7",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_draining_7"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "7",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_8"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "8",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_power_draining_8"
+      },
+      "when": {
+        "pharaoh_gate": "false",
+        "power": "8",
+        "power_draining": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_8"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "8",
+        "power_draining": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_charger_ritual_power_draining_8"
+      },
+      "when": {
+        "pharaoh_gate": "true",
+        "power": "8",
+        "power_draining": "true"
+      }
+    }
+  ]
+}

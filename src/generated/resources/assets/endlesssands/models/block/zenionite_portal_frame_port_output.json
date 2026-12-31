@@ -1,0 +1,31 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "up": {
+          "rotation": 180,
+          "texture": "#3",
+          "uv": [
+            2.0,
+            6.0,
+            6.0,
+            8.0
+          ]
+        }
+      },
+      "from": [
+        4,
+        13,
+        0
+      ],
+      "to": [
+        12,
+        13,
+        4
+      ]
+    }
+  ],
+  "textures": {
+    "3": "endlesssands:block/zenionite_portal_frame"
+  }
+}

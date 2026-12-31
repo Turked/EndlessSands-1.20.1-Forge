@@ -8,6 +8,7 @@ import net.MechGaming.EndlessSands.glyph.CraftingKnowledge;
 import net.MechGaming.EndlessSands.glyph.Glyph;
 import net.MechGaming.EndlessSands.glyph.GlyphUnlocks;
 import net.MechGaming.EndlessSands.glyph.ZenioniteKnowledge;
+import net.MechGaming.EndlessSands.item.ModItems;
 import net.MechGaming.EndlessSands.network.ModMessages;
 import net.MechGaming.EndlessSands.network.packet.BeginBuriedInSandS2CPacket;
 import net.MechGaming.EndlessSands.network.packet.EndBuriedInSandS2CPacket;
@@ -26,6 +27,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -35,6 +37,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.OnDatapackSyncEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -68,6 +71,15 @@ public class ModEvents {
     private static final String RESPAWN_IN_ENDLESS_SANDS = EndlessSands.MOD_ID + ".respawn_in_endless_sands";
     private static final String ENDLESS_SANDS_RESPAWN_POS = EndlessSands.MOD_ID + ".endless_sands_respawn_pos";
     private static final int RANDOM_SPAWN_RADIUS = 1_000_000;
+
+    @SubscribeEvent
+    public static void onDroppedPocketSandJoin(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide && event.getEntity() instanceof ItemEntity item
+                && item.getItem().is(ModItems.CURSED_POCKET_SAND.get())) {
+            // Apply the shorter lifetime to drops saved by earlier versions as well.
+            item.lifespan = Math.min(item.lifespan, item.getItem().getEntityLifespan(event.getLevel()));
+        }
+    }
 
     @SubscribeEvent
     public static void onDatapackSync(OnDatapackSyncEvent event) {

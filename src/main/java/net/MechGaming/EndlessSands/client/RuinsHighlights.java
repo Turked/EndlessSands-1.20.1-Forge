@@ -8,7 +8,7 @@ import net.MechGaming.EndlessSands.entity.custom.BlueprintEntity;
 import net.MechGaming.EndlessSands.item.ModItems;
 import net.MechGaming.EndlessSands.network.packet.RuinsHighlightsS2CPacket.Requirement;
 import net.MechGaming.EndlessSands.util.LinedStairData;
-import net.MechGaming.EndlessSands.worldgen.BattletowerEditor;
+import net.MechGaming.EndlessSands.worldgen.BattlegroundRuinsEditor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -53,7 +53,7 @@ public final class RuinsHighlights {
         if (level == null) return;
 
         var player = minecraft.player;
-        boolean showExcludedStairs = BattletowerEditor.isEditorWorld(minecraft.getSingleplayerServer())
+        boolean showExcludedStairs = BattlegroundRuinsEditor.isEditorWorld(minecraft.getSingleplayerServer())
                 && player != null && (player.getMainHandItem().is(ModItems.UN_BLUEPRINT_TOOL.get())
                 || player.getOffhandItem().is(ModItems.UN_BLUEPRINT_TOOL.get()));
         if (openings.isEmpty() && slots.isEmpty() && !showExcludedStairs) return;

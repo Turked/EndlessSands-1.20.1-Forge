@@ -1,0 +1,68 @@
+{
+  "parent": "endlesssands:collect_that_fragment",
+  "criteria": {
+    "dragon_egg": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether_fragment_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether_fragment_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "ocean_fragment_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "ocean_fragment_2": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "translate": "advancements.endlesssands.collect_fragments.description",
+      "with": [
+        {
+          "color": "#FFA500",
+          "text": "(2 Elder Eyes)"
+        },
+        {
+          "color": "#FFA500",
+          "text": "(2 Nether Stars)"
+        },
+        {
+          "color": "#FFA500",
+          "text": "Dragon Egg"
+        }
+      ]
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:nether_star"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.collect_fragments.title"
+    }
+  },
+  "requirements": [
+    [
+      "ocean_fragment_1"
+    ],
+    [
+      "ocean_fragment_2"
+    ],
+    [
+      "nether_fragment_1"
+    ],
+    [
+      "nether_fragment_2"
+    ],
+    [
+      "dragon_egg"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

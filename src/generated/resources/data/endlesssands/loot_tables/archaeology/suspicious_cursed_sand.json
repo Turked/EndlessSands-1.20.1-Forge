@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "endlesssands:twig"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "endlesssands:tiny_oldworld_jar"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "endlesssands:oldworld_scroll"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "endlesssands:archaeology/suspicious_cursed_sand"
+}

@@ -1,0 +1,31 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#bottom"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#top"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "bottom": "endlesssands:block/zenionite_charger_bottom",
+    "particle": "endlesssands:block/zenionite_battery_side_no_connections",
+    "top": "endlesssands:block/zenionite_charger_top"
+  }
+}

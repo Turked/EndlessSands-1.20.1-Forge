@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "chain_facing=east": {
+      "model": "endlesssands:block/zenionite_beacon_side"
+    },
+    "chain_facing=north": {
+      "model": "endlesssands:block/zenionite_beacon_side",
+      "y": 270
+    },
+    "chain_facing=south": {
+      "model": "endlesssands:block/zenionite_beacon_side",
+      "y": 90
+    },
+    "chain_facing=up": {
+      "model": "endlesssands:block/zenionite_beacon"
+    },
+    "chain_facing=west": {
+      "model": "endlesssands:block/zenionite_beacon_side",
+      "y": 180
+    }
+  }
+}

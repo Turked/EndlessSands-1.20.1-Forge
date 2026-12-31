@@ -7,9 +7,10 @@ public final class MorseCodeDecoderTest {
         tapAndHoldFeedback();
         letterPause();
         questMessages();
+        questKeywordsWithSurroundingCharacters();
         duplicateInputAndReset();
         invalidAndLongInput();
-        System.out.println("All 6 Morse code device checks passed.");
+        System.out.println("All 7 Morse code device checks passed.");
     }
 
     private static void alphabetAndNumbers() {
@@ -65,6 +66,33 @@ public final class MorseCodeDecoderTest {
         now += 1800;
         for (String code : new String[]{"-...", "---", "...", "..."}) now = enter(decoder, code, now);
         equal("KILL THE BOSS", decoder.display(now));
+    }
+
+    private static void questKeywordsWithSurroundingCharacters() {
+        for (String text : new String[]{"?T H E", "?THE", "K I L L T H E", "THE?", "TMTHE", "TMTHEX",
+                "BREATHE", "ANOTHER", "THEM", "a T h\tE z"}) {
+            if (!MorseCodeDecoder.containsKeyword(text, "THE")) {
+                throw new AssertionError("Expected a translated THE in '" + text + "'");
+            }
+        }
+        for (String text : new String[]{"T?HE", "TEH", "TH", "T H X E", ""}) {
+            if (MorseCodeDecoder.containsKeyword(text, "THE")) {
+                throw new AssertionError("Unexpected translated THE in '" + text + "'");
+            }
+        }
+        var decoder = new MorseCodeDecoder();
+        long now = enter(decoder, ".......", 0);
+        for (String code : new String[]{"-", "....", "."}) now = enter(decoder, code, now);
+        equal("?THE", decoder.translatedText());
+        if (!MorseCodeDecoder.containsKeyword(decoder.translatedText(), "THE")) {
+            throw new AssertionError("A failed earlier Morse letter blocked the correct translation");
+        }
+        decoder.clear();
+        for (String code : new String[]{"-", "--", "-", "....", ".", "-..-"}) now = enter(decoder, code, now);
+        equal("TMTHEX", decoder.translatedText());
+        if (!MorseCodeDecoder.containsKeyword(decoder.translatedText(), "THE")) {
+            throw new AssertionError("Surrounding Morse letters blocked the correct translation");
+        }
     }
 
     private static void duplicateInputAndReset() {

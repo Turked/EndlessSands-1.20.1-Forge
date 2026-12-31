@@ -31,11 +31,11 @@ apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'org.parchmentmc.librarian.forgegradle'
 apply plugin: 'org.spongepowered.mixin'
 
-version = mod_version
+version = "${minecraft_version}-${mod_version}"
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    archivesName = "EndlessSands-${mod_loader}"
 }
 
 // Mojang ships Java 17 to end users in 1.18+, so your mod should target Java 17.
@@ -112,11 +112,11 @@ minecraft {
             property 'forge.enabledGameTestNamespaces', mod_id
         }
 
-        editBattleTower {
+        editBattlegroundRuins {
             parent minecraft.runs.getByName('client')
-            workingDirectory project.file('run-battletower')
-            property 'endlesssands.battletowerEditor', 'true'
-            property 'endlesssands.battletowerExport', project.file(
+            workingDirectory project.file('run-battleground-ruins')
+            property 'endlesssands.battlegroundRuinsEditor', 'true'
+            property 'endlesssands.battlegroundRuinsExport', project.file(
                     'src/main/resources/data/endless_sands/structures/battleground_ruins.nbt').absolutePath
         }
 
@@ -142,9 +142,9 @@ minecraft {
     }
 }
 
-tasks.register('editBattleTower') {
+tasks.register('editBattlegroundRuins') {
     group = 'forge runs'
-    dependsOn 'runEditBattleTower'
+    dependsOn 'runEditBattlegroundRuins'
 }
 
 mixin {
@@ -206,7 +206,7 @@ tasks.named('processResources', ProcessResources).configure {
             minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
             forge_version: forge_version, forge_version_range: forge_version_range,
             loader_version_range: loader_version_range,
-            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: project.version.toString(),
             mod_authors: mod_authors, mod_description: mod_description
     ]
     inputs.properties replaceProperties

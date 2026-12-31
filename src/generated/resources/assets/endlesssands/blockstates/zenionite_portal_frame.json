@@ -1,0 +1,262 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_connected"
+      },
+      "when": {
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_none"
+      },
+      "when": {
+        "north": "none",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_input"
+      },
+      "when": {
+        "north": "input",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_output"
+      },
+      "when": {
+        "north": "output",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_none",
+        "y": 90
+      },
+      "when": {
+        "east": "none",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_input",
+        "y": 90
+      },
+      "when": {
+        "east": "input",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_output",
+        "y": 90
+      },
+      "when": {
+        "east": "output",
+        "powered": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_none",
+        "y": 180
+      },
+      "when": {
+        "powered": "false",
+        "south": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_input",
+        "y": 180
+      },
+      "when": {
+        "powered": "false",
+        "south": "input"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_output",
+        "y": 180
+      },
+      "when": {
+        "powered": "false",
+        "south": "output"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_none",
+        "y": 270
+      },
+      "when": {
+        "powered": "false",
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_input",
+        "y": 270
+      },
+      "when": {
+        "powered": "false",
+        "west": "input"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_output",
+        "y": 270
+      },
+      "when": {
+        "powered": "false",
+        "west": "output"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_connected_powered"
+      },
+      "when": {
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_none_powered"
+      },
+      "when": {
+        "north": "none",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_input_powered"
+      },
+      "when": {
+        "north": "input",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_output_powered"
+      },
+      "when": {
+        "north": "output",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_none_powered",
+        "y": 90
+      },
+      "when": {
+        "east": "none",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_input_powered",
+        "y": 90
+      },
+      "when": {
+        "east": "input",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_output_powered",
+        "y": 90
+      },
+      "when": {
+        "east": "output",
+        "powered": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_none_powered",
+        "y": 180
+      },
+      "when": {
+        "powered": "true",
+        "south": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_input_powered",
+        "y": 180
+      },
+      "when": {
+        "powered": "true",
+        "south": "input"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_output_powered",
+        "y": 180
+      },
+      "when": {
+        "powered": "true",
+        "south": "output"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_none_powered",
+        "y": 270
+      },
+      "when": {
+        "powered": "true",
+        "west": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_input_powered",
+        "y": 270
+      },
+      "when": {
+        "powered": "true",
+        "west": "input"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_port_output_powered",
+        "y": 270
+      },
+      "when": {
+        "powered": "true",
+        "west": "output"
+      }
+    },
+    {
+      "apply": {
+        "model": "endlesssands:block/zenionite_portal_frame_bedrock"
+      },
+      "when": {
+        "bedrock": "true"
+      }
+    }
+  ]
+}

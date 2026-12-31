@@ -1,6 +1,5 @@
 package net.MechGaming.EndlessSands.mixin;
 
-import net.MechGaming.EndlessSands.item.ModCreativeModeTabs;
 import net.MechGaming.EndlessSands.util.ExpandedInventoryHelper;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -62,8 +61,11 @@ public abstract class CreativeModeInventoryScreenMixin
             remap = false))
     private List<CreativeModeTab> endlessSands$visibleCreativeTabs() {
         List<CreativeModeTab> tabs = CreativeModeTabRegistry.getSortedCreativeModeTabs();
-        CreativeModeTab endlessSandsTab = ModCreativeModeTabs.ENDLESS_SANDS_TAB.get();
-        if (endlessSandsTab.shouldDisplay()) {
+        // Look up the tab by its registry ID so Mixin does not resolve a field on a mod class
+        // when the creative inventory screen is loaded early in a production modpack.
+        CreativeModeTab endlessSandsTab = CreativeModeTabRegistry.getTab(
+                ResourceLocation.fromNamespaceAndPath("endlesssands", "endless_sands_tab"));
+        if (endlessSandsTab == null || endlessSandsTab.shouldDisplay()) {
             return tabs;
         }
         return tabs.stream().filter(tab -> tab != endlessSandsTab).toList();

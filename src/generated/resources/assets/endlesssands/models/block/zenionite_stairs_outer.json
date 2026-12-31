@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "endlesssands:block/zenionite_block",
+    "side": "endlesssands:block/zenionite_block",
+    "top": "endlesssands:block/zenionite_block"
+  }
+}

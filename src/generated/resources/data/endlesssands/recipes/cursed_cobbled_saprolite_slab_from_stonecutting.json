@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 2,
+  "ingredient": {
+    "item": "endlesssands:cursed_cobbled_saprolite"
+  },
+  "result": "endlesssands:cursed_cobbled_saprolite_slab"
+}

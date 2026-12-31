@@ -3,7 +3,7 @@ package net.MechGaming.EndlessSands.entity.custom;
 import net.MechGaming.EndlessSands.block.custom.LinedStairBlock;
 import net.MechGaming.EndlessSands.entity.ModEntities;
 import net.MechGaming.EndlessSands.util.LinedStairData;
-import net.MechGaming.EndlessSands.worldgen.BattletowerEditor;
+import net.MechGaming.EndlessSands.worldgen.BattlegroundRuinsEditor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -139,8 +139,8 @@ public class BlueprintEntity extends Entity {
 
         var projected = getProjectedState();
         if ((projected.getBlock() instanceof LinedStairBlock || this.requiredState.getBlock() instanceof LinedStairBlock)
-                && StairBlock.isStairs(projected) && BattletowerEditor.isEditorWorld(server.getServer())) {
-            var shape = BattletowerEditor.getStairShape(server, blockPosition(), projected);
+                && StairBlock.isStairs(projected) && BattlegroundRuinsEditor.isEditorWorld(server.getServer())) {
+            var shape = BattlegroundRuinsEditor.getStairShape(server, blockPosition(), projected);
             setProjectedState(projected.setValue(StairBlock.SHAPE, shape));
             if (StairBlock.isStairs(this.requiredState)) {
                 this.requiredState = this.requiredState.setValue(StairBlock.SHAPE, shape);

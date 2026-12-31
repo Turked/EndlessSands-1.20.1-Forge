@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 982451653,
+    "separation": 192,
+    "spacing": 256
+  },
+  "structures": [
+    {
+      "structure": "endlesssands:floating_island",
+      "weight": 1
+    }
+  ]
+}

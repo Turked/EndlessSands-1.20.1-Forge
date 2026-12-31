@@ -1,0 +1,78 @@
+{
+  "parent": "endlesssands:slay_the_champion",
+  "criteria": {
+    "dragon_egg": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:dragon_egg"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "elder_eye": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "endlesssands:elder_eyes"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "nether_star": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:nether_star"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "color": "#FFA500",
+          "translate": "advancements.endlesssands.collect_that_fragment.instructions"
+        }
+      ],
+      "translate": "advancements.endlesssands.collect_that_fragment.description",
+      "with": [
+        {
+          "bold": true,
+          "text": "fragment"
+        }
+      ]
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:nether_star"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.collect_that_fragment.title"
+    }
+  },
+  "requirements": [
+    [
+      "nether_star",
+      "elder_eye",
+      "dragon_egg"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

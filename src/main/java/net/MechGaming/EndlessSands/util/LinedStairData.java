@@ -18,12 +18,25 @@ import javax.annotation.Nullable;
 
 public final class LinedStairData {
     public static final String ORIGINAL_STAIR_TAG = "OriginalStair";
-    public static final String NO_BLUEPRINT_TAG = "NoBattletowerBlueprint";
+    public static final String NO_BLUEPRINT_TAG = "NoBattlegroundRuinsBlueprint";
+    // Existing worlds used this key before the ruins editor was renamed.
+    private static final String LEGACY_NO_BLUEPRINT_TAG = "NoBattletowerBlueprint";
     public static final ResourceLocation FALLBACK_STAIR_ID = ResourceLocation.fromNamespaceAndPath("minecraft", "sandstone_stairs");
     private static final ResourceLocation LINED_STAIR_ID =
             ResourceLocation.fromNamespaceAndPath(EndlessSands.MOD_ID, "lined_stairs");
 
     private LinedStairData() {
+    }
+
+    public static boolean isBlueprintExcluded(CompoundTag data) {
+        return data.contains(NO_BLUEPRINT_TAG) ? data.getBoolean(NO_BLUEPRINT_TAG)
+                : data.getBoolean(LEGACY_NO_BLUEPRINT_TAG);
+    }
+
+    public static void migrateBlueprintMarker(CompoundTag data) {
+        if (!data.contains(LEGACY_NO_BLUEPRINT_TAG)) return;
+        data.putBoolean(NO_BLUEPRINT_TAG, isBlueprintExcluded(data));
+        data.remove(LEGACY_NO_BLUEPRINT_TAG);
     }
 
     public static boolean isValidSourceItem(ItemStack stack) {

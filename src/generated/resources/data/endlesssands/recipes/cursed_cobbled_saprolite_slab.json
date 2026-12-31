@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "endlesssands:cursed_cobbled_saprolite"
+    }
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "count": 6,
+    "item": "endlesssands:cursed_cobbled_saprolite_slab"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "endlesssands:twig_visor_to_twigs"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_twig_visor": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "endlesssands:twig_visor"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_twig_visor",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "endlesssands:twig_visor_to_twigs"
+    ]
+  },
+  "sends_telemetry_event": false
+}

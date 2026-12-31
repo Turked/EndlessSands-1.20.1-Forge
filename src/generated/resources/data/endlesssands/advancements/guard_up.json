@@ -1,0 +1,33 @@
+{
+  "parent": "endlesssands:find_a_vulture",
+  "criteria": {
+    "crafted_arm_guard": {
+      "conditions": {
+        "recipe_id": "endlesssands:arm_guard"
+      },
+      "trigger": "minecraft:recipe_crafted"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FFA500",
+      "text": "Craft an arm guard from vulture leather and twigs"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:arm_guard"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.guard_up.title"
+    }
+  },
+  "requirements": [
+    [
+      "crafted_arm_guard"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

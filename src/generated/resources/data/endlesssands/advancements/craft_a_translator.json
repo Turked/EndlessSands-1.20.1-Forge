@@ -1,0 +1,39 @@
+{
+  "parent": "endlesssands:a_far_off_voice",
+  "criteria": {
+    "has_translator": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "endlesssands:morse_code_device"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FFA500",
+      "translate": "advancements.endlesssands.craft_a_translator.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:morse_code_device"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.craft_a_translator.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_translator"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

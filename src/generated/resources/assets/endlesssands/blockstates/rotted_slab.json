@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "endlesssands:block/rotted_slab"
+    },
+    "type=double": {
+      "model": "endlesssands:block/rotted_planks"
+    },
+    "type=top": {
+      "model": "endlesssands:block/rotted_slab_top"
+    }
+  }
+}

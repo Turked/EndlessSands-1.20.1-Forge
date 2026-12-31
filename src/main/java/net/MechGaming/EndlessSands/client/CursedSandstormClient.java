@@ -27,6 +27,11 @@ import org.joml.Vector3f;
 @Mod.EventBusSubscriber(modid = EndlessSands.MOD_ID, value = Dist.CLIENT)
 public final class CursedSandstormClient {
     private static final DustParticleOptions DUST = new DustParticleOptions(new Vector3f(0.66F, 0.42F, 0.18F), 0.85F);
+    static final float FOG_RED = 208F / 255F;
+    static final float FOG_GREEN = 154F / 255F;
+    static final float FOG_BLUE = 69F / 255F;
+    static final float FOG_START = 0.5F;
+    static final float FOG_END = 3F;
     private static ResourceLocation stormDimension;
     private static WindSound windSound;
 
@@ -36,6 +41,7 @@ public final class CursedSandstormClient {
         stormDimension = active ? dimension : null;
         if (!active) {
             stopWindSound();
+            CursedSandstormFogRenderer.releaseDepthBuffer();
             return;
         }
         var minecraft = Minecraft.getInstance();
@@ -64,16 +70,26 @@ public final class CursedSandstormClient {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void fogColor(ViewportEvent.ComputeFogColor event) {
         if (!obscures(event.getCamera())) return;
-        event.setRed(208F / 255F);
-        event.setGreen(154F / 255F);
-        event.setBlue(69F / 255F);
+        event.setRed(FOG_RED);
+        event.setGreen(FOG_GREEN);
+        event.setBlue(FOG_BLUE);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void fogDistance(ViewportEvent.RenderFog event) {
         if (!obscures(event.getCamera())) return;
-        event.setNearPlaneDistance(event.getMode() == FogRenderer.FogMode.FOG_SKY ? 0F : 0.5F);
-        event.setFarPlaneDistance(3F);
+        if (event.getMode() == FogRenderer.FogMode.FOG_SKY) {
+            event.setNearPlaneDistance(0F);
+            event.setFarPlaneDistance(FOG_END);
+        } else if (CursedSandstormFogRenderer.isReady()) {
+            // The late depth pass handles the visible gradient, while the terrain fog
+            // keeps normal fog culling in effect beyond the storm's visibility range.
+            event.setNearPlaneDistance(FOG_END);
+            event.setFarPlaneDistance(FOG_END + 0.01F);
+        } else {
+            event.setNearPlaneDistance(FOG_START);
+            event.setFarPlaneDistance(FOG_END);
+        }
         event.setFogShape(FogShape.SPHERE);
         event.setCanceled(true);
     }
@@ -123,6 +139,7 @@ public final class CursedSandstormClient {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         stormDimension = null;
         stopWindSound();
+        CursedSandstormFogRenderer.releaseDepthBuffer();
     }
 
     private static void stopWindSound() {

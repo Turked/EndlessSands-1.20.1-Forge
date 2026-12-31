@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "pharaoh_imprisoned=false,transfer_active=false": {
+      "model": "endlesssands:block/zenionite_portal_prison_realm"
+    },
+    "pharaoh_imprisoned=false,transfer_active=true": {
+      "model": "endlesssands:block/zenionite_portal_prison_realm"
+    },
+    "pharaoh_imprisoned=true,transfer_active=false": {
+      "model": "endlesssands:block/zenionite_portal_endless_sands"
+    },
+    "pharaoh_imprisoned=true,transfer_active=true": {
+      "model": "endlesssands:block/zenionite_portal_endless_sands"
+    }
+  }
+}

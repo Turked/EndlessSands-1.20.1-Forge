@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "endlesssands:block/cursed_cobbled_saprolite",
+    "side": "endlesssands:block/cursed_cobbled_saprolite",
+    "top": "endlesssands:block/cursed_cobbled_saprolite"
+  }
+}

@@ -2,6 +2,7 @@ package net.MechGaming.EndlessSands.event;
 
 import net.MechGaming.EndlessSands.EndlessSands;
 import net.MechGaming.EndlessSands.client.ModKeyMappings;
+import net.MechGaming.EndlessSands.client.CursedSandstormFogRenderer;
 import net.MechGaming.EndlessSands.client.screen.ArmGuardSearchScreen;
 import net.MechGaming.EndlessSands.client.screen.ZenioniteBatteryScreen;
 import net.MechGaming.EndlessSands.client.screen.ZenioniteBeaconScreen;
@@ -35,14 +36,22 @@ import net.MechGaming.EndlessSands.worldgen.dimension.ModDimensions;
 import net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.io.IOException;
+
 @Mod.EventBusSubscriber(modid = EndlessSands.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ModEventBusClientEvents {
+    @SubscribeEvent
+    public static void registerShaders(RegisterShadersEvent event) throws IOException {
+        CursedSandstormFogRenderer.registerShader(event);
+    }
+
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {

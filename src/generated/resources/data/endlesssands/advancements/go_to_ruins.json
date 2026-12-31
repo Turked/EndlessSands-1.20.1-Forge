@@ -1,0 +1,34 @@
+{
+  "parent": "endlesssands:discover_ruins",
+  "criteria": {
+    "reached_ruins": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FFA500",
+      "translate": "advancements.endlesssands.go_to_ruins.description",
+      "with": [
+        "x",
+        "z"
+      ]
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:zenionite_portal_frame"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.go_to_ruins.title"
+    }
+  },
+  "requirements": [
+    [
+      "reached_ruins"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

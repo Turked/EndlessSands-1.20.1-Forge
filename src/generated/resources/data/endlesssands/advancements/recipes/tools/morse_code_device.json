@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "endlesssands:morse_code_device"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "received_first_message": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "received_first_message",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "endlesssands:morse_code_device"
+    ]
+  },
+  "sends_telemetry_event": false
+}

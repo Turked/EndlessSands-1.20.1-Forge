@@ -1,0 +1,116 @@
+{
+  "parent": "endlesssands:what_have_i_done",
+  "criteria": {
+    "reach_heatstroke_tier_2": {
+      "conditions": {
+        "effects": {
+          "endlesssands:heatstroke": {
+            "amplifier": 1
+          }
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "bold": true,
+          "text": "worse"
+        },
+        {
+          "text": " the effect becomes\n"
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#FFA500",
+              "text": "Cause"
+            },
+            {
+              "color": "#FFA500",
+              "text": ": "
+            },
+            {
+              "color": "#FFA500",
+              "text": "Being out in the sun for over 3 minutes without at least 3 pieces of sun gear on\n"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#FFA500",
+              "text": "Effect"
+            },
+            {
+              "color": "#FFA500",
+              "text": ": "
+            },
+            {
+              "color": "#FFA500",
+              "text": "Mining Fatigue I & Slowness I\n"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#55D6FF",
+              "text": "Cure"
+            },
+            {
+              "color": "#55D6FF",
+              "text": ": "
+            },
+            {
+              "color": "#55D6FF",
+              "extra": [
+                {
+                  "color": "#55D6FF",
+                  "italic": true,
+                  "text": "not implemented yet"
+                }
+              ],
+              "text": "Get yourself at least 3 pieces of sun gear... try out some "
+            }
+          ],
+          "text": ""
+        }
+      ],
+      "text": "The longer you're in the sun, the "
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:too_hot_to_handle_advancement_icon"
+    },
+    "show_toast": true,
+    "title": {
+      "extra": [
+        {
+          "text": "         "
+        },
+        {
+          "bold": true,
+          "text": " "
+        }
+      ],
+      "translate": "advancements.endlesssands.too_hot_to_handle.title"
+    }
+  },
+  "requirements": [
+    [
+      "reach_heatstroke_tier_2"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -17,6 +17,11 @@ public class CursedPocketSandItem extends Item {
         super(pProperties);
     }
 
+    @Override
+    public int getEntityLifespan(ItemStack stack, Level level) {
+        return 30 * 20;
+    }
+
 
     /**
      * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see

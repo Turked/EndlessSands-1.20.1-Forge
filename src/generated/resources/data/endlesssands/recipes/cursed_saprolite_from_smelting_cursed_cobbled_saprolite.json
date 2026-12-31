@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "group": "cursed_saprolite",
+  "ingredient": {
+    "item": "endlesssands:cursed_cobbled_saprolite"
+  },
+  "result": "endlesssands:cursed_saprolite"
+}

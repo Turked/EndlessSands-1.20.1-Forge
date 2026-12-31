@@ -43,6 +43,7 @@ public class LinedStairBlockEntity extends BlockEntity {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
+        LinedStairData.migrateBlueprintMarker(getPersistentData());
         originalStairId = LinedStairData.validateId(
                 ResourceLocation.tryParse(tag.getString(LinedStairData.ORIGINAL_STAIR_TAG))
         );

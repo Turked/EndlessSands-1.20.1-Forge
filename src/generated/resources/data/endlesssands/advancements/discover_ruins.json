@@ -1,0 +1,39 @@
+{
+  "parent": "endlesssands:defeat_the_first_heir",
+  "criteria": {
+    "located_battleground_ruins": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "color": "#FFA500",
+          "translate": "advancements.endlesssands.discover_ruins.instructions"
+        }
+      ],
+      "translate": "advancements.endlesssands.discover_ruins.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:zenionite_portal_frame"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.discover_ruins.title"
+    }
+  },
+  "requirements": [
+    [
+      "located_battleground_ruins"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,45 @@
+{
+  "parent": "endlesssands:what_have_i_done",
+  "criteria": {
+    "look_at_vulture": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "color": "#FFA500",
+          "text": "Locate a vulture..."
+        },
+        {
+          "color": "#55D6FF",
+          "text": " maybe consider "
+        },
+        {
+          "color": "#55D6FF",
+          "italic": true,
+          "text": "following it"
+        }
+      ],
+      "text": "Chickens... or maybe parrots... evolved into these scavengers of the desert\n"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:vulture_advancement_icon"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.find_a_vulture.title"
+    }
+  },
+  "requirements": [
+    [
+      "look_at_vulture"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

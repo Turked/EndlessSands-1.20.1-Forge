@@ -20,9 +20,9 @@ public class ModItems {
             DeferredRegister.create(ForgeRegistries.ITEMS, EndlessSands.MOD_ID);
 
     public static final RegistryObject<Item> BLUEPRINT_TOOL = ITEMS.register("blueprint",
-            () -> new BattletowerMarkerItem(new Item.Properties().stacksTo(1), true));
+            () -> new BattlegroundRuinsMarkerItem(new Item.Properties().stacksTo(1), true));
     public static final RegistryObject<Item> UN_BLUEPRINT_TOOL = ITEMS.register("un_blueprint",
-            () -> new BattletowerMarkerItem(new Item.Properties().stacksTo(1), false));
+            () -> new BattlegroundRuinsMarkerItem(new Item.Properties().stacksTo(1), false));
 
     public static final RegistryObject<Item> ELDER_EYE = OPTIONAL_ITEMS.register("elder_eye",
             () -> new Item(new Item.Properties()));

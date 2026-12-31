@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 204685447,
+    "separation": 192,
+    "spacing": 256
+  },
+  "structures": [
+    {
+      "structure": "endlesssands:remains_of_a_village",
+      "weight": 1
+    }
+  ]
+}

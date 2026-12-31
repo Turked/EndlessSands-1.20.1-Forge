@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "endlesssands:block/creative_zenionite_charger"
+      }
+    }
+  ]
+}

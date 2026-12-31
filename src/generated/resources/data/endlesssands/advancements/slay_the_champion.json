@@ -1,0 +1,52 @@
+{
+  "parent": "endlesssands:a_far_off_voice_iv",
+  "criteria": {
+    "slain_boss": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "#forge:bosses"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "color": "#FFA500",
+          "text": "Defeat any boss\n"
+        },
+        {
+          "color": "#55D6FF",
+          "text": "I wonder what that strange voice was, should I really be listening to it?"
+        }
+      ],
+      "text": "Woah I'm surprised there's any of your kind left in that realm, I thought you all evolved into your end.\n"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:diamond_sword",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.slay_the_champion.title"
+    }
+  },
+  "requirements": [
+    [
+      "slain_boss"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

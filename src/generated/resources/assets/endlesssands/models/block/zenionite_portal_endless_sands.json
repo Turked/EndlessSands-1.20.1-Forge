@@ -1,0 +1,33 @@
+{
+  "ambientocclusion": false,
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "rotation": 90,
+          "texture": "#portal"
+        },
+        "up": {
+          "rotation": 90,
+          "texture": "#portal"
+        }
+      },
+      "from": [
+        0,
+        11.99,
+        0
+      ],
+      "shade": false,
+      "to": [
+        16,
+        12.01,
+        16
+      ]
+    }
+  ],
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "endlesssands:block/zenionite_portal_empty",
+    "portal": "endlesssands:block/zenionite_portal_empty"
+  }
+}

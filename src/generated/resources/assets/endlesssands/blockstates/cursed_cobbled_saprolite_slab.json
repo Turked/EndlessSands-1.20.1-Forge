@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "endlesssands:block/cursed_cobbled_saprolite_slab"
+    },
+    "type=double": {
+      "model": "endlesssands:block/cursed_cobbled_saprolite"
+    },
+    "type=top": {
+      "model": "endlesssands:block/cursed_cobbled_saprolite_slab_top"
+    }
+  }
+}

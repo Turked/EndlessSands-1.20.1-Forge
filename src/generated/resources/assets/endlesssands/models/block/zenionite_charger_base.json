@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "bottom": "endlesssands:block/zenionite_charger_bottom",
+    "side": "endlesssands:block/zenionite_charger_side_empty",
+    "top": "endlesssands:block/zenionite_charger_top"
+  }
+}

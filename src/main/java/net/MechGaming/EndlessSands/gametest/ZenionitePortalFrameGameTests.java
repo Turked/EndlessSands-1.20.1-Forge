@@ -713,9 +713,19 @@ public final class ZenionitePortalFrameGameTests {
                         && holder.getCollisionShape(helper.getLevel(), helper.absolutePos(center.above())).isEmpty()
                         && helper.getLevel().getBlockEntity(helper.absolutePos(center.above())) != null,
                 "The sacrifice hologram must be targetable, renderable and walk-through");
-        helper.assertTrue(holder.setValue(ZenioniteSacrificeHolderBlock.OCCUPIED, true)
-                        .getRenderShape() == RenderShape.INVISIBLE,
-                "The occupied holder drew a static egg over the animated model");
+        var offeringPlayer = helper.makeMockPlayer();
+        var holderPos = helper.absolutePos(center.above());
+        helper.assertTrue(holder.getShape(helper.getLevel(), holderPos,
+                        net.minecraft.world.phys.shapes.CollisionContext.of(offeringPlayer)).isEmpty(),
+                "The holder could be targeted without holding an egg");
+        offeringPlayer.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DRAGON_EGG));
+        helper.assertTrue(!holder.getShape(helper.getLevel(), holderPos,
+                        net.minecraft.world.phys.shapes.CollisionContext.of(offeringPlayer)).isEmpty(),
+                "The holder could not be targeted with an egg in the offhand");
+        var occupiedHolder = holder.setValue(ZenioniteSacrificeHolderBlock.OCCUPIED, true);
+        helper.assertTrue(occupiedHolder.getRenderShape() == RenderShape.INVISIBLE
+                        && occupiedHolder.getShape(helper.getLevel(), helper.absolutePos(center.above())).isEmpty(),
+                "The occupied holder remained visible or targetable over the animated egg");
         helper.assertTrue(!ZenionitePortalFrameBlockEntity.canAcceptDragonEgg(
                         helper.getLevel(), helper.absolutePos(center.above().east())),
                 "The Pharaoh gate accepted an egg outside the center of its chains");

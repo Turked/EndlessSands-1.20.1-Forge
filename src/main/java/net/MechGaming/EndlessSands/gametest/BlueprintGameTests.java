@@ -15,7 +15,7 @@ import net.MechGaming.EndlessSands.util.AncientWaterlogging;
 import net.MechGaming.EndlessSands.util.LinedStairData;
 import net.MechGaming.EndlessSands.worldgen.BattlegroundBlueprints;
 import net.MechGaming.EndlessSands.worldgen.BattlegroundJourneyData;
-import net.MechGaming.EndlessSands.worldgen.BattletowerEditor;
+import net.MechGaming.EndlessSands.worldgen.BattlegroundRuinsEditor;
 import net.MechGaming.EndlessSands.worldgen.structure.BattlegroundRuinsStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -133,6 +133,18 @@ public final class BlueprintGameTests {
         var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
         var context = new UseOnContext(player, InteractionHand.MAIN_HAND, hit);
 
+        var legacyTag = stair.getUpdateTag();
+        var legacyData = new CompoundTag();
+        legacyData.putBoolean("NoBattletowerBlueprint", true);
+        legacyTag.put("ForgeData", legacyData);
+        stair.load(legacyTag);
+        helper.assertTrue(stair.getPersistentData().getBoolean(LinedStairData.NO_BLUEPRINT_TAG)
+                        && !stair.getPersistentData().contains("NoBattletowerBlueprint"),
+                "A previously saved stair exclusion was not migrated");
+        helper.assertTrue(tool.useOn(context).consumesAction()
+                        && !LinedStairData.isBlueprintExcluded(stair.getPersistentData()),
+                "The tool could not undo a migrated stair exclusion");
+
         helper.assertTrue(tool.useOn(context).consumesAction(), "The first click did not mark the stair");
         clientCopy.handleUpdateTag(stair.getUpdateTag());
         helper.assertTrue(clientCopy.getPersistentData().getBoolean(LinedStairData.NO_BLUEPRINT_TAG),
@@ -155,15 +167,15 @@ public final class BlueprintGameTests {
         var neighbor = stair.setValue(StairBlock.FACING, Direction.WEST);
         level.setBlockAndUpdate(pos.north(), Blocks.STRUCTURE_VOID.defaultBlockState());
         var guide = BlueprintEntity.place(level, pos.north(), neighbor, neighbor, "facing", "half");
-        helper.assertTrue(BattletowerEditor.getStairShape(level, pos, stair) == StairsShape.OUTER_LEFT,
+        helper.assertTrue(BattlegroundRuinsEditor.getStairShape(level, pos, stair) == StairsShape.OUTER_LEFT,
                 "A perpendicular front blueprint did not form an outer corner");
 
         guide.discard();
-        helper.assertTrue(BattletowerEditor.getStairShape(level, pos, stair) == StairsShape.STRAIGHT,
+        helper.assertTrue(BattlegroundRuinsEditor.getStairShape(level, pos, stair) == StairsShape.STRAIGHT,
                 "Deleting the neighboring guide did not straighten the stair");
 
         level.setBlockAndUpdate(pos.south(), neighbor.setValue(StairBlock.FACING, Direction.EAST));
-        helper.assertTrue(BattletowerEditor.getStairShape(level, pos, stair) == StairsShape.INNER_RIGHT,
+        helper.assertTrue(BattlegroundRuinsEditor.getStairShape(level, pos, stair) == StairsShape.INNER_RIGHT,
                 "A perpendicular real stair behind the guide did not form an inner corner");
         helper.succeed();
     }
@@ -404,7 +416,23 @@ public final class BlueprintGameTests {
             var laneStair = (ZenioniteStairBlockEntity) level.getBlockEntity(wetZenionite.pos());
             laneStair.setFluid(Lane.LEFT, Fluids.WATER.getSource(false));
             laneStair.setFluid(Lane.RIGHT, ModFluids.STAR_TOUCHED_LAVA.get().getSource(false));
+            // Excavation should include the highest valid build coordinate while respecting the footprint.
+            int maxY = level.getMaxBuildHeight() - 1;
+            var highBlock = new BlockPos(wetSlabPos.getX(), maxY, wetSlabPos.getZ());
+            var highLiquid = new BlockPos(wetSlabPos.getX(), bounds.maxY() + 1, wetSlabPos.getZ());
+            var outside = new BlockPos(bounds.maxX() + 1, maxY, wetSlabPos.getZ());
+            for (var pos : List.of(highBlock, highLiquid, outside)) {
+                originals.putIfAbsent(pos, level.getBlockState(pos));
+            }
+            level.setBlock(highBlock, Blocks.STONE.defaultBlockState(), 2);
+            level.setBlock(highLiquid, Blocks.WATER.defaultBlockState(), 2);
+            level.setBlock(outside, Blocks.STONE.defaultBlockState(), 2);
+
             BattlegroundBlueprints.excavate(level, plan, false);
+            helper.assertTrue(level.getBlockState(highBlock).isAir()
+                            && level.getBlockState(highLiquid).isAir()
+                            && level.getBlockState(outside).is(Blocks.STONE),
+                    "Unbury did not clear the full column to max build height, or cleared outside the ruins");
             helper.assertTrue(level.getBlockState(obstruction).isAir()
                             && level.getBlockState(gap).isAir()
                             && !BattlegroundBlueprints.checkSite(level, plan).complete(),
@@ -420,7 +448,28 @@ public final class BlueprintGameTests {
             var excludedPos = excludedStair.pos();
             originals.put(excludedPos, level.getBlockState(excludedPos));
             level.setBlock(excludedPos, excludedStair.state(), 2);
+            // Recreate unwanted liquid and obstructions so Restore must perform Unbury itself.
+            var wall = Blocks.SANDSTONE_WALL.defaultBlockState();
+            level.setBlock(wetSlabPos, AncientWaterlogging.withAncientWater(wall), 2);
+            level.setBlock(obstruction, Blocks.WATER.defaultBlockState(), 2);
+            level.setBlock(gap, Blocks.DEAD_BUSH.defaultBlockState(), 2);
+            level.setBlock(wetStep.getKey(), LinedStairBlock.withFluidState(wetStep.getValue(),
+                    ModFluids.FLOWING_STAR_TOUCHED_LAVA.get().getFlowing(4, false)), 2);
+            laneStair.setFluid(Lane.LEFT, Fluids.WATER.getSource(false));
+            laneStair.setFluid(Lane.RIGHT, ModFluids.STAR_TOUCHED_LAVA.get().getSource(false));
+
+            level.setBlock(highBlock, AncientWaterlogging.withAncientWater(wall), 2);
             BattlegroundBlueprints.excavate(level, plan, true);
+            helper.assertTrue(level.getBlockState(highBlock).isAir()
+                            && level.getBlockState(outside).is(Blocks.STONE),
+                    "Restore did not inherit Unbury's full-height clearance");
+            helper.assertTrue(level.getBlockState(wetSlabPos).is(Blocks.SANDSTONE_WALL)
+                            && level.getFluidState(wetSlabPos).isEmpty()
+                            && level.getBlockState(obstruction).isAir()
+                            && level.getBlockState(outlet) == wetSlab
+                            && level.getBlockState(wetStep.getKey()) == wetStep.getValue()
+                            && laneStair.getFluid(Lane.LEFT).isEmpty() && laneStair.getFluid(Lane.RIGHT).isEmpty(),
+                    "Restore should perform all Unbury liquid and obstruction checks before completing repairs");
             helper.assertTrue(level.getBlockState(excludedPos).isAir()
                             && BattlegroundBlueprints.checkSite(level, plan).complete(),
                     "Restore did not rebuild the required slots and remove the Un-Blueprinted stair");
@@ -433,8 +482,8 @@ public final class BlueprintGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void editorStructurePacketPreservesFullBattletowerSize(GameTestHelper helper) {
-        String property = "endlesssands.battletowerEditor";
+    public static void editorStructurePacketPreservesFullBattlegroundRuinsSize(GameTestHelper helper) {
+        String property = "endlesssands.battlegroundRuinsEditor";
         String previous = System.getProperty(property);
         var buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
@@ -445,7 +494,7 @@ public final class BlueprintGameTests {
                     BattlegroundRuinsStructure.TEMPLATE.toString(), new BlockPos(2, 0, 0), size,
                     Mirror.NONE, Rotation.NONE, "", false, false, true, 1.0F, 0L).write(buffer);
             var received = new ServerboundSetStructureBlockPacket(buffer);
-            helper.assertTrue(received.getSize().equals(size), "The editor truncated the battletower save volume");
+            helper.assertTrue(received.getSize().equals(size), "The editor truncated the Battleground Ruins save volume");
         } finally {
             buffer.release();
             if (previous == null) System.clearProperty(property);

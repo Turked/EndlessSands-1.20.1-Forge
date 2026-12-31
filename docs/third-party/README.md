@@ -54,3 +54,13 @@ These additional candidate sources were included in the comparison and have veri
 The public-domain dedication and CC0 permit modification, redistribution, and commercial use without mandatory attribution. Credits are included voluntarily for transparency.
 
 The CC0 status of the four recordings above is recorded on the basis of the maintainer's confirmation. Precise voluntary attribution remains a provenance review item. The project's license grants no additional rights to third-party recordings.
+
+## Portal recharge sound
+
+| In-game filename | Original recording | Author | License |
+| --- | --- | --- | --- |
+| `assets/endlesssands/sounds/block/pharaoh_prison_recharged.ogg` | [Egyptian Sands](https://pixabay.com/music/ambient-egyptian-sands-159033/) | matthewmikemusic via Pixabay | [Pixabay Content License](https://pixabay.com/service/terms/) |
+
+The maintainer used this recording as source material in creating the Endless Sands portal activation sound effect. The original recording was published July 24, 2023. Pixabay identifies the track as Content ID registered.
+
+The Pixabay Content License permits adaptation and commercial use subject to its conditions, including restrictions on distributing the source recording by itself. Attribution is provided voluntarily for transparency.

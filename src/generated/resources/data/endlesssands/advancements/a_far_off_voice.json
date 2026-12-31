@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "show_tab": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:textures/entity/end_portal.png",
+    "description": {
+      "color": "#55D6FF",
+      "translate": "advancements.endlesssands.a_far_off_voice.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:paper"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.a_far_off_voice.title"
+    }
+  },
+  "requirements": [
+    [
+      "show_tab"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "endlesssands:morse_code_device"
+    ]
+  },
+  "sends_telemetry_event": true
+}

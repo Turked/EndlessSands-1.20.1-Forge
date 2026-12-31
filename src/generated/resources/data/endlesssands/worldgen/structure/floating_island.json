@@ -1,0 +1,6 @@
+{
+  "type": "endlesssands:floating_island",
+  "biomes": "#endlesssands:is_cursed_desert",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

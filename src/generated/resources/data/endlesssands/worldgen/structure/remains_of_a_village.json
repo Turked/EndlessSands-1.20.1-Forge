@@ -1,0 +1,6 @@
+{
+  "type": "endlesssands:remains_of_a_village",
+  "biomes": "#endlesssands:is_cursed_desert",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

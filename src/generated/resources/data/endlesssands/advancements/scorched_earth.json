@@ -1,0 +1,116 @@
+{
+  "parent": "endlesssands:what_have_i_done",
+  "criteria": {
+    "reach_heatstroke_tier_4": {
+      "conditions": {
+        "effects": {
+          "endlesssands:heatstroke": {
+            "amplifier": 3
+          }
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "bold": true,
+          "text": "Oldworld"
+        },
+        {
+          "text": " creatures\n"
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#FFA500",
+              "text": "Cause"
+            },
+            {
+              "color": "#FFA500",
+              "text": ": "
+            },
+            {
+              "color": "#FFA500",
+              "text": "Being out in the sun for over 10 minutes without any shade\n"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#FFA500",
+              "text": "Effect"
+            },
+            {
+              "color": "#FFA500",
+              "text": ": "
+            },
+            {
+              "color": "#FFA500",
+              "text": "Mining Fatigue I, Slowness I, Hunger I, & a slow, painful death\n"
+            }
+          ],
+          "text": ""
+        },
+        {
+          "extra": [
+            {
+              "bold": true,
+              "color": "#55D6FF",
+              "text": "Cure"
+            },
+            {
+              "color": "#55D6FF",
+              "text": ": "
+            },
+            {
+              "color": "#55D6FF",
+              "extra": [
+                {
+                  "color": "#55D6FF",
+                  "italic": true,
+                  "text": "twig hat"
+                }
+              ],
+              "text": "Get some shade, SPF, or equip yourself a "
+            }
+          ],
+          "text": ""
+        }
+      ],
+      "text": "Guess this is the fate that awaits all "
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:scorched_earth_advancement_icon"
+    },
+    "show_toast": true,
+    "title": {
+      "extra": [
+        {
+          "text": "          "
+        },
+        {
+          "bold": true,
+          "text": "  "
+        }
+      ],
+      "translate": "advancements.endlesssands.scorched_earth.title"
+    }
+  },
+  "requirements": [
+    [
+      "reach_heatstroke_tier_4"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

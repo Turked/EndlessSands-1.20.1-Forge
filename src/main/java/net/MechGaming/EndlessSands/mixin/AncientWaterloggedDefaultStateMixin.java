@@ -14,6 +14,7 @@ public abstract class AncientWaterloggedDefaultStateMixin {
         // BooleanProperty enumerates true first. Preserve vanilla water in old saves
         // and in every block's default placement state unless explicitly converted.
         return AncientWaterlogging.canContain(state)
-                ? state.setValue(AncientWaterlogging.ANCIENT_OCEAN_LOGGED, false) : state;
+                ? state.setValue(AncientWaterlogging.ANCIENT_OCEAN_LOGGED, false)
+                        .setValue(AncientWaterlogging.WATER_LEVEL, 0) : state;
     }
 }

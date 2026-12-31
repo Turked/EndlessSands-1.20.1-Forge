@@ -1,0 +1,285 @@
+{
+  "parent": "block/block",
+  "credit": "Made with Blockbench",
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -180,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        13,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ]
+    }
+  },
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#3",
+          "uv": [
+            8,
+            8,
+            0,
+            16
+          ]
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#3",
+          "uv": [
+            8,
+            0,
+            16,
+            6.5
+          ]
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#3",
+          "uv": [
+            8,
+            0,
+            16,
+            6.5
+          ]
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#3",
+          "uv": [
+            8,
+            0,
+            16,
+            6.5
+          ]
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#3",
+          "uv": [
+            8,
+            0,
+            16,
+            6.5
+          ]
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#3",
+          "uv": [
+            8.0,
+            8.0,
+            6.0,
+            6.0
+          ]
+        }
+      },
+      "from": [
+        0.0,
+        13.0,
+        0.0
+      ],
+      "to": [
+        4.0,
+        13.0,
+        4.0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#3",
+          "uv": [
+            8.0,
+            2.0,
+            6.0,
+            0.0
+          ]
+        }
+      },
+      "from": [
+        0.0,
+        13.0,
+        12.0
+      ],
+      "to": [
+        4.0,
+        13.0,
+        16.0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#3",
+          "uv": [
+            6.0,
+            6.0,
+            2.0,
+            2.0
+          ]
+        }
+      },
+      "from": [
+        4.0,
+        13.0,
+        4.0
+      ],
+      "to": [
+        12.0,
+        13.0,
+        12.0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#3",
+          "uv": [
+            2.0,
+            8.0,
+            0.0,
+            6.0
+          ]
+        }
+      },
+      "from": [
+        12.0,
+        13.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        13.0,
+        4.0
+      ]
+    },
+    {
+      "faces": {
+        "up": {
+          "texture": "#3",
+          "uv": [
+            2.0,
+            2.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "from": [
+        12.0,
+        13.0,
+        12.0
+      ],
+      "to": [
+        16.0,
+        13.0,
+        16.0
+      ]
+    }
+  ],
+  "format_version": "1.21.11",
+  "texture_size": [
+    32,
+    32
+  ],
+  "textures": {
+    "3": "endlesssands:block/zenionite_portal_frame_powered",
+    "particle": "endlesssands:block/zenionite_portal_frame_powered"
+  }
+}

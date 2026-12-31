@@ -1,0 +1,53 @@
+{
+  "parent": "endlesssands:find_a_vulture",
+  "criteria": {
+    "located_crud_tree": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "endlesssands:crud_tree"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "extra": [
+        {
+          "color": "#FFA500",
+          "text": "Locate a crud tree\n"
+        },
+        {
+          "color": "#55D6FF",
+          "text": "I wonder how the vultures would react to their nest being destroyed/stolen?"
+        }
+      ],
+      "text": "The sun's heat bearing down has turned this tree into practically charcoal\n"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:crud_log"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.what_a_cruddy_tree.title"
+    }
+  },
+  "requirements": [
+    [
+      "located_crud_tree"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

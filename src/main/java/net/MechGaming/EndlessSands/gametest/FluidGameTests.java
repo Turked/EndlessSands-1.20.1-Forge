@@ -349,11 +349,74 @@ public final class FluidGameTests {
             helper.assertTrue(filled.is(block) && filled.getValue(BlockStateProperties.WATERLOGGED)
                             && !filled.getValue(BlockStateProperties.LIT),
                     "Ancient water flow did not waterlog and extinguish " + block);
-            helper.assertTrue(filled.getFluidState().getType() == ModFluids.ANCIENT_OCEAN_WATER.get(),
-                    "Extinguishing " + block + " turned Ancient Ocean Water into ordinary water");
+            helper.assertTrue(filled.getFluidState().getType() == ModFluids.FLOWING_ANCIENT_OCEAN_WATER.get()
+                            && !filled.getFluidState().isSource() && filled.getFluidState().getValue(FlowingFluid.FALLING),
+                    "Extinguishing " + block + " changed the incoming falling Ancient Ocean Water");
             helper.assertTrue(((BucketPickup) block).pickupBlock(helper.getLevel(), helper.absolutePos(target), filled)
                             .isEmpty(),
                     "Waterlogged " + block + " yielded a creative-only bucket");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void fallingWaterThroughWallsDoesNotCreateSources(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos source = new BlockPos(1, 3, 1);
+        BlockPos wall = source.below();
+        BlockPos outlet = wall.below();
+        for (FlowingFluid water : new FlowingFluid[]{Fluids.WATER, ModFluids.ANCIENT_OCEAN_WATER.get()}) {
+            place(helper, source, Blocks.AIR.defaultBlockState());
+            place(helper, wall, Blocks.SANDSTONE_WALL.defaultBlockState());
+            place(helper, outlet, Blocks.AIR.defaultBlockState());
+            place(helper, source, water.getSource(false).createLegacyBlock());
+            water.tick(level, helper.absolutePos(source), water.getSource(false));
+            BlockState filled = helper.getBlockState(wall);
+            FluidState flow = filled.getFluidState();
+            helper.assertTrue(filled.is(Blocks.SANDSTONE_WALL) && flow.equals(water.getFlowing(8, true)),
+                    "Falling water upgraded to a source inside a sandstone wall");
+            helper.assertTrue(((BucketPickup) filled.getBlock()).pickupBlock(level, helper.absolutePos(wall), filled).isEmpty(),
+                    "A falling waterlogged fluid was collected as a source bucket");
+            ((FlowingFluid) flow.getType()).tick(level, helper.absolutePos(wall), flow);
+            FluidState out = helper.getBlockState(outlet).getFluidState();
+            helper.assertTrue(out.equals(water.getFlowing(8, true)), "Water leaving the wall changed flow strength");
+            place(helper, source, Blocks.AIR.defaultBlockState());
+            ((FlowingFluid) flow.getType()).tick(level, helper.absolutePos(wall), level.getFluidState(helper.absolutePos(wall)));
+            helper.assertTrue(helper.getBlockState(wall).is(Blocks.SANDSTONE_WALL)
+                            && helper.getBlockState(wall).getFluidState().isEmpty(),
+                    "Removing the upstream source left a permanent waterlogged wall");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "reskinned_fluids")
+    public static void horizontalWaterThroughWallsLosesFlowStrengthNormally(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos source = new BlockPos(1, 2, 1);
+        BlockPos wall = source.east();
+        BlockPos outlet = wall.east();
+        for (BlockPos pos : new BlockPos[]{source, wall, outlet}) {
+            place(helper, pos.below(), Blocks.STONE.defaultBlockState());
+            place(helper, pos.north(), Blocks.STONE.defaultBlockState());
+            place(helper, pos.south(), Blocks.STONE.defaultBlockState());
+        }
+        place(helper, source.west(), Blocks.STONE.defaultBlockState());
+        place(helper, outlet.east(), Blocks.STONE.defaultBlockState());
+        for (FlowingFluid water : new FlowingFluid[]{Fluids.WATER, ModFluids.ANCIENT_OCEAN_WATER.get()}) {
+            place(helper, source, Blocks.AIR.defaultBlockState());
+            place(helper, outlet, Blocks.AIR.defaultBlockState());
+            place(helper, wall, Blocks.SANDSTONE_WALL.defaultBlockState());
+            place(helper, source, water.getSource(false).createLegacyBlock());
+            water.tick(level, helper.absolutePos(source), water.getSource(false));
+            BlockState filled = helper.getBlockState(wall);
+            FluidState flow = filled.getFluidState();
+            helper.assertTrue(filled.is(Blocks.SANDSTONE_WALL) && flow.equals(water.getFlowing(7, false)),
+                    "The first block of horizontal flow became a source in a sandstone wall");
+            BlockState restored = NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), NbtUtils.writeBlockState(filled));
+            helper.assertTrue(restored.getFluidState().equals(flow), "Saved waterlogged wall lost its flowing water level");
+            ((FlowingFluid) flow.getType()).tick(level, helper.absolutePos(wall), flow);
+            helper.assertTrue(helper.getBlockState(outlet).getFluidState().equals(water.getFlowing(6, false)),
+                    "The flow failed to lose a level after leaving the wall");
         }
         helper.succeed();
     }

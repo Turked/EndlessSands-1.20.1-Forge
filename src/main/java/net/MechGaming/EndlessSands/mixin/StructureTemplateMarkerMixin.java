@@ -1,7 +1,7 @@
 package net.MechGaming.EndlessSands.mixin;
 
 import net.MechGaming.EndlessSands.block.ModBlocks;
-import net.MechGaming.EndlessSands.worldgen.BattletowerEditor;
+import net.MechGaming.EndlessSands.worldgen.BattlegroundRuinsEditor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -22,7 +22,7 @@ public abstract class StructureTemplateMarkerMixin {
     private static void endlessSands$skipDestructionMarkers(ServerLevelAccessor level, BlockPos origin,
             BlockPos pivot, StructurePlaceSettings settings, List<StructureTemplate.StructureBlockInfo> blocks,
             StructureTemplate template, CallbackInfoReturnable<List<StructureTemplate.StructureBlockInfo>> callback) {
-        if (!BattletowerEditor.isEnabled() && callback.getReturnValue().stream()
+        if (!BattlegroundRuinsEditor.isEnabled() && callback.getReturnValue().stream()
                 .anyMatch(block -> block.state().is(ModBlocks.MARKED_STRUCTURE_VOID.get()))) {
             callback.setReturnValue(callback.getReturnValue().stream()
                     .filter(block -> !block.state().is(ModBlocks.MARKED_STRUCTURE_VOID.get())).toList());

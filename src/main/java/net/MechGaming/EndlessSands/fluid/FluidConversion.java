@@ -260,8 +260,8 @@ public final class FluidConversion {
             updated = converted.createLegacyBlock();
         } else if (state.getBlock() instanceof LinedStairBlock) {
             updated = LinedStairBlock.withFluidState(state, converted);
-        } else if (!lava && original.isSource() && AncientWaterlogging.canContain(state)) {
-            updated = AncientWaterlogging.withAncientWater(state);
+        } else if (!lava && AncientWaterlogging.canContain(state)) {
+            updated = AncientWaterlogging.withFluid(state, converted);
         } else {
             return false;
         }

@@ -1,0 +1,26 @@
+{
+  "elements": [
+    {
+      "faces": {
+        "east": {
+          "cullface": "east",
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "endlesssands:block/zenionite_battery_side_no_connections",
+    "side": "endlesssands:block/zenionite_battery_side_no_connections"
+  }
+}

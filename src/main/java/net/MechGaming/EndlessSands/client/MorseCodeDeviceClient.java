@@ -96,8 +96,8 @@ public final class MorseCodeDeviceClient {
         String text = DECODER.translatedText();
         if (!text.equals(reportedTranslation)) {
             reportedTranslation = text;
-            if (MorseCodeDecoder.endsWithWord(text, "KILL") || MorseCodeDecoder.endsWithWord(text, "THE")
-                    || MorseCodeDecoder.endsWithWord(text, "BOSS")) {
+            if (MorseCodeDecoder.containsKeyword(text, "KILL") || MorseCodeDecoder.containsKeyword(text, "THE")
+                    || MorseCodeDecoder.containsKeyword(text, "BOSS")) {
                 ModMessages.sendToServer(new MorseTranslationC2SPacket(text));
             }
         }

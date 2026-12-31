@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "endlesssands:item/advancements/too_hot_to_handle"
+  }
+}

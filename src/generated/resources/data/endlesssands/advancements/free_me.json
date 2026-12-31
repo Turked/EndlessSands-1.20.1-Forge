@@ -1,0 +1,40 @@
+{
+  "parent": "endlesssands:restore_the_battlegrounds",
+  "criteria": {
+    "freed_pharaoh": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "color": "#FF55FF",
+      "translate": "advancements.endlesssands.free_me.description",
+      "with": [
+        {
+          "color": "#FFA500",
+          "text": "(an Elder Eye)"
+        },
+        {
+          "color": "#FFA500",
+          "text": "(a Nether Star)"
+        }
+      ]
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "endlesssands:pharaoh_advancement_icon"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.endlesssands.free_me.title"
+    }
+  },
+  "requirements": [
+    [
+      "freed_pharaoh"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

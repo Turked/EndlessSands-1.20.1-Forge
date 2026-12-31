@@ -20,6 +20,7 @@ import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.ImpossibleTrigger;
 import net.minecraft.advancements.critereon.KilledTrigger;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -39,12 +40,18 @@ import net.minecraft.server.advancements.AdvancementVisibilityEvaluator;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -164,6 +171,37 @@ public final class AdvancementGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void translatorAllowsBlockInteractionBeforeKeying(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = conversationPlayer(helper, new ArrayList<>());
+        var support = new BlockPos(2, 1, 2);
+        var button = support.above();
+        helper.setBlock(support, Blocks.STONE);
+        var buttonState = Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.FLOOR);
+        var buttonPos = helper.absolutePos(button);
+        var buttonHit = new BlockHitResult(Vec3.atCenterOf(buttonPos), Direction.UP, buttonPos, false);
+        var supportPos = helper.absolutePos(support);
+        var supportHit = new BlockHitResult(Vec3.atCenterOf(supportPos), Direction.UP, supportPos, false);
+
+        for (InteractionHand hand : InteractionHand.values()) {
+            helper.setBlock(button, buttonState);
+            var translator = new ItemStack(ModItems.MORSE_CODE_DEVICE.get());
+            player.setItemInHand(hand, translator);
+            helper.assertTrue(player.gameMode.useItemOn(player, level, translator, hand, buttonHit).consumesAction()
+                            && helper.getBlockState(button).getValue(ButtonBlock.POWERED) && !player.isUsingItem(),
+                    "The translator intercepted a button click in " + hand);
+            helper.assertTrue(!player.gameMode.useItemOn(player, level, translator, hand, supportHit).consumesAction(),
+                    "The translator intercepted the block interaction fallback in " + hand);
+            helper.assertTrue(player.gameMode.useItem(player, level, translator, hand).consumesAction()
+                            && player.isUsingItem() && player.getUsedItemHand() == hand,
+                    "The translator could not key a tone when aiming at an ordinary block in " + hand);
+            player.releaseUsingItem();
+            player.setItemInHand(hand, ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void morseConversationRevealsChampionWithoutAwardingBossKill(GameTestHelper helper) {
         List<String> messages = new ArrayList<>();
         ServerPlayer player = conversationPlayer(helper, messages);
@@ -202,7 +240,7 @@ public final class AdvancementGameTests {
             Advancement translateKill = advancement(helper, "translate_the_message");
             Advancement translateThe = advancement(helper, "translate_the_message_ii");
             Advancement translateBoss = advancement(helper, "translate_the_message_iii");
-            FarOffVoiceQuest.translated(player, "K I L L");
+            FarOffVoiceQuest.translated(player, "XK I L LY");
             helper.assertTrue(player.getAdvancements().getOrStartProgress(translateKill).isDone()
                             && visibleQuests(root, player).contains(second),
                     "Translating KILL with spaces did not reveal the second voice quest");
@@ -223,7 +261,9 @@ public final class AdvancementGameTests {
             FarOffVoiceQuest.answer(player, "another");
             helper.assertTrue(!player.getAdvancements().getOrStartProgress(third).isDone(),
                     "The letters 'the' inside another word counted as an answer");
-            FarOffVoiceQuest.translated(player, "K I L L T H E");
+            FarOffVoiceQuest.translated(player, "TMT H EX");
+            helper.assertTrue(player.getAdvancements().getOrStartProgress(translateThe).isDone(),
+                    "A correct THE translation surrounded by other letters failed to award the advancement");
             FarOffVoiceQuest.answer(player, "Is THE the next word?");
             FarOffVoiceQuest.answer(player, "the");
             helper.assertTrue(messages.equals(List.of("<A Far Off Voice> -.- .. .-.. .-..",
@@ -236,7 +276,7 @@ public final class AdvancementGameTests {
             FarOffVoiceQuest.answer(player, "embossed and bosses");
             helper.assertTrue(!player.getAdvancements().getOrStartProgress(fourth).isDone(),
                     "A fragment of another word incorrectly counted as decoding Boss");
-            FarOffVoiceQuest.translated(player, "B O S S");
+            FarOffVoiceQuest.translated(player, "XB O S SY");
             FarOffVoiceQuest.answer(player, "It says kill the BOSS!");
             FarOffVoiceQuest.answer(player, "boss");
             helper.assertTrue(player.getAdvancements().getOrStartProgress(fourth).isDone()

@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -49,6 +50,11 @@ public class ZenioniteSacrificeHolderBlock extends BaseEntityBlock {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
                                CollisionContext context) {
+        if (state.getValue(OCCUPIED)) return Shapes.empty();
+        if (context instanceof EntityCollisionContext entityContext
+                && entityContext.getEntity() instanceof Player player
+                && !player.getMainHandItem().is(Items.DRAGON_EGG)
+                && !player.getOffhandItem().is(Items.DRAGON_EGG)) return Shapes.empty();
         return DragonEggHalfBlock.EGG_SHAPE;
     }
 
